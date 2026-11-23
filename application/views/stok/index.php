@@ -72,11 +72,12 @@
                     <th class="text-end" style="width: 130px;">Jumlah Unit</th>
                     <th style="width: 140px;">Operator / User</th>
                     <th>Catatan & Referensi</th>
+                    <th class="text-center" style="width: 75px;">Aksi</th>
                 </tr>
             </thead>
             <tbody id="history-tbody">
                 <tr>
-                    <td colspan="9" class="text-center py-5 text-muted">
+                    <td colspan="10" class="text-center py-5 text-muted">
                         <div class="spinner-border spinner-border-sm text-danger me-2" role="status"></div>
                         Memuat data audit trail mutasi...
                     </td>
@@ -133,7 +134,7 @@ function loadStockHistory() {
                         <p class="text-muted small mb-0">Belum ada transaksi pergerakan stok yang sesuai dengan filter.</p>
                     </div>
                 `;
-                tbody.innerHTML = `<tr><td colspan="9">${emptyMarkup}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="10">${emptyMarkup}</td></tr>`;
                 mobileContainer.innerHTML = emptyMarkup;
                 return;
             }
@@ -201,6 +202,11 @@ function loadStockHistory() {
                         <td>
                             <span class="text-muted small">${item.catatan || '-'}</span>
                         </td>
+                        <td class="text-center">
+                            <a href="${window.BASE_URL}stok/bukti/${item.id}" target="_blank" class="btn btn-sm btn-icon-quiet" title="Cetak Bukti Serah Terima / Surat Jalan">
+                                <i class="bi bi-printer"></i>
+                            </a>
+                        </td>
                     </tr>
                 `;
 
@@ -222,6 +228,9 @@ function loadStockHistory() {
                         <div class="mobile-mutation-qty">
                             <div class="mobile-qty-pill ${qtyClass}">${sign}${Number(item.jumlah).toLocaleString()}</div>
                             <div class="mobile-mutation-time tabular-nums">${item.tanggal ? item.tanggal.substring(11, 16) : ''}</div>
+                            <a href="${window.BASE_URL}stok/bukti/${item.id}" target="_blank" class="btn btn-sm btn-outline-secondary mt-1 py-0 px-2" style="font-size: 0.7rem;" title="Cetak Bukti">
+                                <i class="bi bi-printer me-1"></i>Bukti
+                            </a>
                         </div>
                     </div>
                 `;
@@ -233,7 +242,7 @@ function loadStockHistory() {
         .catch(err => {
             console.error(err);
             const errorMarkup = '<div class="text-center py-4 text-danger"><i class="bi bi-exclamation-triangle me-1"></i> Gagal memuat data mutasi dari server.</div>';
-            tbody.innerHTML = `<tr><td colspan="9">${errorMarkup}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="10">${errorMarkup}</td></tr>`;
             mobileContainer.innerHTML = errorMarkup;
         });
 }
