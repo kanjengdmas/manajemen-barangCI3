@@ -12,11 +12,7 @@
             </div>
             <p class="text-muted small mb-0">Kelola identitas operator inventaris, kredensial keamanan akun, dan preferensi antarmuka personal.</p>
         </div>
-        <div class="d-flex align-items-center gap-2">
-            <a href="<?= site_url('dashboard'); ?>" class="btn btn-outline-secondary btn-sm px-3 fw-semibold rounded-pill d-inline-flex align-items-center gap-1.5">
-                <i class="bi bi-arrow-left"></i> Kembali ke Dashboard
-            </a>
-        </div>
+        
     </div>
 
     <!-- Profile Hero Card (Identity & Quick Stats) -->
