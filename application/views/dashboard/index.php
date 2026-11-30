@@ -488,6 +488,10 @@
                     <span class="badge-dot bg-danger"></span>
                     <span>Keluar</span>
                 </button>
+                <button type="button" class="dashboard-filter-btn" data-filter="penyesuaian">
+                    <span class="badge-dot bg-warning"></span>
+                    <span>Opname</span>
+                </button>
             </div>
 
             <a href="<?= site_url('stok'); ?>" class="table-toolbar-action flex-shrink-0" title="Lihat riwayat mutasi stok lengkap">
@@ -515,6 +519,14 @@
                     <?php foreach ($recent_activities as $act): ?>
                         <?php
                         $isMasuk = $act['tipe'] === 'masuk';
+                        $isOpname = $act['tipe'] === 'penyesuaian';
+                        $qtyNum = (int)$act['jumlah'];
+                        $formattedQty = $isOpname
+                            ? ($qtyNum > 0 ? '+' : '') . number_format($qtyNum)
+                            : ($isMasuk ? '+' : '-') . number_format(abs($qtyNum));
+                        $qtyColor = $isOpname
+                            ? ($qtyNum > 0 ? 'text-success' : ($qtyNum < 0 ? 'text-danger' : 'text-secondary'))
+                            : ($isMasuk ? 'text-success' : 'text-danger');
                         $timeObj = strtotime($act['tanggal']);
                         $timeDiff = time() - $timeObj;
                         if ($timeDiff < 60) {
@@ -546,6 +558,11 @@
                                     <span class="badge-soft badge-soft-success">
                                         <span class="badge-dot bg-success"></span>
                                         <i class="bi bi-arrow-down-left"></i> Masuk
+                                    </span>
+                                <?php elseif ($isOpname): ?>
+                                    <span class="badge-soft badge-soft-warning">
+                                        <span class="badge-dot bg-warning"></span>
+                                        <i class="bi bi-clipboard2-check"></i> Opname
                                     </span>
                                 <?php else: ?>
                                     <span class="badge-soft badge-soft-danger">
@@ -581,8 +598,8 @@
                                 <?php endif; ?>
                             </td>
                             <td class="text-end">
-                                <span class="fw-bold tabular-nums font-monospace <?= $isMasuk ? 'text-success' : 'text-danger'; ?>" style="font-size: 0.92rem;">
-                                    <?= $isMasuk ? '+' : '-'; ?><?= number_format($act['jumlah']); ?>
+                                <span class="fw-bold tabular-nums font-monospace <?= $qtyColor; ?>" style="font-size: 0.92rem;">
+                                    <?= $formattedQty; ?>
                                 </span>
                                 <span class="text-muted small" style="font-size: 0.72rem;">unit</span>
                             </td>
@@ -635,6 +652,11 @@
             <?php foreach ($recent_activities as $act): ?>
                 <?php
                 $isMasuk = $act['tipe'] === 'masuk';
+                $isOpname = $act['tipe'] === 'penyesuaian';
+                $qtyNum = (int)$act['jumlah'];
+                $formattedQty = $isOpname
+                    ? ($qtyNum > 0 ? '+' : '') . number_format($qtyNum)
+                    : ($isMasuk ? '+' : '-') . number_format(abs($qtyNum));
                 $timeObj = strtotime($act['tanggal']);
                 $timeDiff = time() - $timeObj;
                 if ($timeDiff < 60) {
@@ -648,10 +670,11 @@
                 }
 
                 $userName = !empty($act['user_name']) ? $act['user_name'] : 'Petugas';
-                $iconClass = $isMasuk ? 'in' : 'out';
-                $icon = $isMasuk ? 'bi-arrow-down-left' : 'bi-arrow-up-right';
-                $sign = $isMasuk ? '+' : '-';
-                $qtyClass = $isMasuk ? 'in' : 'out';
+                $iconClass = $isMasuk ? 'in' : ($isOpname ? 'bg-warning-subtle text-warning' : 'out');
+                $icon = $isMasuk ? 'bi-arrow-down-left' : ($isOpname ? 'bi-clipboard2-check' : 'bi-arrow-up-right');
+                $qtyClass = $isOpname
+                    ? ($qtyNum > 0 ? 'in' : ($qtyNum < 0 ? 'out' : 'bg-secondary-subtle text-secondary'))
+                    : ($isMasuk ? 'in' : 'out');
                 ?>
                 <div class="mobile-mutation-card activity-card-item" data-type="<?= $act['tipe']; ?>">
                     <div class="mobile-mutation-icon <?= $iconClass; ?>">
@@ -673,7 +696,7 @@
                         <?php endif; ?>
                     </div>
                     <div class="mobile-mutation-qty">
-                        <div class="mobile-qty-pill <?= $qtyClass; ?>"><?= $sign . number_format($act['jumlah']); ?></div>
+                        <div class="mobile-qty-pill <?= $qtyClass; ?>"><?= $formattedQty; ?></div>
                         <div class="mobile-mutation-time tabular-nums text-muted mt-0.5" style="font-size: 0.68rem;">
                             <?= date('H:i', $timeObj); ?>
                         </div>

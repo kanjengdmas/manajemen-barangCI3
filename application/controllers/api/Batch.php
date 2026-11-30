@@ -55,7 +55,8 @@ class Batch extends MY_Controller {
      * Returns batches sorted by FIFO
      */
     public function by_produk($produkId) {
-        $batches = $this->Batch_model->get_by_produk_fifo($produkId);
+        $onlyAvailable = ($this->input->get('all') != '1');
+        $batches = $this->Batch_model->get_by_produk_fifo($produkId, $onlyAvailable);
         $this->json_response([
             'status' => true,
             'data' => $batches
@@ -68,7 +69,8 @@ class Batch extends MY_Controller {
      */
     public function recommendations() {
         $produkId = (int)$this->input->get('produk_id');
-        $batches = $this->Batch_model->get_by_produk_fifo($produkId);
+        $onlyAvailable = ($this->input->get('all') != '1');
+        $batches = $this->Batch_model->get_by_produk_fifo($produkId, $onlyAvailable);
         $this->json_response([
             'status' => true,
             'data' => $batches

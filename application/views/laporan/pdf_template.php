@@ -76,6 +76,10 @@
             color: #b91c1c;
             font-weight: bold;
         }
+        .badge-penyesuaian {
+            color: #b45309;
+            font-weight: bold;
+        }
         .footer-table {
             width: 100%;
             margin-top: 20px;
@@ -149,11 +153,16 @@
                         <td><?= html_escape($t['sku']); ?></td>
                         <td><?= html_escape($t['nomor_batch'] ?? '-'); ?></td>
                         <td class="text-center">
-                            <span class="<?= $t['tipe'] === 'masuk' ? 'badge-masuk' : 'badge-keluar'; ?>">
+                            <?php
+                            $badgeCls = $t['tipe'] === 'masuk' ? 'badge-masuk' : ($t['tipe'] === 'penyesuaian' ? 'badge-penyesuaian' : 'badge-keluar');
+                            $qtyVal = (int)$t['jumlah'];
+                            $qtyStr = ($t['tipe'] === 'penyesuaian' && $qtyVal > 0 ? '+' : '') . number_format($qtyVal);
+                            ?>
+                            <span class="<?= $badgeCls; ?>">
                                 <?= strtoupper($t['tipe']); ?>
                             </span>
                         </td>
-                        <td class="text-right"><strong><?= number_format($t['jumlah']); ?></strong></td>
+                        <td class="text-right"><strong><?= $qtyStr; ?></strong></td>
                         <td><?= html_escape($t['catatan'] ?? '-'); ?></td>
                     </tr>
                 <?php endforeach; ?>

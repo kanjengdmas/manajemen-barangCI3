@@ -119,6 +119,65 @@ class Stok extends MY_Controller {
     }
 
     /**
+     * Halaman Stock Opname (pencocokan stok sistem vs fisik)
+     */
+    public function opname() {
+        $data = [
+            'page_title' => 'Stock Opname & Penyesuaian Stok',
+            'active_menu' => 'stok_opname',
+            'products' => $this->Produk_model->get_all([], 'nama_produk ASC'),
+            'user_prefs' => $this->preference->get_user_preferences($this->current_user['id'])
+        ];
+        $this->render('stok/opname', $data);
+    }
+
+    /**
+     * Proses simpan hasil Stock Opname
+     */
+    public function opname_store() {
+        $this->form_validation->set_rules('produk_id', 'Produk', 'required|numeric');
+        $this->form_validation->set_rules('stok_fisik', 'Stok Fisik', 'required|integer|greater_than_equal_to[0]');
+
+        if ($this->form_validation->run() === FALSE) {
+            if ($this->input->is_ajax_request()) {
+                $this->json_response(['status' => false, 'message' => validation_errors(' ', ' ')], 422);
+            }
+            $this->session->set_flashdata('error', validation_errors(' ', ' '));
+            redirect('stok/opname');
+        }
+
+        $result = $this->Stok_model->record_opname([
+            'produk_id' => $this->input->post('produk_id'),
+            'batch_id' => $this->input->post('batch_id') ? $this->input->post('batch_id') : null,
+            'user_id' => $this->current_user['id'],
+            'stok_fisik' => (int)$this->input->post('stok_fisik'),
+            'catatan' => $this->input->post('catatan', TRUE),
+            'scan_mode' => $this->input->post('scan_mode') ?? 'manual'
+        ]);
+
+        if ($result['status']) {
+            $selisihText = ($result['selisih'] > 0 ? '+' : '') . $result['selisih'];
+            $msg = 'Stock opname berhasil disimpan (Selisih: ' . $selisihText . ' unit).';
+            if ($this->input->is_ajax_request()) {
+                $this->json_response([
+                    'status' => true,
+                    'message' => $msg,
+                    'id' => $result['id'],
+                    'selisih' => $result['selisih']
+                ]);
+            }
+            $this->session->set_flashdata('success', $msg);
+            redirect('stok');
+        }
+
+        if ($this->input->is_ajax_request()) {
+            $this->json_response(['status' => false, 'message' => $result['message']], 422);
+        }
+        $this->session->set_flashdata('error', $result['message']);
+        redirect('stok/opname');
+    }
+
+    /**
      * Bukti Serah Terima / Surat Jalan
      */
     public function bukti($id) {

@@ -100,6 +100,14 @@
                 </a>
             </li>
             <li>
+                <a href="<?= site_url('stok/opname'); ?>" class="sidebar-nav-link <?= (isset($active_menu) && $active_menu === 'stok_opname') ? 'active' : ''; ?>">
+                    <div class="sidebar-nav-link-content">
+                        <span class="sidebar-nav-icon"><i class="bi bi-clipboard2-check text-warning"></i></span>
+                        <span class="sidebar-nav-label">Stock Opname</span>
+                    </div>
+                </a>
+            </li>
+            <li>
                 <a href="<?= site_url('scan'); ?>" class="sidebar-nav-link <?= (isset($active_menu) && $active_menu === 'scan') ? 'active' : ''; ?>">
                     <div class="sidebar-nav-link-content">
                         <span class="sidebar-nav-icon"><i class="bi bi-qr-code-scan"></i></span>

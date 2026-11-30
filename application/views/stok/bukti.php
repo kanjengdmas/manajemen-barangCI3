@@ -1,6 +1,12 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
 <?php
-$isMasuk   = (isset($tx['tipe']) && strtolower($tx['tipe']) === 'masuk');
+$tipeLower = isset($tx['tipe']) ? strtolower($tx['tipe']) : 'keluar';
+$isMasuk   = ($tipeLower === 'masuk');
+$isOpname  = ($tipeLower === 'penyesuaian');
+$qtyVal    = (int)($tx['jumlah'] ?? 0);
+$formattedQty = $isOpname
+    ? ($qtyVal > 0 ? '+' : '') . number_format($qtyVal)
+    : ($isMasuk ? '+' : '-') . number_format(abs($qtyVal));
 $refYear   = !empty($tx['tanggal']) ? date('Y', strtotime($tx['tanggal'])) : date('Y');
 $refMonth  = !empty($tx['tanggal']) ? date('m', strtotime($tx['tanggal'])) : date('m');
 $refNumber = 'BUKTI/' . $refYear . '/' . $refMonth . '/' . str_pad((int)$tx['id'], 4, '0', STR_PAD_LEFT);
@@ -245,6 +251,11 @@ $footerNote     = $company['footer_note'] ?? 'Dokumen ini sah dan diterbitkan se
             color: #b91c1c;
         }
 
+        .badge-adjust {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
         /* Detail Table */
         .detail-table {
             width: 100%;
@@ -292,6 +303,7 @@ $footerNote     = $company['footer_note'] ?? 'Dokumen ini sah dan diterbitkan se
 
         .qty-in { color: #15803d; }
         .qty-out { color: #b91c1c; }
+        .qty-adjust { color: #b45309; }
 
         /* Notes Box */
         .notes-box {
@@ -435,7 +447,7 @@ $footerNote     = $company['footer_note'] ?? 'Dokumen ini sah dan diterbitkan se
         <!-- Judul Dokumen -->
         <div class="doc-header">
             <div class="doc-title">
-                <?= $isMasuk ? 'SURAT BUKTI PENERIMAAN BARANG' : 'SURAT JALAN &amp; BUKTI SERAH TERIMA BARANG'; ?>
+                <?= $isMasuk ? 'SURAT BUKTI PENERIMAAN BARANG' : ($isOpname ? 'BERITA ACARA PENYESUAIAN / STOCK OPNAME' : 'SURAT JALAN &amp; BUKTI SERAH TERIMA BARANG'); ?>
             </div>
             <div class="doc-ref">
                 No: <strong><?= html_escape($refNumber); ?></strong> &nbsp;&middot;&nbsp; Tanggal Mutasi: <strong><?= html_escape($txDate); ?></strong>
@@ -447,9 +459,14 @@ $footerNote     = $company['footer_note'] ?? 'Dokumen ini sah dan diterbitkan se
             <div class="meta-item">
                 <span class="meta-label">Jenis Mutasi</span>
                 <span class="meta-value">
-                    <span class="badge-tipe <?= $isMasuk ? 'badge-in' : 'badge-out'; ?>">
-                        <i class="bi <?= $isMasuk ? 'bi-arrow-down-left' : 'bi-arrow-up-right'; ?>"></i>
-                        <?= $isMasuk ? 'Stok Masuk (IN)' : 'Stok Keluar (OUT)'; ?>
+                    <?php
+                    $badgeCls = $isMasuk ? 'badge-in' : ($isOpname ? 'badge-adjust' : 'badge-out');
+                    $badgeIcon = $isMasuk ? 'bi-arrow-down-left' : ($isOpname ? 'bi-clipboard2-check' : 'bi-arrow-up-right');
+                    $badgeLabel = $isMasuk ? 'Stok Masuk (IN)' : ($isOpname ? 'Stock Opname (Penyesuaian)' : 'Stok Keluar (OUT)');
+                    ?>
+                    <span class="badge-tipe <?= $badgeCls; ?>">
+                        <i class="bi <?= $badgeIcon; ?>"></i>
+                        <?= $badgeLabel; ?>
                     </span>
                 </span>
             </div>
@@ -495,8 +512,11 @@ $footerNote     = $company['footer_note'] ?? 'Dokumen ini sah dan diterbitkan se
                         <?php endif; ?>
                     </td>
                     <td style="text-align: right;">
-                        <span class="qty-highlight <?= $isMasuk ? 'qty-in' : 'qty-out'; ?>">
-                            <?= $isMasuk ? '+' : '-'; ?><?= number_format((int)($tx['jumlah'] ?? 0)); ?>
+                        <?php
+                        $qtyClass = $isMasuk ? 'qty-in' : ($isOpname ? ($qtyVal > 0 ? 'qty-in' : ($qtyVal < 0 ? 'qty-out' : 'qty-adjust')) : 'qty-out');
+                        ?>
+                        <span class="qty-highlight <?= $qtyClass; ?>">
+                            <?= $formattedQty; ?>
                         </span>
                         <span style="font-size: 0.76rem; color: #64748b;">unit</span>
                     </td>

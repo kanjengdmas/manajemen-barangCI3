@@ -525,11 +525,18 @@
     if (tbody) {
       tbody.innerHTML = items.map(item => {
         const isMasuk = item.tipe === 'masuk';
-        const badgeClass = isMasuk ? 'badge-soft-success' : 'badge-soft-danger';
-        const dotClass = isMasuk ? 'bg-success' : 'bg-danger';
-        const icon = isMasuk ? 'bi-arrow-down-left' : 'bi-arrow-up-right';
-        const sign = isMasuk ? '+' : '-';
-        const qtyClass = isMasuk ? 'text-success' : 'text-danger';
+        const isOpname = item.tipe === 'penyesuaian';
+        const badgeClass = isMasuk ? 'badge-soft-success' : (isOpname ? 'badge-soft-warning' : 'badge-soft-danger');
+        const dotClass = isMasuk ? 'bg-success' : (isOpname ? 'bg-warning' : 'bg-danger');
+        const icon = isMasuk ? 'bi-arrow-down-left' : (isOpname ? 'bi-clipboard2-check' : 'bi-arrow-up-right');
+        const tipeLabel = isMasuk ? 'Masuk' : (isOpname ? 'Opname' : 'Keluar');
+        const qtyNum = Number(item.jumlah) || 0;
+        const formattedQty = isOpname
+          ? `${qtyNum > 0 ? '+' : ''}${qtyNum.toLocaleString()}`
+          : `${isMasuk ? '+' : '-'}${Math.abs(qtyNum).toLocaleString()}`;
+        const qtyClass = isOpname
+          ? (qtyNum > 0 ? 'text-success' : (qtyNum < 0 ? 'text-danger' : 'text-secondary'))
+          : (isMasuk ? 'text-success' : 'text-danger');
 
         const d = item.tanggal ? new Date(item.tanggal) : new Date();
         const dateStr = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -556,7 +563,7 @@
             <td class="text-center">
               <span class="badge-soft ${badgeClass}">
                 <span class="badge-dot ${dotClass}"></span>
-                <i class="bi ${icon}"></i> ${isMasuk ? 'Masuk' : 'Keluar'}
+                <i class="bi ${icon}"></i> ${tipeLabel}
               </span>
             </td>
             <td>
@@ -585,7 +592,7 @@
             </td>
             <td class="text-end">
               <span class="fw-bold tabular-nums font-monospace ${qtyClass}" style="font-size: 0.92rem;">
-                ${sign}${Number(item.jumlah).toLocaleString()}
+                ${formattedQty}
               </span>
               <span class="text-muted small" style="font-size: 0.72rem;">unit</span>
             </td>
@@ -621,10 +628,16 @@
     if (mobileContainer) {
       mobileContainer.innerHTML = items.map(item => {
         const isMasuk = item.tipe === 'masuk';
-        const iconClass = isMasuk ? 'in' : 'out';
-        const icon = isMasuk ? 'bi-arrow-down-left' : 'bi-arrow-up-right';
-        const sign = isMasuk ? '+' : '-';
-        const qtyClass = isMasuk ? 'in' : 'out';
+        const isOpname = item.tipe === 'penyesuaian';
+        const iconClass = isMasuk ? 'in' : (isOpname ? 'bg-warning-subtle text-warning' : 'out');
+        const icon = isMasuk ? 'bi-arrow-down-left' : (isOpname ? 'bi-clipboard2-check' : 'bi-arrow-up-right');
+        const qtyNum = Number(item.jumlah) || 0;
+        const formattedQty = isOpname
+          ? `${qtyNum > 0 ? '+' : ''}${qtyNum.toLocaleString()}`
+          : `${isMasuk ? '+' : '-'}${Math.abs(qtyNum).toLocaleString()}`;
+        const qtyClass = isOpname
+          ? (qtyNum > 0 ? 'in' : (qtyNum < 0 ? 'out' : 'bg-secondary-subtle text-secondary'))
+          : (isMasuk ? 'in' : 'out');
 
         const d = item.tanggal ? new Date(item.tanggal) : new Date();
         const timeStr = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':');
@@ -646,7 +659,7 @@
               ${item.catatan ? `<div class="text-muted small mt-1 text-truncate" style="font-size: 0.72rem;"><i class="bi bi-chat-left-text me-1"></i>${escapeHtml(item.catatan)}</div>` : ''}
             </div>
             <div class="mobile-mutation-qty">
-              <div class="mobile-qty-pill ${qtyClass}">${sign}${Number(item.jumlah).toLocaleString()}</div>
+              <div class="mobile-qty-pill ${qtyClass}">${formattedQty}</div>
               <div class="mobile-mutation-time tabular-nums text-muted mt-0.5" style="font-size: 0.68rem;">
                 ${escapeHtml(timeStr)}
               </div>

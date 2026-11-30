@@ -27,7 +27,7 @@
         </a>
 
         <!-- 4. Riwayat Mutasi Stok -->
-        <a href="<?= site_url('stok'); ?>" class="mobile-nav-item <?= (isset($active_menu) && in_array($active_menu, ['stok', 'stok_masuk', 'stok_keluar'])) ? 'active' : ''; ?>">
+        <a href="<?= site_url('stok'); ?>" class="mobile-nav-item <?= (isset($active_menu) && in_array($active_menu, ['stok', 'stok_masuk', 'stok_keluar', 'stok_opname'])) ? 'active' : ''; ?>">
             <div class="mobile-nav-icon-wrap">
                 <i class="bi bi-arrow-left-right"></i>
             </div>

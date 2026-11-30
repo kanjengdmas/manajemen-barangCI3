@@ -17,7 +17,7 @@ CREATE TABLE `migrations` (
     `version` BIGINT(20) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO `migrations` (`version`) VALUES (1);
+INSERT INTO `migrations` (`version`) VALUES (2);
 
 -- -----------------------------------------------------------------------------
 -- 2. Table: ci_sessions
@@ -126,7 +126,7 @@ CREATE TABLE `stok_transaksi` (
     `produk_id` INT UNSIGNED NOT NULL,
     `batch_id` INT UNSIGNED DEFAULT NULL,
     `user_id` INT UNSIGNED DEFAULT NULL,
-    `tipe` ENUM('masuk', 'keluar') NOT NULL,
+    `tipe` ENUM('masuk', 'keluar', 'penyesuaian') NOT NULL,
     `jumlah` INT NOT NULL,
     `catatan` TEXT DEFAULT NULL,
     `scan_mode` VARCHAR(50) DEFAULT 'manual',

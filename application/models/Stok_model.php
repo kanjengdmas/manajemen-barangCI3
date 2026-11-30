@@ -287,4 +287,92 @@ class Stok_model extends MY_Model {
 
         return ['status' => false, 'message' => 'Terjadi kesalahan sistem saat memproses mutasi keluar.'];
     }
+
+    /**
+     * Record stock opname (penyesuaian) atomically
+     */
+    public function record_opname($data) {
+        $this->db->trans_start();
+
+        $produkId = (int)($data['produk_id'] ?? 0);
+        $batchId = !empty($data['batch_id']) ? (int)$data['batch_id'] : null;
+        $stokFisik = (int)($data['stok_fisik'] ?? -1);
+
+        if ($stokFisik < 0) {
+            $this->db->trans_rollback();
+            return ['status' => false, 'message' => 'Jumlah stok fisik tidak boleh kurang dari 0.'];
+        }
+
+        $produk = $this->db->get_where('produk', ['id' => $produkId])->row_array();
+        if (!$produk) {
+            $this->db->trans_rollback();
+            return ['status' => false, 'message' => 'Produk tidak ditemukan.'];
+        }
+
+        if ($batchId !== null) {
+            $batch = $this->db->get_where('batch', ['id' => $batchId])->row_array();
+            if (!$batch || (int)$batch['produk_id'] !== $produkId) {
+                $this->db->trans_rollback();
+                return ['status' => false, 'message' => 'Batch tidak ditemukan atau tidak sesuai dengan produk yang dipilih.'];
+            }
+
+            if ((int)$batch['kapasitas'] > 0 && $stokFisik > (int)$batch['kapasitas']) {
+                $this->db->trans_rollback();
+                return ['status' => false, 'message' => 'Stok fisik melebihi kapasitas maksimal batch (' . (int)$batch['kapasitas'] . ' unit).'];
+            }
+
+            $stokSistem = (int)$batch['stok_saat_ini'];
+            $selisih = $stokFisik - $stokSistem;
+            $stokProdukBaru = (int)$produk['stok'] + $selisih;
+
+            if ($stokProdukBaru < 0) {
+                $this->db->trans_rollback();
+                return ['status' => false, 'message' => 'Penyesuaian ditolak karena total stok produk akan menjadi minus.'];
+            }
+
+            $this->db->where('id', $batchId);
+            $this->db->update('batch', ['stok_saat_ini' => $stokFisik]);
+        } else {
+            $stokSistem = (int)$produk['stok'];
+            $selisih = $stokFisik - $stokSistem;
+            $stokProdukBaru = $stokFisik;
+        }
+
+        $noteInput = trim((string)($data['catatan'] ?? ''));
+        $baseNote = 'Opname (Sistem: ' . $stokSistem . ' -> Fisik: ' . $stokFisik . ')';
+        $catatan = $noteInput !== '' ? $baseNote . ' — ' . $noteInput : $baseNote;
+
+        $txData = [
+            'produk_id' => $produkId,
+            'batch_id' => $batchId,
+            'user_id' => $data['user_id'],
+            'tipe' => 'penyesuaian',
+            'jumlah' => $selisih,
+            'catatan' => $catatan,
+            'scan_mode' => $data['scan_mode'] ?? 'manual',
+            'tanggal' => $data['tanggal'] ?? date('Y-m-d H:i:s')
+        ];
+        $this->db->insert($this->table, $txData);
+        $txId = $this->db->insert_id();
+
+        $this->db->where('id', $produkId);
+        $this->db->update('produk', ['stok' => $stokProdukBaru]);
+
+        $this->load->model('Produk_model');
+        $this->Produk_model->sync_sisa_stok($produkId);
+
+        $this->db->trans_complete();
+
+        if ($this->db->trans_status()) {
+            return [
+                'status' => true,
+                'id' => $txId,
+                'stok_sistem' => $stokSistem,
+                'stok_fisik' => $stokFisik,
+                'selisih' => $selisih
+            ];
+        }
+
+        return ['status' => false, 'message' => 'Terjadi kesalahan sistem saat memproses stock opname.'];
+    }
 }

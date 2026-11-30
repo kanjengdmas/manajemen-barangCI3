@@ -22,6 +22,9 @@
         <a href="<?= site_url('stok/keluar'); ?>" class="btn btn-sm btn-danger d-inline-flex align-items-center gap-1 px-3 py-1.5 fw-semibold text-white flex-fill flex-sm-grow-0 justify-content-center">
             <i class="bi bi-arrow-up-right"></i> Keluar
         </a>
+        <a href="<?= site_url('stok/opname'); ?>" class="btn btn-sm btn-warning d-inline-flex align-items-center gap-1 px-3 py-1.5 fw-semibold text-dark flex-fill flex-sm-grow-0 justify-content-center">
+            <i class="bi bi-clipboard2-check"></i> Opname
+        </a>
     </div>
 </div>
 
@@ -42,6 +45,7 @@
                     <option value="">Semua Tipe Mutasi</option>
                     <option value="masuk">Stok Masuk (IN)</option>
                     <option value="keluar">Stok Keluar (OUT)</option>
+                    <option value="penyesuaian">Stock Opname (Penyesuaian)</option>
                 </select>
             </div>
             <button type="button" class="btn btn-sm btn-danger px-3 d-inline-flex align-items-center gap-1.5" style="height: 36px; border-radius: 8px; background-color: var(--mb-brand); border-color: var(--mb-brand);" onclick="loadStockHistory()">
@@ -148,13 +152,21 @@ function loadStockHistory() {
 
             res.data.forEach((item, index) => {
                 const isMasuk = item.tipe === 'masuk';
-                const badgeClass = isMasuk ? 'badge-soft-success' : 'badge-soft-danger';
-                const dotClass = isMasuk ? 'bg-success' : 'bg-danger';
-                const icon = isMasuk ? 'bi-arrow-down-left' : 'bi-arrow-up-right';
-                const qtyColor = isMasuk ? 'text-success' : 'text-danger';
-                const sign = isMasuk ? '+' : '-';
-                const iconClass = isMasuk ? 'in' : 'out';
-                const qtyClass = isMasuk ? 'in' : 'out';
+                const isOpname = item.tipe === 'penyesuaian';
+                const badgeClass = isMasuk ? 'badge-soft-success' : (isOpname ? 'badge-soft-warning' : 'badge-soft-danger');
+                const dotClass = isMasuk ? 'bg-success' : (isOpname ? 'bg-warning' : 'bg-danger');
+                const icon = isMasuk ? 'bi-arrow-down-left' : (isOpname ? 'bi-clipboard2-check' : 'bi-arrow-up-right');
+                const qtyNum = Number(item.jumlah) || 0;
+                const formattedQty = isOpname
+                    ? `${qtyNum > 0 ? '+' : ''}${qtyNum.toLocaleString()}`
+                    : `${isMasuk ? '+' : '-'}${Math.abs(qtyNum).toLocaleString()}`;
+                const qtyColor = isOpname
+                    ? (qtyNum > 0 ? 'text-success' : (qtyNum < 0 ? 'text-danger' : 'text-secondary'))
+                    : (isMasuk ? 'text-success' : 'text-danger');
+                const iconClass = isMasuk ? 'in' : (isOpname ? 'bg-warning-subtle text-warning' : 'out');
+                const qtyClass = isOpname
+                    ? (qtyNum > 0 ? 'in' : (qtyNum < 0 ? 'out' : 'bg-secondary-subtle text-secondary'))
+                    : (isMasuk ? 'in' : 'out');
 
                 // Desktop Table Row
                 html += `
@@ -190,7 +202,7 @@ function loadStockHistory() {
                         </td>
                         <td class="text-end">
                             <span class="fw-bold tabular-nums font-monospace ${qtyColor}" style="font-size: 0.88rem;">
-                                ${sign}${Number(item.jumlah).toLocaleString()} <span class="fw-normal text-muted" style="font-size: 0.7rem;">unit</span>
+                                ${formattedQty} <span class="fw-normal text-muted" style="font-size: 0.7rem;">unit</span>
                             </span>
                         </td>
                         <td>
@@ -226,7 +238,7 @@ function loadStockHistory() {
                             ${item.catatan ? `<div class="text-muted small mt-1 text-truncate" style="font-size: 0.72rem;"><i class="bi bi-chat-left-text me-1"></i>${item.catatan}</div>` : ''}
                         </div>
                         <div class="mobile-mutation-qty">
-                            <div class="mobile-qty-pill ${qtyClass}">${sign}${Number(item.jumlah).toLocaleString()}</div>
+                            <div class="mobile-qty-pill ${qtyClass}">${formattedQty}</div>
                             <div class="mobile-mutation-time tabular-nums">${item.tanggal ? item.tanggal.substring(11, 16) : ''}</div>
                             <a href="${window.BASE_URL}stok/bukti/${item.id}" target="_blank" class="btn btn-sm btn-outline-secondary mt-1 py-0 px-2" style="font-size: 0.7rem;" title="Cetak Bukti">
                                 <i class="bi bi-printer me-1"></i>Bukti

@@ -188,9 +188,10 @@
                         <div class="col-12 col-sm-6">
                             <label class="form-label fw-semibold small text-secondary">Arah Pergerakan Mutasi</label>
                             <select name="tipe" id="rep-type" class="form-select form-select-sm">
-                                <option value="">-- Semua Mutasi (Masuk &amp; Keluar) --</option>
+                                <option value="">-- Semua Mutasi (Masuk, Keluar, Opname) --</option>
                                 <option value="masuk">Hanya Stok Masuk (IN)</option>
                                 <option value="keluar">Hanya Stok Keluar (OUT)</option>
+                                <option value="penyesuaian">Hanya Stock Opname (Penyesuaian)</option>
                             </select>
                         </div>
                     </div>
@@ -745,10 +746,16 @@ function fetchPreviewData() {
                 let html = '';
                 res.data.forEach((item, index) => {
                     const isMasuk = item.tipe === 'masuk';
-                    const badgeClass = isMasuk ? 'badge-soft-success' : 'badge-soft-danger';
-                    const sign = isMasuk ? '+' : '-';
-                    const textClass = isMasuk ? 'text-success' : 'text-danger';
-                    const iconArrow = isMasuk ? 'bi-arrow-down-left' : 'bi-arrow-up-right';
+                    const isOpname = item.tipe === 'penyesuaian';
+                    const badgeClass = isMasuk ? 'badge-soft-success' : (isOpname ? 'badge-soft-warning' : 'badge-soft-danger');
+                    const qtyNum = Number(item.jumlah) || 0;
+                    const formattedQty = isOpname
+                        ? `${qtyNum > 0 ? '+' : ''}${qtyNum.toLocaleString()}`
+                        : `${isMasuk ? '+' : '-'}${Math.abs(qtyNum).toLocaleString()}`;
+                    const textClass = isOpname
+                        ? (qtyNum > 0 ? 'text-success' : (qtyNum < 0 ? 'text-danger' : 'text-secondary'))
+                        : (isMasuk ? 'text-success' : 'text-danger');
+                    const iconArrow = isMasuk ? 'bi-arrow-down-left' : (isOpname ? 'bi-clipboard2-check' : 'bi-arrow-up-right');
 
                     html += `
                         <tr>
@@ -778,7 +785,7 @@ function fetchPreviewData() {
                             </td>
                             <td class="text-end">
                                 <span class="fw-bold ${textClass}" style="font-variant-numeric: tabular-nums;">
-                                    ${sign}${Number(item.jumlah).toLocaleString()}
+                                    ${formattedQty}
                                 </span>
                             </td>
                             <td>

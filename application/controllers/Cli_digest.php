@@ -34,17 +34,21 @@ class Cli_digest extends CI_Controller {
 
         $totalMasuk = 0;
         $totalKeluar = 0;
+        $totalPenyesuaian = 0;
         foreach ($transactions as $tx) {
             if ($tx['tipe'] === 'masuk') {
                 $totalMasuk += (int)$tx['jumlah'];
-            } else {
+            } elseif ($tx['tipe'] === 'keluar') {
                 $totalKeluar += (int)$tx['jumlah'];
+            } elseif ($tx['tipe'] === 'penyesuaian') {
+                $totalPenyesuaian += (int)$tx['jumlah'];
             }
         }
 
         $summaryText = "Ringkasan Mutasi Gudang Tanggal {$today}:\n" .
                        "- Total Barang Masuk: {$totalMasuk} unit\n" .
                        "- Total Barang Keluar: {$totalKeluar} unit\n" .
+                       "- Penyesuaian Stock Opname: " . ($totalPenyesuaian > 0 ? '+' : '') . "{$totalPenyesuaian} unit\n" .
                        "- Total Transaksi: " . count($transactions) . " aktivitas\n\n";
 
         foreach ($users as $user) {

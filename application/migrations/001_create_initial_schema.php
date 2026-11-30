@@ -92,7 +92,7 @@ class Migration_Create_initial_schema extends CI_Migration {
                 `produk_id` INT UNSIGNED NOT NULL,
                 `batch_id` INT UNSIGNED DEFAULT NULL,
                 `user_id` INT UNSIGNED DEFAULT NULL,
-                `tipe` ENUM('masuk', 'keluar') NOT NULL,
+                `tipe` ENUM('masuk', 'keluar', 'penyesuaian') NOT NULL,
                 `jumlah` INT NOT NULL,
                 `catatan` TEXT DEFAULT NULL,
                 `scan_mode` VARCHAR(50) DEFAULT 'manual',
