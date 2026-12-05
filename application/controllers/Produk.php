@@ -125,6 +125,15 @@ class Produk extends MY_Controller {
             'updated_at' => date('Y-m-d H:i:s')
         ];
 
+        // Regenerate QR code if SKU changed or QR file is missing
+        if ($sku !== $product['sku'] || empty($product['qr_code']) || !file_exists(FCPATH . $product['qr_code'])) {
+            if (!empty($product['qr_code']) && file_exists(FCPATH . $product['qr_code'])) {
+                @unlink(FCPATH . $product['qr_code']);
+            }
+            $safeSku = preg_replace('/[^A-Za-z0-9_\-]/', '_', $sku);
+            $updateData['qr_code'] = $this->qr_service->generate($sku, 'prd_' . $safeSku . '.png');
+        }
+
         $this->Produk_model->update($id, $updateData);
         $this->session->set_flashdata('success', 'Data produk berhasil diperbarui.');
         redirect('produk');

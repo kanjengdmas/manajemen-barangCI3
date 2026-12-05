@@ -76,7 +76,7 @@
                             <td class="text-center">
                                 <?php if (!empty($b['qr_code']) && file_exists(FCPATH . $b['qr_code'])): ?>
                                     <div class="table-qr-thumb" title="QR Batch: <?= html_escape($b['nomor_batch']); ?>">
-                                        <img src="<?= base_url($b['qr_code']); ?>" alt="QR">
+                                        <img src="<?= base_url($b['qr_code']) . '?v=' . @filemtime(FCPATH . $b['qr_code']); ?>" alt="QR">
                                     </div>
                                 <?php else: ?>
                                     <span class="badge-soft badge-soft-secondary" style="font-size: 0.68rem;">No QR</span>
@@ -188,7 +188,7 @@
                     <div class="mobile-card-body">
                         <?php if (!empty($b['qr_code']) && file_exists(FCPATH . $b['qr_code'])): ?>
                             <div class="mobile-card-thumb">
-                                <img src="<?= base_url($b['qr_code']); ?>" alt="QR">
+                                <img src="<?= base_url($b['qr_code']) . '?v=' . @filemtime(FCPATH . $b['qr_code']); ?>" alt="QR">
                             </div>
                         <?php else: ?>
                             <div class="mobile-card-thumb text-muted">
