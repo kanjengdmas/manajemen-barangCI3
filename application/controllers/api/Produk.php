@@ -25,6 +25,7 @@ class Produk extends MY_Controller {
      * POST /api/produk/(:num)/generate-qr
      */
     public function generate_qr($id) {
+        $this->require_admin('Hanya Administrator yang dapat meregenerasi QR Code produk.');
         $produk = $this->Produk_model->get_by_id($id);
         if (!$produk) {
             $this->json_response(['status' => false, 'message' => 'Produk tidak ditemukan.'], 404);
@@ -68,6 +69,7 @@ class Produk extends MY_Controller {
      * POST /api/produk/(:num)/delete-qr
      */
     public function delete_qr($id) {
+        $this->require_admin('Hanya Administrator yang dapat menghapus QR Code produk.');
         $produk = $this->Produk_model->get_by_id($id);
         if (!$produk) {
             $this->json_response(['status' => false, 'message' => 'Produk tidak ditemukan.'], 404);
@@ -89,6 +91,7 @@ class Produk extends MY_Controller {
      * GET /api/produk/export/excel
      */
     public function export_excel() {
+        $this->require_admin('Hanya Administrator yang dapat mengekspor katalog produk.');
         $this->load->library('export_excel');
 
         $kategoriId = $this->input->get('kategori_id');

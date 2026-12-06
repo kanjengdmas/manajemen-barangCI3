@@ -77,6 +77,10 @@ $route['api/profile/preferences'] = 'api/Profile/preferences';
 // Settings & System Backup
 $route['settings'] = 'Pengaturan/index';
 $route['pengaturan'] = 'Pengaturan/index';
+$route['pengguna'] = 'Pengguna/index';
+$route['pengguna/store'] = 'Pengguna/store';
+$route['pengguna/update/(:num)'] = 'Pengguna/update/$1';
+$route['pengguna/delete/(:num)'] = 'Pengguna/delete/$1';
 $route['api/settings'] = 'api/Settings/index';
 $route['api/settings/save'] = 'api/Settings/save';
 $route['api/settings/backup'] = 'api/Settings/backup';

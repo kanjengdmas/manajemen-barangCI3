@@ -5,6 +5,7 @@ class Settings extends MY_Controller {
 
     public function __construct() {
         parent::__construct();
+        $this->require_admin('Akses ditolak. Pengaturan & pencadangan sistem hanya tersedia untuk Administrator.');
         $this->load->dbutil();
         $this->load->helper('download');
     }

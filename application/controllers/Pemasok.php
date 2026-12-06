@@ -23,6 +23,7 @@ class Pemasok extends MY_Controller {
     }
 
     public function create() {
+        $this->require_admin('Hanya Administrator yang dapat menambah pemasok.');
         $data = [
             'page_title' => 'Tambah Pemasok Baru',
             'active_menu' => 'pemasok'
@@ -31,6 +32,7 @@ class Pemasok extends MY_Controller {
     }
 
     public function store() {
+        $this->require_admin('Hanya Administrator yang dapat menambah pemasok.');
         $this->form_validation->set_rules('nama_pemasok', 'Nama Pemasok', 'trim|required|max_length[150]');
         $this->form_validation->set_rules('kontak', 'Nomor Kontak', 'trim|required|max_length[50]');
 
@@ -51,6 +53,7 @@ class Pemasok extends MY_Controller {
     }
 
     public function edit($id) {
+        $this->require_admin('Hanya Administrator yang dapat mengubah data pemasok.');
         $supplier = $this->Pemasok_model->get_by_id($id);
         if (!$supplier) {
             show_404();
@@ -65,6 +68,7 @@ class Pemasok extends MY_Controller {
     }
 
     public function update($id) {
+        $this->require_admin('Hanya Administrator yang dapat mengubah data pemasok.');
         $this->form_validation->set_rules('nama_pemasok', 'Nama Pemasok', 'trim|required|max_length[150]');
         $this->form_validation->set_rules('kontak', 'Nomor Kontak', 'trim|required|max_length[50]');
 
@@ -85,6 +89,7 @@ class Pemasok extends MY_Controller {
     }
 
     public function delete($id) {
+        $this->require_admin('Hanya Administrator yang dapat menghapus pemasok.');
         $this->Pemasok_model->delete($id);
         $this->session->set_flashdata('success', 'Pemasok berhasil dihapus.');
         redirect('pemasok');

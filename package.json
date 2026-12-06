@@ -1,0 +1,25 @@
+{
+  "name": "manajemen-barang",
+  "version": "1.0.0",
+  "description": "> **Platform Web Pengelolaan Inventaris Gudang, Produk, Lot/Batch, dan Mutasi Stok Real-Time**   > **Arsitektur:** CodeIgniter 3 (MVC Native, Server-Side Rendering) — Tanpa Dependensi Composer / Vendor   > **Repository:** [https://github.com/kanjengdmas/manajemen-barangCI3](https://github.com/kanjengdmas/manajemen-barangCI3)",
+  "main": "index.js",
+  "scripts": {
+    "build:css": "tailwindcss -i ./assets/css/src/input.css -o ./assets/css/tailwind.css --minify",
+    "watch:css": "tailwindcss -i ./assets/css/src/input.css -o ./assets/css/tailwind.css --watch"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kanjengdmas/manajemen-barangCI3.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/kanjengdmas/manajemen-barangCI3/issues"
+  },
+  "homepage": "https://github.com/kanjengdmas/manajemen-barangCI3#readme",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

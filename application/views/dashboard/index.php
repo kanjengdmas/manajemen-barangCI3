@@ -1,36 +1,36 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
 
 <!-- Page Header / Context -->
-<div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3 mb-4">
+<div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 mb-6">
     <div>
-        <h2 class="h4 fw-bold mb-1" style="color: var(--mb-text-primary); letter-spacing: -0.01em;">
-            Dashboard Gudang & Inventaris
+        <h2 class="text-xl sm:text-2xl font-bold mb-1 text-ink tracking-[-0.01em]">
+            Dashboard Gudang &amp; Inventaris
         </h2>
-        <p class="text-muted small mb-0">
+        <p class="text-ink-muted text-xs sm:text-sm mb-0">
             Ikhtisar status persediaan, arus barang real-time, dan peringatan dini batch operasional.
         </p>
     </div>
-    <div class="d-flex align-items-center gap-2 flex-wrap">
-        <a href="<?= site_url('stok/masuk'); ?>" class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-1.5 px-3 py-1.5 fw-semibold">
+    <div class="flex items-center gap-2 flex-wrap">
+        <a href="<?= site_url('stok/masuk'); ?>" class="mb-btn mb-btn-sm mb-btn-outline-success px-3 py-1.5">
             <i class="bi bi-arrow-down-left"></i> Stok Masuk
         </a>
-        <a href="<?= site_url('stok/keluar'); ?>" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1.5 px-3 py-1.5 fw-semibold">
+        <a href="<?= site_url('stok/keluar'); ?>" class="mb-btn mb-btn-sm mb-btn-outline-danger px-3 py-1.5">
             <i class="bi bi-arrow-up-right"></i> Stok Keluar
         </a>
-        <a href="<?= site_url('scan'); ?>" class="btn btn-sm btn-danger d-inline-flex align-items-center gap-1.5 px-3 py-1.5 fw-semibold text-white shadow-sm" style="background-color: var(--mb-brand); border-color: var(--mb-brand);">
+        <a href="<?= site_url('scan'); ?>" class="mb-btn mb-btn-sm mb-btn-brand px-3 py-1.5 shadow-sm">
             <i class="bi bi-qr-code-scan"></i> Scan QR
         </a>
     </div>
 </div>
 
 <!-- 1. Four Key Performance Indicator Stat Cards (2x2 Grid on Mobile, 4 Cols on Desktop) -->
-<div class="row g-2 g-md-3 g-lg-4 mb-4">
+<div class="grid grid-cols-2 xl:grid-cols-4 gap-2 md:gap-4 lg:gap-6 mb-6">
     <!-- Stat 1: Total Produk -->
-    <div class="col-6 col-xl-3">
+    <div>
         <div class="mb-card stat-card">
             <div>
                 <div class="stat-card-top">
-                    <div>
+                    <div class="min-w-0">
                         <div class="stat-label">Total Produk</div>
                         <div class="stat-value" id="stat-total-produk" data-stock-value="<?= number_format($stats['total_produk']); ?>">
                             <?= number_format($stats['total_produk']); ?>
@@ -49,11 +49,11 @@
     </div>
 
     <!-- Stat 2: Total Stok Unit -->
-    <div class="col-6 col-xl-3">
+    <div>
         <div class="mb-card stat-card">
             <div>
                 <div class="stat-card-top">
-                    <div>
+                    <div class="min-w-0">
                         <div class="stat-label">Total Stok Fisik</div>
                         <div class="stat-value" id="stat-total-stok" data-stock-value="<?= number_format($stats['total_stok']); ?>">
                             <?= number_format($stats['total_stok']); ?>
@@ -72,13 +72,13 @@
     </div>
 
     <!-- Stat 3: Stok Menipis -->
-    <div class="col-6 col-xl-3">
+    <div>
         <div class="mb-card stat-card">
             <div>
                 <div class="stat-card-top">
-                    <div>
+                    <div class="min-w-0">
                         <div class="stat-label">Stok Menipis</div>
-                        <div class="stat-value <?= $stats['produk_stok_menipis'] > 0 ? 'text-warning' : ''; ?>" id="stat-stok-menipis" data-stock-value="<?= number_format($stats['produk_stok_menipis']); ?>">
+                        <div class="stat-value <?= $stats['produk_stok_menipis'] > 0 ? '!text-amber-500' : ''; ?>" id="stat-stok-menipis" data-stock-value="<?= number_format($stats['produk_stok_menipis']); ?>">
                             <?= number_format($stats['produk_stok_menipis']); ?>
                         </div>
                     </div>
@@ -97,13 +97,13 @@
     </div>
 
     <!-- Stat 4: Stok Habis -->
-    <div class="col-6 col-xl-3">
+    <div>
         <div class="mb-card stat-card">
             <div>
                 <div class="stat-card-top">
-                    <div>
+                    <div class="min-w-0">
                         <div class="stat-label">Stok Habis (0)</div>
-                        <div class="stat-value <?= $stats['produk_stok_habis'] > 0 ? 'text-danger' : ''; ?>" id="stat-stok-habis" data-stock-value="<?= number_format($stats['produk_stok_habis']); ?>">
+                        <div class="stat-value <?= $stats['produk_stok_habis'] > 0 ? '!text-red-500' : ''; ?>" id="stat-stok-habis" data-stock-value="<?= number_format($stats['produk_stok_habis']); ?>">
                             <?= number_format($stats['produk_stok_habis']); ?>
                         </div>
                     </div>
@@ -123,51 +123,51 @@
 </div>
 
 <!-- 2. Charts Row: Stock Movement & Category Breakdown -->
-<div class="row g-3 g-lg-4 mb-4">
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-4 lg:gap-6 mb-6">
     <!-- Main Movement Chart (8 cols) -->
-    <div class="col-12 col-xl-8">
-        <div class="mb-card h-100 d-flex flex-column justify-content-between">
+    <div class="xl:col-span-8">
+        <div class="mb-card h-full flex flex-col justify-between">
             <div>
-                <div class="mb-card-header flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-2.5">
+                <div class="mb-card-header flex-col sm:flex-row !items-start sm:!items-center justify-between gap-2.5">
                     <div>
                         <h3 class="mb-card-title">
-                            <i class="bi bi-bar-chart-steps text-danger"></i> Arus Pergerakan Barang
+                            <i class="bi bi-bar-chart-steps text-red-500"></i> Arus Pergerakan Barang
                         </h3>
                         <p class="mb-card-subtitle">Volume perbandingan mutasi barang masuk vs barang keluar</p>
                     </div>
 
                     <!-- Dynamic Period Tabs -->
-                    <div class="period-tabs w-100 w-sm-auto justify-content-between justify-content-sm-start">
-                        <button type="button" class="period-tab flex-fill flex-sm-grow-0 text-center active" data-period="7d">7 Hari</button>
-                        <button type="button" class="period-tab flex-fill flex-sm-grow-0 text-center" data-period="30d">30 Hari</button>
-                        <button type="button" class="period-tab flex-fill flex-sm-grow-0 text-center" data-period="6m">6 Bulan</button>
-                        <button type="button" class="period-tab flex-fill flex-sm-grow-0 text-center" data-period="12m">1 Tahun</button>
+                    <div class="period-tabs w-full sm:w-auto justify-between sm:justify-start">
+                        <button type="button" class="period-tab flex-1 sm:flex-none text-center active" data-period="7d">7 Hari</button>
+                        <button type="button" class="period-tab flex-1 sm:flex-none text-center" data-period="30d">30 Hari</button>
+                        <button type="button" class="period-tab flex-1 sm:flex-none text-center" data-period="6m">6 Bulan</button>
+                        <button type="button" class="period-tab flex-1 sm:flex-none text-center" data-period="12m">1 Tahun</button>
                     </div>
                 </div>
 
                 <!-- Summary Badges in Selected Period -->
-                <div class="d-flex flex-wrap align-items-center gap-2 gap-sm-3 mb-3 pb-3 border-bottom border-subtle">
-                    <div class="d-flex align-items-center gap-1.5 gap-sm-2">
-                        <span class="rounded-circle bg-success" style="width: 8px; height: 8px;"></span>
-                        <span class="text-muted small">Total Masuk Periode Ini:</span>
-                        <span id="period-total-in" class="tabular-nums fw-bold text-success">
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3 mb-3 pb-3 border-b border-line-subtle">
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <span class="rounded-full bg-emerald-500 inline-block" style="width: 8px; height: 8px;"></span>
+                        <span class="text-ink-muted text-xs">Total Masuk Periode Ini:</span>
+                        <span id="period-total-in" class="tabular-nums font-bold text-emerald-500 text-sm">
                             <?= number_format($movement_data['total_in'] ?? 0); ?>
                         </span>
-                        <span class="text-muted small">Unit</span>
+                        <span class="text-ink-muted text-xs">Unit</span>
                     </div>
-                    <span class="text-muted opacity-25 d-none d-sm-inline">|</span>
-                    <div class="d-flex align-items-center gap-1.5 gap-sm-2">
-                        <span class="rounded-circle bg-danger" style="width: 8px; height: 8px;"></span>
-                        <span class="text-muted small">Total Keluar Periode Ini:</span>
-                        <span id="period-total-out" class="tabular-nums fw-bold text-danger">
+                    <span class="text-ink-muted opacity-30 hidden sm:inline">|</span>
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <span class="rounded-full bg-red-500 inline-block" style="width: 8px; height: 8px;"></span>
+                        <span class="text-ink-muted text-xs">Total Keluar Periode Ini:</span>
+                        <span id="period-total-out" class="tabular-nums font-bold text-red-500 text-sm">
                             <?= number_format($movement_data['total_out'] ?? 0); ?>
                         </span>
-                        <span class="text-muted small">Unit</span>
+                        <span class="text-ink-muted text-xs">Unit</span>
                     </div>
                 </div>
 
                 <!-- Canvas Chart -->
-                <div style="height: 280px; position: relative; max-width: 100%;">
+                <div class="dashboard-chart-box relative max-w-full" style="height: 280px;">
                     <canvas id="movementChartCanvas"></canvas>
                 </div>
             </div>
@@ -175,17 +175,17 @@
     </div>
 
     <!-- Category Distribution Doughnut Chart (4 cols) -->
-    <div class="col-12 col-xl-4">
-        <div class="mb-card h-100 d-flex flex-column justify-content-between">
+    <div class="xl:col-span-4">
+        <div class="mb-card h-full flex flex-col justify-between">
             <div>
                 <div class="mb-card-header">
                     <div>
                         <h3 class="mb-card-title">
-                            <i class="bi bi-pie-chart text-primary"></i> Stok Kategori
+                            <i class="bi bi-pie-chart text-blue-500"></i> Stok Kategori
                         </h3>
                         <p class="mb-card-subtitle">Distribusi unit barang per kategori</p>
                     </div>
-                    <a href="<?= site_url('kategori'); ?>" class="btn btn-sm btn-link text-muted text-decoration-none p-0" title="Kelola Kategori">
+                    <a href="<?= site_url('kategori'); ?>" class="text-ink-muted hover:text-ink text-sm p-0 transition-colors" title="Kelola Kategori">
                         <i class="bi bi-arrow-right"></i>
                     </a>
                 </div>
@@ -196,7 +196,7 @@
                 ?>
 
                 <!-- Donut Canvas Centered & Constrained -->
-                <div class="d-flex justify-content-center align-items-center my-2 position-relative" style="height: 190px; max-width: 100%; overflow: hidden;">
+                <div class="flex justify-center items-center my-2 relative overflow-hidden max-w-full" style="height: 190px;">
                     <canvas id="kategoriChartCanvas" style="max-height: 190px; max-width: 220px;"></canvas>
                     <div class="donut-center-text">
                         <span id="donut-total-number" class="donut-center-number"><?= number_format($totalCategoryUnits); ?></span>
@@ -205,7 +205,7 @@
                 </div>
 
                 <!-- Custom Clean Legend List -->
-                <div class="mt-3 pt-2 border-top border-subtle" style="max-height: 140px; overflow-y: auto;">
+                <div class="mt-3 pt-2 border-t border-line-subtle overflow-y-auto" style="max-height: 140px;">
                     <?php if (!empty($category_distribution)): ?>
                         <?php foreach ($category_distribution as $idx => $cat): ?>
                             <?php
@@ -213,18 +213,18 @@
                             $pct = $totalCategoryUnits > 0 ? round(($stok / $totalCategoryUnits) * 100, 1) : 0;
                             $dotColor = $colors[$idx % count($colors)];
                             ?>
-                            <div class="d-flex align-items-center justify-content-between py-1.5 text-muted small">
-                                <div class="d-flex align-items-center gap-2 text-truncate" style="min-width: 0; max-width: 60%;">
-                                    <span class="rounded-circle flex-shrink-0" style="width: 8px; height: 8px; background-color: <?= $dotColor; ?>;"></span>
-                                    <span class="text-truncate" style="color: var(--mb-text-primary);"><?= html_escape($cat['nama_kategori']); ?></span>
+                            <div class="flex items-center justify-between py-1.5 text-ink-muted text-xs">
+                                <div class="flex items-center gap-2 truncate min-w-0 max-w-[60%]">
+                                    <span class="rounded-full shrink-0" style="width: 8px; height: 8px; background-color: <?= $dotColor; ?>;"></span>
+                                    <span class="truncate text-ink"><?= html_escape($cat['nama_kategori']); ?></span>
                                 </div>
-                                <div class="tabular-nums font-monospace flex-shrink-0 text-end" style="font-size: 0.76rem;">
-                                    <strong><?= number_format($stok); ?></strong> unit (<?= $pct; ?>%)
+                                <div class="tabular-nums font-mono shrink-0 text-right text-[0.76rem]">
+                                    <strong class="text-ink"><?= number_format($stok); ?></strong> unit (<?= $pct; ?>%)
                                 </div>
                             </div>
                         <?php endforeach; ?>
                     <?php else: ?>
-                        <div class="text-center py-3 text-muted small">Belum ada data kategori.</div>
+                        <div class="text-center py-3 text-ink-muted text-xs">Belum ada data kategori.</div>
                     <?php endif; ?>
                 </div>
             </div>
@@ -232,33 +232,33 @@
     </div>
 </div>
 
-<!-- 3. Operational Grid: Low Stock Table, FEFO Early Warning, & Quick Actions -->
-<div class="row g-3 g-lg-4 mb-4">
+<!-- 3. Operational Grid: Low Stock Table, FIFO Early Warning, & Quick Actions -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 mb-6">
     <!-- Low Stock Table (5 cols) -->
-    <div class="col-12 col-lg-5">
-        <div class="mb-card h-100">
+    <div class="lg:col-span-5">
+        <div class="mb-card h-full">
             <div class="mb-card-header">
                 <div>
                     <h3 class="mb-card-title">
-                        <i class="bi bi-shield-exclamation text-warning"></i> Prioritas Restock
+                        <i class="bi bi-shield-exclamation text-amber-500"></i> Prioritas Restock
                     </h3>
                     <p class="mb-card-subtitle">Produk dengan sisa stok di bawah batas minimal</p>
                 </div>
-                <a href="<?= site_url('produk'); ?>" class="btn btn-sm btn-link text-danger text-decoration-none p-0 fw-semibold" style="font-size: 0.8rem;">
+                <a href="<?= site_url('produk'); ?>" class="text-red-500 hover:text-red-600 font-semibold text-xs whitespace-nowrap">
                     Lihat Semua <i class="bi bi-chevron-right"></i>
                 </a>
             </div>
 
             <!-- Desktop Table (Visible >= 768px) -->
-            <div class="table-responsive d-none d-md-block">
+            <div class="overflow-x-auto hidden md:block">
                 <table class="table-modern table-compact">
                     <thead>
                         <tr>
-                            <th class="text-center" style="width: 32px;">No</th>
-                            <th>Produk & SKU</th>
-                            <th class="text-end" style="width: 54px;">Stok</th>
-                            <th class="text-end" style="width: 48px;">Min</th>
-                            <th class="text-center" style="width: 80px;">Status</th>
+                            <th class="!text-center" style="width: 32px;">No</th>
+                            <th>Produk &amp; SKU</th>
+                            <th class="!text-right" style="width: 54px;">Stok</th>
+                            <th class="!text-right" style="width: 48px;">Min</th>
+                            <th class="!text-center" style="width: 80px;">Status</th>
                         </tr>
                     </thead>
                     <tbody id="low-stock-tbody">
@@ -270,27 +270,27 @@
                                 $isHabis = $stok <= 0;
                                 ?>
                                 <tr>
-                                    <td class="text-muted text-center tabular-nums fw-semibold"><?= $idx + 1; ?></td>
-                                    <td style="min-width: 0; overflow: hidden;">
-                                        <div class="fw-semibold text-truncate" style="color: var(--mb-text-primary); font-size: 0.83rem;" title="<?= html_escape($p['nama_produk']); ?>"><?= html_escape($p['nama_produk']); ?></div>
-                                        <span class="sku-badge mt-0.5" style="font-size: 0.65rem; padding: 1px 5px;">
+                                    <td class="text-ink-muted text-center tabular-nums font-semibold"><?= $idx + 1; ?></td>
+                                    <td class="min-w-0 overflow-hidden">
+                                        <div class="font-semibold truncate text-ink text-[0.83rem]" title="<?= html_escape($p['nama_produk']); ?>"><?= html_escape($p['nama_produk']); ?></div>
+                                        <span class="sku-badge mt-0.5 text-[0.65rem] px-1.5 py-px">
                                             <?= html_escape($p['sku'] ?? '-'); ?>
                                         </span>
                                     </td>
-                                    <td class="text-end">
-                                        <span class="fw-bold tabular-nums font-monospace <?= $isHabis ? 'text-danger' : 'text-warning'; ?>">
+                                    <td class="text-right">
+                                        <span class="font-bold tabular-nums font-mono <?= $isHabis ? 'text-red-500' : 'text-amber-500'; ?>">
                                             <?= number_format($p['stok']); ?>
                                         </span>
                                     </td>
-                                    <td class="text-end text-muted tabular-nums font-monospace" style="font-size: 0.78rem;"><?= number_format($p['stok_minimal']); ?></td>
+                                    <td class="text-right text-ink-muted tabular-nums font-mono text-[0.78rem]"><?= number_format($p['stok_minimal']); ?></td>
                                     <td class="text-center">
                                         <?php if ($isHabis): ?>
-                                            <span class="badge-soft badge-soft-danger" style="font-size: 0.65rem; padding: 2px 6px;">
-                                                <span class="badge-dot bg-danger"></span> Habis
+                                            <span class="badge-soft badge-soft-danger text-[0.65rem] px-1.5 py-0.5">
+                                                <span class="badge-dot dot-danger"></span> Habis
                                             </span>
                                         <?php else: ?>
-                                            <span class="badge-soft badge-soft-warning" style="font-size: 0.65rem; padding: 2px 6px;">
-                                                <span class="badge-dot bg-warning"></span> Menipis
+                                            <span class="badge-soft badge-soft-warning text-[0.65rem] px-1.5 py-0.5">
+                                                <span class="badge-dot dot-warning"></span> Menipis
                                             </span>
                                         <?php endif; ?>
                                     </td>
@@ -298,8 +298,8 @@
                             <?php endforeach; ?>
                         <?php else: ?>
                             <tr>
-                                <td colspan="5" class="text-center py-4 text-muted">
-                                    <i class="bi bi-check-circle text-success me-1"></i> Semua stok produk dalam batas aman.
+                                <td colspan="5" class="text-center py-6 text-ink-muted">
+                                    <i class="bi bi-check-circle text-emerald-500 mr-1"></i> Semua stok produk dalam batas aman.
                                 </td>
                             </tr>
                         <?php endif; ?>
@@ -308,7 +308,7 @@
             </div>
 
             <!-- Mobile Card Feed (Visible < 768px) -->
-            <div class="d-md-none p-2 p-sm-3 d-flex flex-column gap-2" id="low-stock-mobile-cards">
+            <div class="md:hidden p-1 sm:p-2 flex flex-col gap-2" id="low-stock-mobile-cards">
                 <?php if (!empty($low_stock_products)): ?>
                     <?php foreach ($low_stock_products as $p): ?>
                         <?php
@@ -317,33 +317,33 @@
                         $isHabis = $stok <= 0;
                         ?>
                         <div class="mobile-data-card p-3 mb-0">
-                            <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
-                                <div style="min-width: 0;">
-                                    <div class="fw-bold text-truncate" style="color: var(--mb-text-primary); font-size: 0.88rem;">
+                            <div class="flex items-start justify-between gap-2 mb-2">
+                                <div class="min-w-0">
+                                    <div class="font-bold truncate text-ink text-[0.88rem]">
                                         <?= html_escape($p['nama_produk']); ?>
                                     </div>
-                                    <span class="sku-badge mt-1" style="font-size: 0.68rem; padding: 1px 6px;">
-                                        <i class="bi bi-upc-scan me-0.5"></i> <?= html_escape($p['sku'] ?? '-'); ?>
+                                    <span class="sku-badge mt-1 text-[0.68rem] px-1.5 py-px">
+                                        <i class="bi bi-upc-scan mr-0.5"></i> <?= html_escape($p['sku'] ?? '-'); ?>
                                     </span>
                                 </div>
-                                <span class="badge-soft <?= $isHabis ? 'badge-soft-danger' : 'badge-soft-warning'; ?> flex-shrink-0">
-                                    <span class="badge-dot <?= $isHabis ? 'bg-danger' : 'bg-warning'; ?>"></span> <?= $isHabis ? 'Habis' : 'Menipis'; ?>
+                                <span class="badge-soft <?= $isHabis ? 'badge-soft-danger' : 'badge-soft-warning'; ?> shrink-0">
+                                    <span class="badge-dot <?= $isHabis ? 'dot-danger' : 'dot-warning'; ?>"></span> <?= $isHabis ? 'Habis' : 'Menipis'; ?>
                                 </span>
                             </div>
-                            <div class="d-flex align-items-center justify-content-between pt-2 border-top border-subtle">
-                                <div class="small text-muted">
-                                    Sisa: <strong class="tabular-nums font-monospace <?= $isHabis ? 'text-danger' : 'text-warning'; ?>"><?= number_format($p['stok']); ?></strong>
-                                    <span class="opacity-50">/ min <?= number_format($p['stok_minimal']); ?></span>
+                            <div class="flex items-center justify-between pt-2 border-t border-line-subtle">
+                                <div class="text-xs text-ink-muted">
+                                    Sisa: <strong class="tabular-nums font-mono <?= $isHabis ? 'text-red-500' : 'text-amber-500'; ?>"><?= number_format($p['stok']); ?></strong>
+                                    <span class="opacity-60">/ min <?= number_format($p['stok_minimal']); ?></span>
                                 </div>
-                                <a href="<?= site_url('stok/masuk?produk_id=' . $p['id']); ?>" class="btn btn-sm btn-outline-success py-1 px-2.5 fw-semibold d-inline-flex align-items-center gap-1" style="font-size: 0.74rem;">
+                                <a href="<?= site_url('stok/masuk?produk_id=' . $p['id']); ?>" class="mb-btn mb-btn-sm mb-btn-outline-success py-1 px-2.5 text-[0.74rem]">
                                     <i class="bi bi-arrow-down-left"></i> Restock
                                 </a>
                             </div>
                         </div>
                     <?php endforeach; ?>
                 <?php else: ?>
-                    <div class="text-center py-4 text-muted small">
-                        <i class="bi bi-check-circle text-success me-1"></i> Semua stok produk dalam batas aman.
+                    <div class="text-center py-6 text-ink-muted text-xs">
+                        <i class="bi bi-check-circle text-emerald-500 mr-1"></i> Semua stok produk dalam batas aman.
                     </div>
                 <?php endif; ?>
             </div>
@@ -351,16 +351,16 @@
     </div>
 
     <!-- FIFO Priority Recommendation (4 cols) -->
-    <div class="col-12 col-lg-4">
-        <div class="mb-card h-100">
+    <div class="lg:col-span-4">
+        <div class="mb-card h-full">
             <div class="mb-card-header">
                 <div>
                     <h3 class="mb-card-title">
-                        <i class="bi bi-clock-history text-danger"></i> Prioritas FIFO
+                        <i class="bi bi-clock-history text-red-500"></i> Prioritas FIFO
                     </h3>
                     <p class="mb-card-subtitle">First In, First Out (Antrean Keluar Tertua)</p>
                 </div>
-                <a href="<?= site_url('batch'); ?>" class="btn btn-sm btn-link text-muted text-decoration-none p-0" title="Kelola Lot Batch">
+                <a href="<?= site_url('batch'); ?>" class="text-ink-muted hover:text-ink text-sm p-0 transition-colors" title="Kelola Lot Batch">
                     <i class="bi bi-arrow-right"></i>
                 </a>
             </div>
@@ -371,28 +371,26 @@
                 ?>
                 <?php if (!empty($fifoItems)): ?>
                     <?php foreach ($fifoItems as $b): ?>
-                        <?php
-                        $days = (int) ($b['days_in_warehouse'] ?? 0);
-                        ?>
-                        <div class="p-2 mb-2 rounded border border-subtle d-flex align-items-center justify-content-between" style="background-color: var(--mb-card-raised);">
-                            <div style="min-width: 0; max-width: 65%;">
-                                <div class="fw-bold small text-truncate" title="<?= html_escape($b['nama_produk']); ?>"><?= html_escape($b['nama_produk']); ?></div>
-                                <div class="text-muted small tabular-nums font-monospace text-truncate">
+                        <?php $days = (int) ($b['days_in_warehouse'] ?? 0); ?>
+                        <div class="p-2.5 mb-2 rounded-lg border border-line-subtle bg-raised flex items-center justify-between gap-2">
+                            <div class="min-w-0 max-w-[65%]">
+                                <div class="font-bold text-xs truncate text-ink" title="<?= html_escape($b['nama_produk']); ?>"><?= html_escape($b['nama_produk']); ?></div>
+                                <div class="text-ink-muted text-xs tabular-nums font-mono truncate">
                                     <?= html_escape($b['nomor_batch']); ?> · Rak: <?= html_escape($b['lokasi_rak'] ?? '-'); ?>
                                 </div>
                             </div>
-                            <div class="text-end flex-shrink-0">
-                                <span class="badge-soft badge-soft-danger font-monospace" style="font-size: 0.7rem; padding: 2px 7px;">
+                            <div class="text-right shrink-0">
+                                <span class="badge-soft badge-soft-danger font-mono text-[0.7rem] px-2 py-0.5">
                                     <?= $days > 0 ? "{$days} hr di rak" : 'Hari ini'; ?>
                                 </span>
-                                <div class="text-muted small tabular-nums mt-0.5"><?= number_format($b['stok_saat_ini']); ?> unit</div>
+                                <div class="text-ink-muted text-xs tabular-nums mt-0.5"><?= number_format($b['stok_saat_ini']); ?> unit</div>
                             </div>
                         </div>
                     <?php endforeach; ?>
                 <?php else: ?>
-                    <div class="text-center py-4 text-muted">
-                        <i class="bi bi-shield-check text-success fs-3 d-block mb-1"></i>
-                        <span class="small">Belum ada antrean batch aktif.</span>
+                    <div class="text-center py-6 text-ink-muted">
+                        <i class="bi bi-shield-check text-emerald-500 text-2xl block mb-1"></i>
+                        <span class="text-xs">Belum ada antrean batch aktif.</span>
                     </div>
                 <?php endif; ?>
             </div>
@@ -400,55 +398,55 @@
     </div>
 
     <!-- Quick Actions (3 cols) -->
-    <div class="col-12 col-lg-3">
-        <div class="mb-card h-100">
+    <div class="lg:col-span-3">
+        <div class="mb-card h-full">
             <div class="mb-card-header">
                 <div>
                     <h3 class="mb-card-title">
-                        <i class="bi bi-lightning-charge text-danger"></i> Aksi Cepat
+                        <i class="bi bi-lightning-charge text-red-500"></i> Aksi Cepat
                     </h3>
                     <p class="mb-card-subtitle">Pintasan operasional 1-klik</p>
                 </div>
             </div>
 
-            <div class="d-flex flex-column gap-2">
+            <div class="flex flex-col gap-2">
                 <a href="<?= site_url('produk/create'); ?>" class="quick-action-btn py-2 px-2.5">
-                    <div class="quick-action-icon text-danger" style="background-color: var(--mb-brand-subtle);">
+                    <div class="quick-action-icon text-red-500" style="background-color: var(--mb-brand-subtle);">
                         <i class="bi bi-plus-lg"></i>
                     </div>
-                    <div style="min-width: 0;">
-                        <div class="text-truncate">Tambah Produk</div>
-                        <div class="text-muted text-truncate" style="font-size: 0.7rem; font-weight: normal;">Registrasi SKU barang baru</div>
+                    <div class="min-w-0">
+                        <div class="truncate">Tambah Produk</div>
+                        <div class="text-ink-muted truncate text-[0.7rem] font-normal">Registrasi SKU barang baru</div>
                     </div>
                 </a>
 
                 <a href="<?= site_url('stok/masuk'); ?>" class="quick-action-btn py-2 px-2.5">
-                    <div class="quick-action-icon text-success" style="background-color: var(--mb-success-subtle);">
+                    <div class="quick-action-icon text-emerald-500" style="background-color: var(--mb-success-subtle);">
                         <i class="bi bi-arrow-down-left"></i>
                     </div>
-                    <div style="min-width: 0;">
-                        <div class="text-truncate">Input Stok Masuk</div>
-                        <div class="text-muted text-truncate" style="font-size: 0.7rem; font-weight: normal;">Penerimaan PO / Supplier</div>
+                    <div class="min-w-0">
+                        <div class="truncate">Input Stok Masuk</div>
+                        <div class="text-ink-muted truncate text-[0.7rem] font-normal">Penerimaan PO / Supplier</div>
                     </div>
                 </a>
 
                 <a href="<?= site_url('stok/keluar'); ?>" class="quick-action-btn py-2 px-2.5">
-                    <div class="quick-action-icon text-danger" style="background-color: var(--mb-danger-subtle);">
+                    <div class="quick-action-icon text-red-500" style="background-color: var(--mb-danger-subtle);">
                         <i class="bi bi-arrow-up-right"></i>
                     </div>
-                    <div style="min-width: 0;">
-                        <div class="text-truncate">Input Stok Keluar</div>
-                        <div class="text-muted text-truncate" style="font-size: 0.7rem; font-weight: normal;">Pengeluaran rekomendasi FIFO</div>
+                    <div class="min-w-0">
+                        <div class="truncate">Input Stok Keluar</div>
+                        <div class="text-ink-muted truncate text-[0.7rem] font-normal">Pengeluaran rekomendasi FIFO</div>
                     </div>
                 </a>
 
                 <a href="<?= site_url('kategori/create'); ?>" class="quick-action-btn py-2 px-2.5">
-                    <div class="quick-action-icon text-primary" style="background-color: var(--mb-info-subtle);">
+                    <div class="quick-action-icon text-blue-500" style="background-color: var(--mb-info-subtle);">
                         <i class="bi bi-tag"></i>
                     </div>
-                    <div style="min-width: 0;">
-                        <div class="text-truncate">Tambah Kategori</div>
-                        <div class="text-muted text-truncate" style="font-size: 0.7rem; font-weight: normal;">Klasifikasi barang baru</div>
+                    <div class="min-w-0">
+                        <div class="truncate">Tambah Kategori</div>
+                        <div class="text-ink-muted truncate text-[0.7rem] font-normal">Klasifikasi barang baru</div>
                     </div>
                 </a>
             </div>
@@ -457,44 +455,44 @@
 </div>
 
 <!-- 4. Recent Stock Activity Log -->
-<div class="table-card mb-4">
-    <div class="table-toolbar flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-2.5">
+<div class="table-card mb-6">
+    <div class="table-toolbar flex-col sm:flex-row !items-start sm:!items-center justify-between gap-2.5">
         <div>
-            <div class="d-flex align-items-center gap-2">
-                <h3 class="mb-card-title mb-0" style="font-size: 0.95rem;">
-                    <i class="bi bi-clock-history text-danger me-1.5"></i> Aktivitas Mutasi Terkini
+            <div class="flex items-center gap-2">
+                <h3 class="mb-card-title text-[0.95rem]">
+                    <i class="bi bi-clock-history text-red-500 mr-1.5"></i> Aktivitas Mutasi Terkini
                 </h3>
-                <span class="badge-soft badge-soft-secondary d-none d-sm-inline-flex align-items-center gap-1" style="font-size: 0.68rem; padding: 2px 7px;" title="Tabel ini dilengkapi fitur scroll vertikal">
-                    <i class="bi bi-arrows-vertical text-muted"></i> Scrollable
+                <span class="badge-soft badge-soft-secondary hidden sm:inline-flex items-center gap-1 text-[0.68rem] px-2 py-0.5" title="Tabel ini dilengkapi fitur scroll vertikal">
+                    <i class="bi bi-arrows-vertical text-ink-muted"></i> Scrollable
                 </span>
             </div>
-            <p class="text-muted small mb-0" style="font-size: 0.75rem;">
+            <p class="text-ink-muted text-[0.75rem] mb-0 mt-0.5">
                 Catatan 15 transaksi pergerakan barang terakhir di gudang (scroll untuk melihat lebih banyak)
             </p>
         </div>
 
-        <div class="d-flex align-items-center justify-content-between justify-content-sm-end gap-2 w-100 w-sm-auto flex-wrap">
+        <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto flex-wrap">
             <!-- Segmented Filter Pills -->
-            <div class="dashboard-filter-pills flex-grow-1 flex-sm-grow-0" id="activity-type-filter">
+            <div class="dashboard-filter-pills flex-1 sm:flex-none" id="activity-type-filter">
                 <button type="button" class="dashboard-filter-btn active" data-filter="all">
                     <span>Semua</span>
-                    <span class="badge bg-secondary-subtle text-secondary rounded-pill px-1.5 py-0.5" style="font-size: 0.65rem;" id="filter-count-all"><?= count($recent_activities ?? []); ?></span>
+                    <span class="rounded-full px-1.5 py-0.5 text-[0.65rem] bg-raised text-ink-secondary border border-line" id="filter-count-all"><?= count($recent_activities ?? []); ?></span>
                 </button>
                 <button type="button" class="dashboard-filter-btn" data-filter="masuk">
-                    <span class="badge-dot bg-success"></span>
+                    <span class="badge-dot dot-success"></span>
                     <span>Masuk</span>
                 </button>
                 <button type="button" class="dashboard-filter-btn" data-filter="keluar">
-                    <span class="badge-dot bg-danger"></span>
+                    <span class="badge-dot dot-danger"></span>
                     <span>Keluar</span>
                 </button>
                 <button type="button" class="dashboard-filter-btn" data-filter="penyesuaian">
-                    <span class="badge-dot bg-warning"></span>
+                    <span class="badge-dot dot-warning"></span>
                     <span>Opname</span>
                 </button>
             </div>
 
-            <a href="<?= site_url('stok'); ?>" class="table-toolbar-action flex-shrink-0" title="Lihat riwayat mutasi stok lengkap">
+            <a href="<?= site_url('stok'); ?>" class="table-toolbar-action shrink-0" title="Lihat riwayat mutasi stok lengkap">
                 <span>Riwayat Lengkap</span>
                 <i class="bi bi-arrow-right action-arrow"></i>
             </a>
@@ -502,15 +500,15 @@
     </div>
 
     <!-- Desktop Table View (>= 768px) -->
-    <div class="table-responsive table-scroll-container d-none d-md-block">
+    <div class="table-scroll-container hidden md:block">
         <table class="table-modern" id="recent-activities-table">
             <thead>
                 <tr>
                     <th style="width: 140px;">Waktu</th>
-                    <th class="text-center" style="width: 110px;">Tipe</th>
+                    <th class="!text-center" style="width: 110px;">Tipe</th>
                     <th>Produk &amp; SKU</th>
                     <th style="width: 160px;">Batch / Lot</th>
-                    <th class="text-end" style="width: 120px;">Kuantitas</th>
+                    <th class="!text-right" style="width: 120px;">Kuantitas</th>
                     <th style="width: 180px;">Petugas &amp; Catatan</th>
                 </tr>
             </thead>
@@ -525,8 +523,8 @@
                             ? ($qtyNum > 0 ? '+' : '') . number_format($qtyNum)
                             : ($isMasuk ? '+' : '-') . number_format(abs($qtyNum));
                         $qtyColor = $isOpname
-                            ? ($qtyNum > 0 ? 'text-success' : ($qtyNum < 0 ? 'text-danger' : 'text-secondary'))
-                            : ($isMasuk ? 'text-success' : 'text-danger');
+                            ? ($qtyNum > 0 ? 'text-emerald-500' : ($qtyNum < 0 ? 'text-red-500' : 'text-ink-secondary'))
+                            : ($isMasuk ? 'text-emerald-500' : 'text-red-500');
                         $timeObj = strtotime($act['tanggal']);
                         $timeDiff = time() - $timeObj;
                         if ($timeDiff < 60) {
@@ -545,74 +543,74 @@
                         ?>
                         <tr class="activity-row" data-type="<?= $act['tipe']; ?>">
                             <td>
-                                <div class="fw-semibold tabular-nums" style="font-size: 0.82rem; color: var(--mb-text-primary);">
+                                <div class="font-semibold tabular-nums text-[0.82rem] text-ink">
                                     <?= date('d M Y', $timeObj); ?>
                                 </div>
-                                <div class="text-muted tabular-nums d-flex align-items-center gap-1" style="font-size: 0.72rem;">
+                                <div class="text-ink-muted tabular-nums flex items-center gap-1 text-[0.72rem]">
                                     <i class="bi bi-clock"></i> <?= date('H:i', $timeObj); ?>
-                                    <span class="text-muted opacity-75">· <?= $relativeTime; ?></span>
+                                    <span class="opacity-75">· <?= $relativeTime; ?></span>
                                 </div>
                             </td>
                             <td class="text-center">
                                 <?php if ($isMasuk): ?>
                                     <span class="badge-soft badge-soft-success">
-                                        <span class="badge-dot bg-success"></span>
+                                        <span class="badge-dot dot-success"></span>
                                         <i class="bi bi-arrow-down-left"></i> Masuk
                                     </span>
                                 <?php elseif ($isOpname): ?>
                                     <span class="badge-soft badge-soft-warning">
-                                        <span class="badge-dot bg-warning"></span>
+                                        <span class="badge-dot dot-warning"></span>
                                         <i class="bi bi-clipboard2-check"></i> Opname
                                     </span>
                                 <?php else: ?>
                                     <span class="badge-soft badge-soft-danger">
-                                        <span class="badge-dot bg-danger"></span>
+                                        <span class="badge-dot dot-danger"></span>
                                         <i class="bi bi-arrow-up-right"></i> Keluar
                                     </span>
                                 <?php endif; ?>
                             </td>
                             <td>
-                                <div class="fw-semibold text-truncate" style="max-width: 260px; color: var(--mb-text-primary); font-size: 0.85rem;" title="<?= html_escape($act['nama_produk'] ?? 'Produk'); ?>">
+                                <div class="font-semibold truncate max-w-[260px] text-ink text-[0.85rem]" title="<?= html_escape($act['nama_produk'] ?? 'Produk'); ?>">
                                     <?= html_escape($act['nama_produk'] ?? 'Produk'); ?>
                                 </div>
                                 <div class="mt-0.5">
-                                    <span class="sku-badge" style="font-size: 0.68rem; padding: 1px 6px;">
-                                        <i class="bi bi-upc-scan text-muted" style="font-size: 0.65rem;"></i>
+                                    <span class="sku-badge text-[0.68rem] px-1.5 py-px">
+                                        <i class="bi bi-upc-scan text-ink-muted text-[0.65rem]"></i>
                                         <?= html_escape($act['sku'] ?? '-'); ?>
                                     </span>
                                 </div>
                             </td>
                             <td>
                                 <?php if (!empty($act['nomor_batch'])): ?>
-                                    <div class="sku-badge font-monospace" style="font-size: 0.72rem; padding: 2px 7px;">
-                                        <i class="bi bi-box-seam text-muted" style="font-size: 0.68rem;"></i>
+                                    <div class="sku-badge font-mono text-[0.72rem] px-2 py-0.5">
+                                        <i class="bi bi-box-seam text-ink-muted text-[0.68rem]"></i>
                                         <?= html_escape($act['nomor_batch']); ?>
                                     </div>
                                     <?php if (!empty($act['lokasi_rak'])): ?>
-                                        <div class="text-muted mt-0.5 d-flex align-items-center gap-1" style="font-size: 0.68rem;">
+                                        <div class="text-ink-muted mt-0.5 flex items-center gap-1 text-[0.68rem]">
                                             <i class="bi bi-geo-alt"></i> Rak: <?= html_escape($act['lokasi_rak']); ?>
                                         </div>
                                     <?php endif; ?>
                                 <?php else: ?>
-                                    <span class="text-muted" style="font-size: 0.75rem;">Non-Batch</span>
+                                    <span class="text-ink-muted text-[0.75rem]">Non-Batch</span>
                                 <?php endif; ?>
                             </td>
-                            <td class="text-end">
-                                <span class="fw-bold tabular-nums font-monospace <?= $qtyColor; ?>" style="font-size: 0.92rem;">
+                            <td class="text-right">
+                                <span class="font-bold tabular-nums font-mono <?= $qtyColor; ?> text-[0.92rem]">
                                     <?= $formattedQty; ?>
                                 </span>
-                                <span class="text-muted small" style="font-size: 0.72rem;">unit</span>
+                                <span class="text-ink-muted text-[0.72rem]">unit</span>
                             </td>
                             <td>
-                                <div class="d-flex align-items-center gap-1.5 mb-0.5">
+                                <div class="flex items-center gap-1.5 mb-0.5">
                                     <div class="mini-avatar-initials" title="<?= html_escape($userName); ?>">
                                         <?= html_escape($initials); ?>
                                     </div>
-                                    <span class="fw-semibold text-truncate small" style="max-width: 130px; font-size: 0.8rem; color: var(--mb-text-primary);">
+                                    <span class="font-semibold truncate max-w-[130px] text-[0.8rem] text-ink">
                                         <?= html_escape($userName); ?>
                                     </span>
                                 </div>
-                                <div class="text-muted text-truncate" style="max-width: 160px; font-size: 0.72rem;" title="<?= html_escape($act['catatan'] ?? ''); ?>">
+                                <div class="text-ink-muted truncate max-w-[160px] text-[0.72rem]" title="<?= html_escape($act['catatan'] ?? ''); ?>">
                                     <?= !empty($act['catatan']) ? html_escape($act['catatan']) : '<span class="opacity-50">Tanpa catatan</span>'; ?>
                                 </div>
                             </td>
@@ -621,24 +619,24 @@
                 <?php else: ?>
                     <tr id="empty-activity-row">
                         <td colspan="6">
-                            <div class="table-empty-state py-4">
-                                <div class="table-empty-icon" style="width: 40px; height: 40px; font-size: 1.1rem;">
+                            <div class="table-empty-state py-6">
+                                <div class="table-empty-icon w-10 h-10 text-lg">
                                     <i class="bi bi-clock-history"></i>
                                 </div>
-                                <h6 class="fw-bold mb-1" style="color: var(--mb-text-primary); font-size: 0.88rem;">Belum Ada Mutasi</h6>
-                                <p class="text-muted small mb-0" style="font-size: 0.75rem;">Belum ada aktivitas transaksi mutasi barang tercatat.</p>
+                                <h6 class="font-bold mb-1 text-ink text-sm">Belum Ada Mutasi</h6>
+                                <p class="text-ink-muted text-xs mb-0">Belum ada aktivitas transaksi mutasi barang tercatat.</p>
                             </div>
                         </td>
                     </tr>
                 <?php endif; ?>
-                <tr id="filter-empty-row" class="d-none">
+                <tr id="filter-empty-row" class="hidden">
                     <td colspan="6">
-                        <div class="table-empty-state py-4">
-                            <div class="table-empty-icon" style="width: 40px; height: 40px; font-size: 1.1rem;">
+                        <div class="table-empty-state py-6">
+                            <div class="table-empty-icon w-10 h-10 text-lg">
                                 <i class="bi bi-funnel"></i>
                             </div>
-                            <h6 class="fw-bold mb-1" style="color: var(--mb-text-primary); font-size: 0.88rem;">Tidak Ditemukan</h6>
-                            <p class="text-muted small mb-0" style="font-size: 0.75rem;">Tidak ada transaksi mutasi sesuai filter ini pada 15 aktivitas terakhir.</p>
+                            <h6 class="font-bold mb-1 text-ink text-sm">Tidak Ditemukan</h6>
+                            <p class="text-ink-muted text-xs mb-0">Tidak ada transaksi mutasi sesuai filter ini pada 15 aktivitas terakhir.</p>
                         </div>
                     </td>
                 </tr>
@@ -647,7 +645,7 @@
     </div>
 
     <!-- Mobile Feed Activity Cards (< 768px) -->
-    <div class="d-md-none p-2 p-sm-3 d-flex flex-column gap-2" id="recent-activities-mobile-cards">
+    <div class="md:hidden p-2 sm:p-3 flex flex-col gap-2" id="recent-activities-mobile-cards">
         <?php if (!empty($recent_activities)): ?>
             <?php foreach ($recent_activities as $act): ?>
                 <?php
@@ -658,22 +656,12 @@
                     ? ($qtyNum > 0 ? '+' : '') . number_format($qtyNum)
                     : ($isMasuk ? '+' : '-') . number_format(abs($qtyNum));
                 $timeObj = strtotime($act['tanggal']);
-                $timeDiff = time() - $timeObj;
-                if ($timeDiff < 60) {
-                    $relativeTime = 'Baru saja';
-                } elseif ($timeDiff < 3600) {
-                    $relativeTime = floor($timeDiff / 60) . ' mnt lalu';
-                } elseif ($timeDiff < 86400) {
-                    $relativeTime = floor($timeDiff / 3600) . ' jam lalu';
-                } else {
-                    $relativeTime = date('d M Y', $timeObj);
-                }
 
                 $userName = !empty($act['user_name']) ? $act['user_name'] : 'Petugas';
-                $iconClass = $isMasuk ? 'in' : ($isOpname ? 'bg-warning-subtle text-warning' : 'out');
+                $iconClass = $isMasuk ? 'in' : ($isOpname ? 'bg-amber-500/15 text-amber-500 border border-amber-500/25' : 'out');
                 $icon = $isMasuk ? 'bi-arrow-down-left' : ($isOpname ? 'bi-clipboard2-check' : 'bi-arrow-up-right');
                 $qtyClass = $isOpname
-                    ? ($qtyNum > 0 ? 'in' : ($qtyNum < 0 ? 'out' : 'bg-secondary-subtle text-secondary'))
+                    ? ($qtyNum > 0 ? 'in' : ($qtyNum < 0 ? 'out' : 'bg-raised text-ink-secondary'))
                     : ($isMasuk ? 'in' : 'out');
                 ?>
                 <div class="mobile-mutation-card activity-card-item" data-type="<?= $act['tipe']; ?>">
@@ -683,41 +671,41 @@
                     <div class="mobile-mutation-details">
                         <div class="mobile-mutation-prod"><?= html_escape($act['nama_produk'] ?? 'Produk'); ?></div>
                         <div class="mobile-mutation-meta">
-                            <span class="badge-soft badge-soft-secondary font-monospace" style="font-size: 0.68rem;"><?= html_escape($act['sku'] ?? '-'); ?></span>
+                            <span class="badge-soft badge-soft-secondary font-mono text-[0.68rem]"><?= html_escape($act['sku'] ?? '-'); ?></span>
                             <?php if (!empty($act['nomor_batch'])): ?>
-                                <span class="badge-soft badge-soft-warning font-monospace" style="font-size: 0.68rem;">Lot: <?= html_escape($act['nomor_batch']); ?></span>
+                                <span class="badge-soft badge-soft-warning font-mono text-[0.68rem]">Lot: <?= html_escape($act['nomor_batch']); ?></span>
                             <?php endif; ?>
                             <span>· <?= html_escape($userName); ?></span>
                         </div>
                         <?php if (!empty($act['catatan'])): ?>
-                            <div class="text-muted small mt-1 text-truncate" style="font-size: 0.72rem;">
-                                <i class="bi bi-chat-left-text me-1"></i><?= html_escape($act['catatan']); ?>
+                            <div class="text-ink-muted text-[0.72rem] mt-1 truncate">
+                                <i class="bi bi-chat-left-text mr-1"></i><?= html_escape($act['catatan']); ?>
                             </div>
                         <?php endif; ?>
                     </div>
                     <div class="mobile-mutation-qty">
                         <div class="mobile-qty-pill <?= $qtyClass; ?>"><?= $formattedQty; ?></div>
-                        <div class="mobile-mutation-time tabular-nums text-muted mt-0.5" style="font-size: 0.68rem;">
+                        <div class="mobile-mutation-time tabular-nums text-ink-muted mt-0.5 text-[0.68rem]">
                             <?= date('H:i', $timeObj); ?>
                         </div>
                     </div>
                 </div>
             <?php endforeach; ?>
         <?php else: ?>
-            <div class="table-empty-state py-4 text-center">
+            <div class="table-empty-state py-6 text-center">
                 <div class="table-empty-icon mb-2">
-                    <i class="bi bi-clock-history fs-2 text-muted"></i>
+                    <i class="bi bi-clock-history text-2xl text-ink-muted"></i>
                 </div>
-                <h6 class="fw-bold mb-1" style="color: var(--mb-text-primary);">Belum Ada Mutasi</h6>
-                <p class="text-muted small mb-0">Belum ada aktivitas transaksi mutasi barang tercatat.</p>
+                <h6 class="font-bold mb-1 text-ink">Belum Ada Mutasi</h6>
+                <p class="text-ink-muted text-xs mb-0">Belum ada aktivitas transaksi mutasi barang tercatat.</p>
             </div>
         <?php endif; ?>
-        <div id="filter-empty-mobile" class="d-none table-empty-state py-4 text-center">
+        <div id="filter-empty-mobile" class="hidden table-empty-state py-6 text-center">
             <div class="table-empty-icon mb-2">
-                <i class="bi bi-funnel fs-2 text-muted"></i>
+                <i class="bi bi-funnel text-2xl text-ink-muted"></i>
             </div>
-            <h6 class="fw-bold mb-1" style="color: var(--mb-text-primary);">Tidak Ditemukan</h6>
-            <p class="text-muted small mb-0">Tidak ada transaksi mutasi sesuai filter ini pada 15 aktivitas terakhir.</p>
+            <h6 class="font-bold mb-1 text-ink">Tidak Ditemukan</h6>
+            <p class="text-ink-muted text-xs mb-0">Tidak ada transaksi mutasi sesuai filter ini pada 15 aktivitas terakhir.</p>
         </div>
     </div>
 </div>
@@ -729,4 +717,4 @@
     window.__AUTO_REFRESH_INTERVAL__ = <?= (int) ($settings['refresh_interval'] ?? 5); ?>;
     window.__AUTO_REFRESH_ENABLED__ = <?= ($settings['auto_refresh'] ?? '1') == '1' ? 'true' : 'false'; ?>;
 </script>
-<script src="<?= base_url('assets/js/dashboard.js'); ?>"></script>
+<script src="<?= base_url('assets/js/dashboard.js?v=' . (file_exists(FCPATH . 'assets/js/dashboard.js') ? filemtime(FCPATH . 'assets/js/dashboard.js') : '3.0.0')); ?>"></script>

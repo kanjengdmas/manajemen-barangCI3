@@ -1,28 +1,28 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
 
-<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+<div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-6">
     <div>
-        <h3 class="fw-bold mb-1" style="color: var(--mb-text-primary);">Stock Opname (Penyesuaian Stok)</h3>
-        <p class="text-muted small mb-0">
+        <h3 class="text-xl sm:text-2xl font-bold mb-1 text-ink">Stock Opname (Penyesuaian Stok)</h3>
+        <p class="text-ink-muted text-xs sm:text-sm mb-0">
             Cocokkan stok fisik hasil penghitungan gudang dengan catatan sistem secara akurat dan tercatat.
         </p>
     </div>
-    <a href="<?= site_url('stok'); ?>" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 align-self-start align-self-sm-auto flex-shrink-0">
+    <a href="<?= site_url('stok'); ?>" class="mb-btn mb-btn-sm mb-btn-outline self-start sm:self-auto shrink-0">
         <i class="bi bi-arrow-left"></i> Kembali ke Mutasi
     </a>
 </div>
 
-<div class="row g-4">
-    <div class="col-12 col-lg-8">
-        <div class="mb-card p-4">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-8">
+        <div class="mb-card p-6">
             <?= form_open('stok/opname_store', ['id' => 'form-opname', 'class' => 'needs-validation']); ?>
                 <input type="hidden" name="scan_mode" value="manual">
 
-                <div class="mb-3">
-                    <label for="produk-select" class="form-label fw-semibold">
-                        Pilih Produk / Barang <span class="text-danger">*</span>
+                <div class="mb-4">
+                    <label for="produk-select" class="mb-label">
+                        Pilih Produk / Barang <span class="text-red-500">*</span>
                     </label>
-                    <select name="produk_id" id="produk-select" class="form-select" required>
+                    <select name="produk_id" id="produk-select" class="mb-select" required>
                         <option value="">-- Pilih Produk yang Diopname --</option>
                         <?php
                         $preselectId = $selected_produk_id ?? ($this->input->get('produk_id') ?? '');
@@ -40,96 +40,88 @@
                     </select>
                 </div>
 
-                <div class="mb-3">
-                    <label for="batch-select" class="form-label fw-semibold">
-                        Batch / Lokasi Kardus <span class="text-muted small fw-normal">(Opsional — disarankan untuk opname per batch)</span>
+                <div class="mb-4">
+                    <label for="batch-select" class="mb-label">
+                        Batch / Lokasi Kardus <span class="text-ink-muted text-xs font-normal">(Opsional — disarankan untuk opname per batch)</span>
                     </label>
-                    <select name="batch_id" id="batch-select" class="form-select">
+                    <select name="batch_id" id="batch-select" class="mb-select">
                         <option value="">-- Sesuaikan Total Stok Produk (Tanpa Batch Spesifik) --</option>
                     </select>
-                    <div class="form-text text-muted small" id="batch-helper">
+                    <div class="text-xs text-ink-muted mt-1" id="batch-helper">
                         Pilih produk terlebih dahulu untuk memuat seluruh batch (termasuk batch berstok 0).
                     </div>
                 </div>
 
-                <div class="row g-3 mb-3">
-                    <div class="col-12 col-sm-4">
-                        <label class="form-label fw-semibold text-muted small">Stok Sistem Saat Ini</label>
-                        <div
-                            class="form-control fw-bold tabular-nums"
-                            id="display-stok-sistem"
-                            style="background-color: var(--mb-card-raised); border-color: var(--mb-border); color: var(--mb-text-primary);"
-                        >-</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                    <div>
+                        <label class="mb-label text-ink-muted text-xs">Stok Sistem Saat Ini</label>
+                        <div class="mb-input font-bold tabular-nums bg-raised text-ink" id="display-stok-sistem">-</div>
                     </div>
-                    <div class="col-12 col-sm-4">
-                        <label for="stok-fisik-input" class="form-label fw-semibold">
-                            Stok Fisik (Hasil Hitung) <span class="text-danger">*</span>
+                    <div>
+                        <label for="stok-fisik-input" class="mb-label">
+                            Stok Fisik (Hasil Hitung) <span class="text-red-500">*</span>
                         </label>
                         <input
                             type="number"
                             name="stok_fisik"
                             id="stok-fisik-input"
-                            class="form-control fw-semibold tabular-nums"
+                            class="mb-input font-semibold tabular-nums"
                             min="0"
                             step="1"
                             required
                             placeholder="Contoh: 25"
                         >
                     </div>
-                    <div class="col-12 col-sm-4">
-                        <label class="form-label fw-semibold text-muted small">Selisih Penyesuaian</label>
-                        <div
-                            class="form-control fw-bold tabular-nums"
-                            id="display-selisih"
-                            style="background-color: var(--mb-card-raised); border-color: var(--mb-border); color: var(--mb-text-primary);"
-                        >-</div>
+                    <div>
+                        <label class="mb-label text-ink-muted text-xs">Selisih Penyesuaian</label>
+                        <div class="mb-input font-bold tabular-nums bg-raised text-ink" id="display-selisih">-</div>
                     </div>
                 </div>
 
-                <div id="opname-warning" class="alert alert-warning py-2 px-3 small d-none mb-3" role="alert">
-                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                <div id="opname-warning" class="mb-alert mb-alert-warning py-2 px-3 text-xs hidden mb-4" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill shrink-0"></i>
                     <span id="opname-warning-text"></span>
                 </div>
 
-                <div class="mb-4">
-                    <label for="catatan-input" class="form-label fw-semibold">
+                <div class="mb-5">
+                    <label for="catatan-input" class="mb-label">
                         Keterangan / Alasan Penyesuaian
                     </label>
                     <textarea
                         name="catatan"
                         id="catatan-input"
                         rows="3"
-                        class="form-control"
+                        class="mb-textarea"
                         placeholder="Misal: Hasil hitung fisik rak A2, ditemukan 2 unit rusak / selisih hitung..."
                     ></textarea>
                 </div>
 
-                <div class="d-flex flex-wrap gap-2 pt-3 border-top" style="border-color: var(--mb-border) !important;">
-                    <button type="submit" id="btn-submit-opname" class="btn btn-warning fw-semibold px-4 text-dark">
-                        <i class="bi bi-clipboard2-check me-1"></i> Simpan Hasil Stock Opname
+                <div class="flex flex-wrap gap-2 pt-4 border-t border-line">
+                    <button type="submit" id="btn-submit-opname" class="mb-btn mb-btn-warning px-5">
+                        <i class="bi bi-clipboard2-check mr-1"></i> Simpan Hasil Stock Opname
                     </button>
-                    <a href="<?= site_url('stok'); ?>" class="btn btn-outline-secondary px-3">Batal</a>
+                    <a href="<?= site_url('stok'); ?>" class="mb-btn mb-btn-outline px-4">Batal</a>
                 </div>
             <?= form_close(); ?>
         </div>
     </div>
 
-    <div class="col-12 col-lg-4">
-        <div class="mb-card p-4 h-100">
-            <h6 class="fw-bold d-flex align-items-center gap-2 mb-3" style="color: var(--mb-text-primary);">
-                <i class="bi bi-info-circle text-warning"></i> Panduan Stock Opname
+    <div class="lg:col-span-4">
+        <div class="mb-card p-6 h-full">
+            <h6 class="font-bold flex items-center gap-2 mb-3 text-ink text-sm">
+                <i class="bi bi-info-circle text-amber-500"></i> Panduan Stock Opname
             </h6>
-            <ul class="small text-muted ps-3 mb-3 d-flex flex-column gap-2">
+            <ul class="text-xs text-ink-muted pl-4 mb-4 flex flex-col gap-2 list-disc">
                 <li>Pilih produk dan (jika ada) batch kardus yang dihitung di rak fisik.</li>
-                <li>Masukkan jumlah <strong style="color: var(--mb-text-primary);">stok fisik</strong> sebenarnya hasil pengecekan gudang.</li>
-                <li>Sistem otomatis menghitung selisih (<code>fisik - sistem</code>) dan mencatat riwayat dengan tipe <strong style="color: var(--mb-text-primary);">Penyesuaian</strong>.</li>
-                <li>Selisih <strong style="color: var(--mb-text-primary);">0</strong> tetap dicatat sebagai bukti audit bahwa stok sistem telah sesuai fisik.</li>
+                <li>Masukkan jumlah <strong class="text-ink">stok fisik</strong> sebenarnya hasil pengecekan gudang.</li>
+                <li>Sistem otomatis menghitung selisih (<code class="font-mono text-red-500">fisik - sistem</code>) dan mencatat riwayat dengan tipe <strong class="text-ink">Penyesuaian</strong>.</li>
+                <li>Selisih <strong class="text-ink">0</strong> tetap dicatat sebagai bukti audit bahwa stok sistem telah sesuai fisik.</li>
             </ul>
-            <div class="p-3 rounded small" style="background-color: var(--mb-card-raised); border: 1px solid var(--mb-border);">
-                <div class="fw-semibold mb-1" style="color: var(--mb-text-primary);">Validasi Otomatis:</div>
-                <div class="text-muted">• Stok fisik tidak boleh kurang dari 0.</div>
-                <div class="text-muted">• Jika memilih batch, stok fisik tidak boleh melebihi kapasitas kardus batch.</div>
-                <div class="text-muted">• Perubahan menyinkronkan total stok produk &amp; ringkasan stok secara atomik.</div>
+            <div class="p-3.5 rounded-lg text-xs bg-raised border border-line space-y-1">
+                <div class="font-semibold mb-1 text-ink">Validasi Otomatis:</div>
+                <div class="text-ink-muted">• Stok fisik tidak boleh kurang dari 0.</div>
+                <div class="text-ink-muted">• Jika memilih batch, stok fisik tidak boleh melebihi kapasitas kardus batch.</div>
+                <div class="text-ink-muted">• Perubahan menyinkronkan total stok produk &amp; ringkasan stok secara atomik.</div>
             </div>
         </div>
     </div>
@@ -148,9 +140,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const submitBtn = document.getElementById('btn-submit-opname');
 
     function setSelisihStyle(colorClass) {
-        selisihBox.className = `form-control fw-bold tabular-nums ${colorClass}`;
-        selisihBox.style.backgroundColor = 'var(--mb-card-raised)';
-        selisihBox.style.borderColor = 'var(--mb-border)';
+        selisihBox.className = `mb-input font-bold tabular-nums bg-raised ${colorClass}`;
     }
 
     function getActiveState() {
@@ -170,13 +160,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateSummary() {
         const state = getActiveState();
-        warningBox.classList.add('d-none');
+        warningBox.classList.add('hidden');
         submitBtn.disabled = false;
 
         if (!state.hasSelection) {
             sistemBox.textContent = '-';
             selisihBox.textContent = '-';
-            setSelisihStyle('text-muted');
+            setSelisihStyle('text-ink-muted');
             return;
         }
 
@@ -185,32 +175,32 @@ document.addEventListener('DOMContentLoaded', () => {
         const rawFisik = fisikInput.value.trim();
         if (rawFisik === '') {
             selisihBox.textContent = '-';
-            setSelisihStyle('text-muted');
+            setSelisihStyle('text-ink-muted');
             return;
         }
 
         const fisik = parseInt(rawFisik, 10);
         if (Number.isNaN(fisik) || fisik < 0) {
             selisihBox.textContent = 'Tidak valid';
-            setSelisihStyle('text-danger');
+            setSelisihStyle('!text-red-500');
             return;
         }
 
         const selisih = fisik - state.stokSistem;
         if (selisih > 0) {
             selisihBox.textContent = `+${selisih.toLocaleString('id-ID')} ${state.satuan}`;
-            setSelisihStyle('text-success');
+            setSelisihStyle('!text-emerald-500');
         } else if (selisih < 0) {
             selisihBox.textContent = `${selisih.toLocaleString('id-ID')} ${state.satuan}`;
-            setSelisihStyle('text-danger');
+            setSelisihStyle('!text-red-500');
         } else {
             selisihBox.textContent = `0 ${state.satuan} (Sesuai)`;
-            setSelisihStyle('text-secondary');
+            setSelisihStyle('text-ink-secondary');
         }
 
         if (state.kapasitas !== null && fisik > state.kapasitas) {
             warningText.textContent = `Stok fisik (${fisik}) melebihi kapasitas batch (${state.kapasitas}).`;
-            warningBox.classList.remove('d-none');
+            warningBox.classList.remove('hidden');
             submitBtn.disabled = true;
         }
     }

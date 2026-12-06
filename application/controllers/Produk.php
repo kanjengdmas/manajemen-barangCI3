@@ -35,6 +35,7 @@ class Produk extends MY_Controller {
     }
 
     public function create() {
+        $this->require_admin('Hanya Administrator yang dapat menambah produk baru.');
         $data = [
             'page_title' => 'Tambah Produk Baru',
             'active_menu' => 'produk',
@@ -47,6 +48,7 @@ class Produk extends MY_Controller {
     }
 
     public function store() {
+        $this->require_admin('Hanya Administrator yang dapat menambah produk baru.');
         $this->form_validation->set_rules('nama_produk', 'Nama Produk', 'trim|required|max_length[150]');
         $this->form_validation->set_rules('sku', 'Kode SKU', 'trim|required|max_length[50]|is_unique[produk.sku]');
         $this->form_validation->set_rules('kategori_id', 'Kategori', 'required|numeric');
@@ -80,6 +82,7 @@ class Produk extends MY_Controller {
     }
 
     public function edit($id) {
+        $this->require_admin('Hanya Administrator yang dapat mengubah data produk.');
         $product = $this->Produk_model->get_by_id($id);
         if (!$product) {
             show_404();
@@ -96,6 +99,7 @@ class Produk extends MY_Controller {
     }
 
     public function update($id) {
+        $this->require_admin('Hanya Administrator yang dapat mengubah data produk.');
         $product = $this->Produk_model->get_by_id($id);
         if (!$product) {
             show_404();
@@ -140,6 +144,7 @@ class Produk extends MY_Controller {
     }
 
     public function delete($id) {
+        $this->require_admin('Hanya Administrator yang dapat menghapus produk.');
         $product = $this->Produk_model->get_by_id($id);
         if ($product) {
             if (!empty($product['qr_code']) && file_exists(FCPATH . $product['qr_code'])) {

@@ -1,104 +1,101 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
 
-<div class="container-fluid px-0">
+<div class="w-full">
     <!-- Page Header & Action Bar -->
-    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3 mb-4">
+    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 mb-6">
         <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
-                <h1 class="h4 fw-bold mb-0" style="color: var(--mb-text-primary); letter-spacing: -0.01em;">Profil Saya & Pengaturan Akun</h1>
-                <span class="badge-soft-success d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-pill" style="font-size: 0.72rem; font-weight: 600;">
-                    <span class="badge-dot bg-success"></span> Akun Terverifikasi
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+                <h1 class="text-xl sm:text-2xl font-bold mb-0 text-ink tracking-[-0.01em]">Profil Saya &amp; Pengaturan Akun</h1>
+                <span class="badge-soft badge-soft-success px-2.5 py-1 text-[0.72rem]">
+                    <span class="badge-dot dot-success"></span> Akun Terverifikasi
                 </span>
             </div>
-            <p class="text-muted small mb-0">Kelola identitas operator inventaris, kredensial keamanan akun, dan preferensi antarmuka personal.</p>
+            <p class="text-ink-muted text-xs sm:text-sm mb-0">Kelola identitas operator inventaris, kredensial keamanan akun, dan preferensi antarmuka personal.</p>
         </div>
-        
     </div>
 
     <!-- Profile Hero Card (Identity & Quick Stats) -->
     <div class="profile-hero-card">
-        <div class="row align-items-center g-4">
-            <div class="col-12 col-md-auto text-center text-md-start">
+        <div class="flex flex-col md:flex-row items-center gap-6">
+            <div class="text-center md:text-left shrink-0">
                 <!-- Interactive Avatar Container -->
-                <div class="profile-avatar-container mx-auto mx-md-0">
+                <div class="profile-avatar-container mx-auto md:mx-0">
                     <div class="profile-avatar-frame" id="avatar-frame">
                         <?php if (!empty($user['avatar']) && file_exists(FCPATH . 'uploads/avatar/' . $user['avatar'])): ?>
                             <img src="<?= base_url('uploads/avatar/' . $user['avatar']); ?>" alt="<?= html_escape($user['name']); ?>" id="avatar-preview-img">
-                            <div class="profile-avatar-fallback d-none" id="avatar-preview-fallback">
+                            <div class="profile-avatar-fallback hidden" id="avatar-preview-fallback">
                                 <?= strtoupper(substr($user['name'] ?? 'U', 0, 1)); ?>
                             </div>
                         <?php else: ?>
-                            <img src="" alt="Avatar" id="avatar-preview-img" class="d-none">
+                            <img src="" alt="Avatar" id="avatar-preview-img" class="hidden">
                             <div class="profile-avatar-fallback" id="avatar-preview-fallback">
                                 <?= strtoupper(substr($user['name'] ?? 'U', 0, 1)); ?>
                             </div>
                         <?php endif; ?>
                     </div>
-                    <!-- Hover overlay trigger -->
                     <label for="avatar-input" class="profile-avatar-overlay" title="Klik untuk mengunggah foto baru">
-                        <i class="bi bi-camera-fill fs-5"></i>
+                        <i class="bi bi-camera-fill text-lg"></i>
                         <span>Ubah</span>
                     </label>
-                    <!-- Floating camera badge icon -->
                     <label for="avatar-input" class="profile-avatar-badge" title="Ganti Foto Profil">
                         <i class="bi bi-camera"></i>
                     </label>
                 </div>
             </div>
 
-            <div class="col-12 col-md text-center text-md-start">
-                <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-md-start gap-2 mb-1.5">
-                    <h2 class="h4 fw-bold mb-0" id="hero-display-name" style="color: var(--mb-text-primary);"><?= html_escape($user['name']); ?></h2>
-                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2.5 py-0.5 rounded-pill font-monospace" style="font-size: 0.72rem; font-weight: 700;">
+            <div class="flex-1 text-center md:text-left min-w-0">
+                <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-1.5">
+                    <h2 class="text-xl font-bold mb-0 text-ink" id="hero-display-name"><?= html_escape($user['name']); ?></h2>
+                    <span class="badge-soft <?= !empty($is_admin) ? 'badge-soft-danger' : 'badge-soft-primary'; ?> font-mono font-bold text-[0.72rem] px-2.5 py-0.5">
                         <?= strtoupper($user['role'] ?? 'OPERATOR'); ?>
                     </span>
                 </div>
-                <div class="text-muted small mb-2.5" id="hero-display-email">
-                    <i class="bi bi-envelope me-1"></i> <?= html_escape($user['email']); ?>
+                <div class="text-ink-muted text-xs sm:text-sm mb-3" id="hero-display-email">
+                    <i class="bi bi-envelope mr-1"></i> <span><?= html_escape($user['email']); ?></span>
                 </div>
 
                 <!-- Avatar Quick Actions & Format Hints -->
-                <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-md-start gap-2">
-                    <label for="avatar-input" class="btn btn-sm btn-outline-secondary py-1 px-2.5 rounded-pill" style="font-size: 0.72rem; cursor: pointer;">
-                        <i class="bi bi-upload me-1"></i> Pilih Foto Baru
+                <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
+                    <label for="avatar-input" class="mb-btn mb-btn-sm mb-btn-outline py-1 px-2.5 rounded-full text-[0.72rem] cursor-pointer">
+                        <i class="bi bi-upload mr-1"></i> Pilih Foto Baru
                     </label>
-                    <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2.5 rounded-pill <?= empty($user['avatar']) ? 'd-none' : ''; ?>" id="btn-remove-avatar" style="font-size: 0.72rem;">
-                        <i class="bi bi-trash3 me-1"></i> Hapus Foto
+                    <button type="button" class="mb-btn mb-btn-sm mb-btn-outline-danger py-1 px-2.5 rounded-full text-[0.72rem] <?= empty($user['avatar']) ? 'hidden' : ''; ?>" id="btn-remove-avatar">
+                        <i class="bi bi-trash3 mr-1"></i> Hapus Foto
                     </button>
-                    <span class="text-muted" style="font-size: 0.7rem;">(JPG, PNG, WebP maks. 2MB)</span>
+                    <span class="text-ink-muted text-[0.7rem]">(JPG, PNG, WebP maks. 2MB)</span>
                 </div>
             </div>
 
             <!-- Operator Telemetry Stat Pills -->
-            <div class="col-12 col-lg-auto ms-lg-auto">
-                <div class="d-flex flex-wrap justify-content-center justify-content-md-end gap-2.5">
-                    <div class="profile-stat-box text-center text-md-start">
+            <div class="w-full lg:w-auto lg:ml-auto">
+                <div class="flex flex-wrap justify-center md:justify-end gap-2.5">
+                    <div class="profile-stat-box text-center md:text-left">
                         <span class="profile-stat-label">Aktivitas Transaksi</span>
-                        <span class="profile-stat-value tabular-nums text-primary"><?= number_format($stats['total_actions'] ?? 0); ?></span>
+                        <span class="profile-stat-value tabular-nums !text-blue-500"><?= number_format($stats['total_actions'] ?? 0); ?></span>
                     </div>
-                    <div class="profile-stat-box text-center text-md-start">
+                    <div class="profile-stat-box text-center md:text-left">
                         <span class="profile-stat-label">Total Login</span>
-                        <span class="profile-stat-value tabular-nums text-success"><?= number_format($stats['total_login'] ?? 1); ?>x</span>
+                        <span class="profile-stat-value tabular-nums !text-emerald-500"><?= number_format($stats['total_login'] ?? 1); ?>x</span>
                     </div>
-                    <div class="profile-stat-box text-center text-md-start">
+                    <div class="profile-stat-box text-center md:text-left">
                         <span class="profile-stat-label">Bergabung</span>
-                        <span class="profile-stat-value" style="font-size: 0.88rem;"><?= date('M Y', strtotime($user['created_at'])); ?></span>
+                        <span class="profile-stat-value text-[0.88rem]"><?= date('M Y', strtotime($user['created_at'])); ?></span>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Mobile Quick Tab Selector (Smartphones & Tablets < 768px) -->
-    <div class="d-md-none mb-3">
-        <label class="form-label small fw-bold text-muted text-uppercase mb-1" style="font-size: 0.68rem; letter-spacing: 0.05em;">
-            <i class="bi bi-segmented-nav me-1 text-danger"></i> Menu Profil Operator:
+    <!-- Mobile Quick Tab Selector (< 768px) -->
+    <div class="md:hidden mb-3">
+        <label class="block text-[0.68rem] font-bold text-ink-muted uppercase tracking-[0.05em] mb-1">
+            <i class="bi bi-segmented-nav mr-1 text-red-500"></i> Menu Profil Operator:
         </label>
-        <div class="input-group shadow-sm">
-            <span class="input-group-text border-subtle text-danger" style="background-color: var(--mb-card-raised); border-color: var(--mb-border);">
+        <div class="mb-input-group shadow-sm">
+            <span class="mb-input-addon !text-red-500">
                 <i class="bi bi-person-gear"></i>
             </span>
-            <select class="form-select fw-semibold" id="mobile-profile-tab-dropdown" style="background-color: var(--mb-card); border-color: var(--mb-border); color: var(--mb-text-primary); font-size: 0.85rem;">
+            <select class="mb-select font-semibold text-[0.85rem]" id="mobile-profile-tab-dropdown">
                 <option value="tab-info" selected>👤 Informasi Akun Operator</option>
                 <option value="tab-security">🔒 Keamanan &amp; Kata Sandi</option>
                 <option value="tab-session">💻 Sesi &amp; Audit Log</option>
@@ -107,7 +104,7 @@
     </div>
 
     <!-- Segmented Navigation Tabs -->
-    <div class="report-tabs-container mb-4">
+    <div class="report-tabs-container mb-6">
         <button type="button" class="report-tab-btn active" data-tab="tab-info">
             <i class="bi bi-person-badge"></i> Informasi Akun Operator
         </button>
@@ -120,73 +117,72 @@
     </div>
 
     <!-- TAB 1: INFORMASI AKUN OPERATOR -->
-    <div class="report-tab-content active" id="tab-info">
+    <div class="report-tab-content mb-tab-pane active" id="tab-info">
         <div class="settings-section-card">
             <div class="settings-section-header">
                 <div>
                     <h3 class="settings-section-title mb-1">Informasi Identitas Operator</h3>
                     <p class="settings-section-subtitle mb-0">Informasi nama lengkap dan email resmi yang terdaftar pada sistem pergudangan.</p>
                 </div>
-                <span class="badge bg-light text-dark border font-monospace small px-2.5 py-1">UID: #<?= $user['id']; ?></span>
+                <span class="sku-badge text-xs px-2.5 py-1">UID: #<?= $user['id']; ?></span>
             </div>
-            <div class="p-4">
+            <div class="p-6">
                 <form id="profile-form" enctype="multipart/form-data">
-                    <!-- Hidden Avatar File Input & Flags -->
-                    <input type="file" name="avatar" id="avatar-input" class="d-none" accept="image/jpeg,image/png,image/webp">
+                    <input type="file" name="avatar" id="avatar-input" class="hidden" accept="image/jpeg,image/png,image/webp">
                     <input type="hidden" name="delete_avatar" id="delete-avatar-flag" value="0">
 
-                    <div class="row g-3.5 mb-4">
-                        <div class="col-12 col-md-6">
-                            <label class="form-label fw-semibold small" for="prof-name">Nama Lengkap Operator <span class="text-danger">*</span></label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-person"></i></span>
-                                <input type="text" name="name" id="prof-name" class="form-control border-start-0 ps-1" value="<?= html_escape($user['name']); ?>" required placeholder="Masukkan nama lengkap">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+                        <div>
+                            <label class="mb-label text-xs" for="prof-name">Nama Lengkap Operator <span class="text-red-500">*</span></label>
+                            <div class="mb-input-group">
+                                <span class="mb-input-addon"><i class="bi bi-person"></i></span>
+                                <input type="text" name="name" id="prof-name" class="mb-input" value="<?= html_escape($user['name']); ?>" required placeholder="Masukkan nama lengkap">
                             </div>
-                            <div class="form-text small">Nama ini akan tercantum pada setiap catatan mutasi barang dan laporan audit.</div>
+                            <div class="text-xs text-ink-muted mt-1">Nama ini akan tercantum pada setiap catatan mutasi barang dan laporan audit.</div>
                         </div>
 
-                        <div class="col-12 col-md-6">
-                            <label class="form-label fw-semibold small" for="prof-email">Alamat Email Resmi <span class="text-danger">*</span></label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-envelope"></i></span>
-                                <input type="email" name="email" id="prof-email" class="form-control border-start-0 ps-1" value="<?= html_escape($user['email']); ?>" required placeholder="nama@perusahaan.com">
+                        <div>
+                            <label class="mb-label text-xs" for="prof-email">Alamat Email Resmi <span class="text-red-500">*</span></label>
+                            <div class="mb-input-group">
+                                <span class="mb-input-addon"><i class="bi bi-envelope"></i></span>
+                                <input type="email" name="email" id="prof-email" class="mb-input" value="<?= html_escape($user['email']); ?>" required placeholder="nama@perusahaan.com">
                             </div>
-                            <div class="form-text small">Digunakan untuk keperluan autentikasi login dan pengiriman digest laporan harian.</div>
+                            <div class="text-xs text-ink-muted mt-1">Digunakan untuk keperluan autentikasi login dan pengiriman digest laporan harian.</div>
                         </div>
 
-                        <div class="col-12 col-md-6">
-                            <label class="form-label fw-semibold small">Peran / Hak Akses Sistem</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-shield-check"></i></span>
-                                <input type="text" class="form-control bg-light border-start-0 ps-1 text-muted" value="<?= ucfirst($user['role']); ?> (Hak Penuh Operasional)" readonly disabled>
+                        <div>
+                            <label class="mb-label text-xs">Peran / Hak Akses Sistem</label>
+                            <div class="mb-input-group">
+                                <span class="mb-input-addon"><i class="bi bi-shield-check"></i></span>
+                                <input type="text" class="mb-input" value="<?= ucfirst($user['role']); ?> (Hak Penuh Operasional)" readonly disabled>
                             </div>
-                            <div class="form-text small">Peran hak akses hanya dapat diubah oleh Administrator Utama sistem.</div>
+                            <div class="text-xs text-ink-muted mt-1">Peran hak akses hanya dapat diubah oleh Administrator Utama sistem.</div>
                         </div>
 
-                        <div class="col-12 col-md-6">
-                            <label class="form-label fw-semibold small">Tanggal Pendaftaran Akun</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-calendar3"></i></span>
-                                <input type="text" class="form-control bg-light border-start-0 ps-1 text-muted" value="<?= format_date_by_preference($user['created_at']); ?> (<?= date('H:i:s', strtotime($user['created_at'])); ?> WIB)" readonly disabled>
+                        <div>
+                            <label class="mb-label text-xs">Tanggal Pendaftaran Akun</label>
+                            <div class="mb-input-group">
+                                <span class="mb-input-addon"><i class="bi bi-calendar3"></i></span>
+                                <input type="text" class="mb-input" value="<?= format_date_by_preference($user['created_at']); ?> (<?= date('H:i:s', strtotime($user['created_at'])); ?> WIB)" readonly disabled>
                             </div>
-                            <div class="form-text small">Waktu pertama kali akun operator dibuat di basis data.</div>
+                            <div class="text-xs text-ink-muted mt-1">Waktu pertama kali akun operator dibuat di basis data.</div>
                         </div>
                     </div>
 
-                    <!-- Staged Avatar Notification Banner (if any selected) -->
-                    <div id="staged-avatar-banner" class="alert alert-info py-2 px-3 d-none mb-4 d-flex align-items-center justify-content-between rounded-3">
-                        <div class="d-flex align-items-center gap-2 small">
-                            <i class="bi bi-info-circle-fill fs-5"></i>
+                    <!-- Staged Avatar Notification Banner -->
+                    <div id="staged-avatar-banner" class="mb-alert mb-alert-info py-2.5 px-3 hidden mb-5 justify-between">
+                        <div class="flex items-center gap-2 text-xs">
+                            <i class="bi bi-info-circle-fill text-lg shrink-0"></i>
                             <span>Foto avatar baru siap disimpan. Jangan lupa klik <strong>Simpan Perubahan Profil</strong>.</span>
                         </div>
-                        <button type="button" class="btn btn-sm btn-outline-secondary py-0.5 px-2" id="btn-cancel-avatar-stage">Batal</button>
+                        <button type="button" class="mb-btn mb-btn-sm mb-btn-outline py-0.5 px-2.5 text-xs" id="btn-cancel-avatar-stage">Batal</button>
                     </div>
 
-                    <div class="d-flex align-items-center justify-content-between pt-3 border-top">
-                        <div class="text-muted small">
-                            <i class="bi bi-clock-history me-1"></i> Terakhir diperbarui: <span class="tabular-nums"><?= format_date_by_preference($user['updated_at'] ?? $user['created_at']); ?></span>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-line">
+                        <div class="text-ink-muted text-xs">
+                            <i class="bi bi-clock-history mr-1"></i> Terakhir diperbarui: <span class="tabular-nums"><?= format_date_by_preference($user['updated_at'] ?? $user['created_at']); ?></span>
                         </div>
-                        <button type="submit" class="btn btn-primary px-4 fw-semibold rounded-pill d-inline-flex align-items-center gap-2" id="btn-save-profile">
+                        <button type="submit" class="mb-btn mb-btn-primary px-5 rounded-full" id="btn-save-profile">
                             <i class="bi bi-check2"></i> Simpan Perubahan Profil
                         </button>
                     </div>
@@ -196,50 +192,49 @@
     </div>
 
     <!-- TAB 2: KEAMANAN & KATA SANDI -->
-    <div class="report-tab-content" id="tab-security">
+    <div class="report-tab-content mb-tab-pane hidden" id="tab-security">
         <div class="settings-section-card">
             <div class="settings-section-header">
                 <div>
-                    <h3 class="settings-section-title mb-1">Kredensial & Kata Sandi Akun</h3>
+                    <h3 class="settings-section-title mb-1">Kredensial &amp; Kata Sandi Akun</h3>
                     <p class="settings-section-subtitle mb-0">Pastikan akun Anda terlindungi dengan menggunakan kata sandi yang aman dan tidak mudah ditebak.</p>
                 </div>
-                <i class="bi bi-key-fill text-warning fs-4"></i>
+                <i class="bi bi-key-fill text-amber-500 text-2xl"></i>
             </div>
-            <div class="p-4">
+            <div class="p-6">
                 <form id="password-form">
-                    <div class="row g-3.5 mb-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
                         <!-- Current Password -->
-                        <div class="col-12 col-md-6">
-                            <label class="form-label fw-semibold small" for="pass-current">Kata Sandi Saat Ini <span class="text-danger">*</span></label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-lock"></i></span>
-                                <input type="password" name="current_password" id="pass-current" class="form-control border-start-0 border-end-0 ps-1" required placeholder="Masukkan kata sandi lama">
-                                <button type="button" class="btn btn-outline-secondary border-start-0 toggle-password-visibility" data-target="pass-current" title="Tampilkan / Sembunyikan">
+                        <div>
+                            <label class="mb-label text-xs" for="pass-current">Kata Sandi Saat Ini <span class="text-red-500">*</span></label>
+                            <div class="mb-input-group">
+                                <span class="mb-input-addon"><i class="bi bi-lock"></i></span>
+                                <input type="password" name="current_password" id="pass-current" class="mb-input" required placeholder="Masukkan kata sandi lama">
+                                <button type="button" class="mb-btn mb-btn-outline px-3 toggle-password-visibility" data-target="pass-current" title="Tampilkan / Sembunyikan">
                                     <i class="bi bi-eye"></i>
                                 </button>
                             </div>
-                            <div class="form-text small">Diperlukan untuk memverifikasi kepemilikan akun sah.</div>
+                            <div class="text-xs text-ink-muted mt-1">Diperlukan untuk memverifikasi kepemilikan akun sah.</div>
                         </div>
 
-                        <!-- Spacer on desktop -->
-                        <div class="col-12 col-md-6 d-none d-md-block"></div>
+                        <div class="hidden md:block"></div>
 
                         <!-- New Password -->
-                        <div class="col-12 col-md-6">
-                            <label class="form-label fw-semibold small" for="pass-new">Kata Sandi Baru <span class="text-danger">*</span></label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-shield-plus"></i></span>
-                                <input type="password" name="new_password" id="pass-new" class="form-control border-start-0 border-end-0 ps-1" minlength="8" required placeholder="Minimal 8 karakter unik">
-                                <button type="button" class="btn btn-outline-secondary border-start-0 toggle-password-visibility" data-target="pass-new" title="Tampilkan / Sembunyikan">
+                        <div>
+                            <label class="mb-label text-xs" for="pass-new">Kata Sandi Baru <span class="text-red-500">*</span></label>
+                            <div class="mb-input-group">
+                                <span class="mb-input-addon"><i class="bi bi-shield-plus"></i></span>
+                                <input type="password" name="new_password" id="pass-new" class="mb-input" minlength="8" required placeholder="Minimal 8 karakter unik">
+                                <button type="button" class="mb-btn mb-btn-outline px-3 toggle-password-visibility" data-target="pass-new" title="Tampilkan / Sembunyikan">
                                     <i class="bi bi-eye"></i>
                                 </button>
                             </div>
 
                             <!-- Realtime Password Strength Meter -->
                             <div class="pwd-strength-container mt-2">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="text-muted" style="font-size: 0.7rem;">Kekuatan Sandi:</span>
-                                    <span id="pwd-strength-label" class="fw-bold" style="font-size: 0.72rem; color: var(--mb-text-muted);">Belum Diisi</span>
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-ink-muted text-[0.7rem]">Kekuatan Sandi:</span>
+                                    <span id="pwd-strength-label" class="font-bold text-[0.72rem] text-ink-muted">Belum Diisi</span>
                                 </div>
                                 <div class="pwd-strength-bars">
                                     <div class="pwd-strength-bar" id="pwd-bar-1"></div>
@@ -251,28 +246,28 @@
                         </div>
 
                         <!-- Confirm New Password -->
-                        <div class="col-12 col-md-6">
-                            <label class="form-label fw-semibold small" for="pass-confirm">Konfirmasi Kata Sandi Baru <span class="text-danger">*</span></label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-shield-check"></i></span>
-                                <input type="password" name="confirm_password" id="pass-confirm" class="form-control border-start-0 border-end-0 ps-1" minlength="8" required placeholder="Ulangi kata sandi baru">
-                                <button type="button" class="btn btn-outline-secondary border-start-0 toggle-password-visibility" data-target="pass-confirm" title="Tampilkan / Sembunyikan">
+                        <div>
+                            <label class="mb-label text-xs" for="pass-confirm">Konfirmasi Kata Sandi Baru <span class="text-red-500">*</span></label>
+                            <div class="mb-input-group">
+                                <span class="mb-input-addon"><i class="bi bi-shield-check"></i></span>
+                                <input type="password" name="confirm_password" id="pass-confirm" class="mb-input" minlength="8" required placeholder="Ulangi kata sandi baru">
+                                <button type="button" class="mb-btn mb-btn-outline px-3 toggle-password-visibility" data-target="pass-confirm" title="Tampilkan / Sembunyikan">
                                     <i class="bi bi-eye"></i>
                                 </button>
                             </div>
-                            <div id="pwd-match-feedback" class="form-text small mt-1">
-                                <span class="text-muted"><i class="bi bi-dot"></i> Ketik ulang kata sandi baru untuk mencocokkan.</span>
+                            <div id="pwd-match-feedback" class="text-xs mt-1">
+                                <span class="text-ink-muted"><i class="bi bi-dot"></i> Ketik ulang kata sandi baru untuk mencocokkan.</span>
                             </div>
                         </div>
                     </div>
 
                     <!-- Password Requirement Checklist -->
-                    <div class="pwd-requirement-list mb-4">
+                    <div class="pwd-requirement-list mb-5">
                         <div class="pwd-req-item" id="req-len">
                             <i class="bi bi-circle"></i> Minimal 8 Karakter
                         </div>
                         <div class="pwd-req-item" id="req-case">
-                            <i class="bi bi-circle"></i> Huruf Besar & Huruf Kecil
+                            <i class="bi bi-circle"></i> Huruf Besar &amp; Huruf Kecil
                         </div>
                         <div class="pwd-req-item" id="req-num">
                             <i class="bi bi-circle"></i> Setidaknya 1 Angka (0-9)
@@ -282,11 +277,11 @@
                         </div>
                     </div>
 
-                    <div class="d-flex align-items-center justify-content-between pt-3 border-top">
-                        <span class="text-muted small">
-                            <i class="bi bi-shield-exclamation me-1"></i> Setelah diperbarui, Anda tidak perlu login ulang pada sesi ini.
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-line">
+                        <span class="text-ink-muted text-xs">
+                            <i class="bi bi-shield-exclamation mr-1"></i> Setelah diperbarui, Anda tidak perlu login ulang pada sesi ini.
                         </span>
-                        <button type="submit" class="btn btn-danger px-4 fw-semibold rounded-pill d-inline-flex align-items-center gap-2" id="btn-save-password" style="background-color: var(--mb-brand); border-color: var(--mb-brand);">
+                        <button type="submit" class="mb-btn mb-btn-brand px-5 rounded-full" id="btn-save-password">
                             <i class="bi bi-lock-fill"></i> Perbarui Kata Sandi
                         </button>
                     </div>
@@ -296,56 +291,56 @@
     </div>
 
     <!-- TAB 3: SESI & AUDIT LOG -->
-    <div class="report-tab-content" id="tab-session">
-        <div class="settings-section-card mb-4">
+    <div class="report-tab-content mb-tab-pane hidden" id="tab-session">
+        <div class="settings-section-card mb-6">
             <div class="settings-section-header">
                 <div>
-                    <h3 class="settings-section-title mb-1">Informasi Perangkat & Sesi Aktif</h3>
+                    <h3 class="settings-section-title mb-1">Informasi Perangkat &amp; Sesi Aktif</h3>
                     <p class="settings-section-subtitle mb-0">Status sesi koneksi browser yang sedang digunakan untuk mengakses sistem gudang saat ini.</p>
                 </div>
-                <span class="badge-soft-success px-2.5 py-1 rounded-pill small fw-semibold d-inline-flex align-items-center gap-1.5">
-                    <span class="badge-dot bg-success"></span> Sesi Aktif (Online)
+                <span class="badge-soft badge-soft-success px-2.5 py-1 text-xs">
+                    <span class="badge-dot dot-success"></span> Sesi Aktif (Online)
                 </span>
             </div>
-            <div class="p-4">
-                <div class="diag-metric-grid mb-4">
+            <div class="p-6">
+                <div class="diag-metric-grid mb-5">
                     <div class="diag-metric-box">
                         <span class="diag-metric-lbl">Alamat IP Klien</span>
                         <span class="diag-metric-val"><?= html_escape($client_session['ip_address'] ?? '127.0.0.1'); ?></span>
                     </div>
                     <div class="diag-metric-box">
                         <span class="diag-metric-lbl">Status Hak Akses</span>
-                        <span class="diag-metric-val text-uppercase text-danger"><?= html_escape($user['role'] ?? 'OPERATOR'); ?></span>
+                        <span class="diag-metric-val uppercase !text-red-500"><?= html_escape($user['role'] ?? 'OPERATOR'); ?></span>
                     </div>
                     <div class="diag-metric-box">
                         <span class="diag-metric-lbl">Pembaruan Profil Terakhir</span>
-                        <span class="diag-metric-val" style="font-size: 0.82rem;"><?= date('d M Y, H:i', strtotime($stats['last_updated'])); ?> WIB</span>
+                        <span class="diag-metric-val text-[0.82rem]"><?= date('d M Y, H:i', strtotime($stats['last_updated'])); ?> WIB</span>
                     </div>
                     <div class="diag-metric-box">
                         <span class="diag-metric-lbl">Protokol Keamanan</span>
-                        <span class="diag-metric-val text-success">CSRF Token Valid</span>
+                        <span class="diag-metric-val !text-emerald-500">CSRF Token Valid</span>
                     </div>
                 </div>
 
-                <div class="p-3 rounded-3 mb-4" style="background-color: var(--mb-card-raised); border: 1px solid var(--mb-border);">
-                    <div class="d-flex align-items-start gap-3">
-                        <i class="bi bi-browser-chrome fs-3 text-muted"></i>
-                        <div class="small">
-                            <div class="fw-bold mb-0.5" style="color: var(--mb-text-primary);">Identifikasi Peramban (User Agent)</div>
-                            <div class="text-muted font-monospace text-break" style="font-size: 0.74rem;">
+                <div class="p-4 rounded-xl mb-5 bg-raised border border-line">
+                    <div class="flex items-start gap-3">
+                        <i class="bi bi-browser-chrome text-2xl text-ink-muted shrink-0"></i>
+                        <div class="text-xs min-w-0">
+                            <div class="font-bold mb-0.5 text-ink">Identifikasi Peramban (User Agent)</div>
+                            <div class="text-ink-muted font-mono break-all text-[0.74rem]">
                                 <?= html_escape($client_session['user_agent'] ?? '-'); ?>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="d-flex align-items-center justify-content-between pt-2">
-                    <span class="text-muted small">
-                        <i class="bi bi-shield-lock me-1"></i> Jika merasa akun diakses pihak lain, segera perbarui kata sandi Anda.
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+                    <span class="text-ink-muted text-xs">
+                        <i class="bi bi-shield-lock mr-1"></i> Jika merasa akun diakses pihak lain, segera perbarui kata sandi Anda.
                     </span>
                     <form action="<?= site_url('logout'); ?>" method="POST" class="m-0">
                         <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
-                        <button type="submit" class="btn btn-outline-danger btn-sm px-3 rounded-pill fw-semibold d-inline-flex align-items-center gap-1.5">
+                        <button type="submit" class="mb-btn mb-btn-sm mb-btn-outline-danger px-4 rounded-full" onclick="sessionStorage.removeItem('mb_tab_auth');">
                             <i class="bi bi-box-arrow-right"></i> Keluar dari Sesi Ini
                         </button>
                     </form>
@@ -357,7 +352,6 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // 1. Unified Tab Switching Logic (Mobile Dropdown + Swipe Bar)
     const tabButtons = document.querySelectorAll('.report-tab-btn');
     const tabContents = document.querySelectorAll('.report-tab-content');
     const mobileDropdown = document.getElementById('mobile-profile-tab-dropdown');
@@ -373,10 +367,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
         tabContents.forEach(content => {
             if (content.id === targetId) {
-                content.classList.remove('d-none');
+                content.classList.remove('hidden');
                 content.classList.add('active');
             } else {
-                content.classList.add('d-none');
+                content.classList.add('hidden');
                 content.classList.remove('active');
             }
         });
@@ -392,8 +386,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     tabButtons.forEach(btn => {
         btn.addEventListener('click', function() {
-            const targetId = this.getAttribute('data-tab');
-            switchProfileTab(targetId);
+            switchProfileTab(this.getAttribute('data-tab'));
         });
     });
 
@@ -403,13 +396,12 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Deep link via URL hash
     const initialHash = window.location.hash.replace('#', '');
     if (initialHash && document.getElementById(initialHash)) {
         switchProfileTab(initialHash);
     }
 
-    // 2. Avatar Selection, Preview, and Deletion Handling
+    // Avatar Selection, Preview, and Deletion Handling
     const avatarInput = document.getElementById('avatar-input');
     const avatarPreviewImg = document.getElementById('avatar-preview-img');
     const avatarPreviewFallback = document.getElementById('avatar-preview-fallback');
@@ -419,14 +411,13 @@ document.addEventListener('DOMContentLoaded', function() {
     const btnCancelAvatarStage = document.getElementById('btn-cancel-avatar-stage');
 
     let originalAvatarSrc = avatarPreviewImg ? avatarPreviewImg.getAttribute('src') : '';
-    let hadOriginalAvatar = Boolean(originalAvatarSrc && !avatarPreviewImg.classList.contains('d-none'));
+    let hadOriginalAvatar = Boolean(originalAvatarSrc && !avatarPreviewImg.classList.contains('hidden'));
 
     if (avatarInput) {
         avatarInput.addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (!file) return;
 
-            // Validate file size (max 2MB)
             if (file.size > 2 * 1024 * 1024) {
                 Swal.fire({
                     icon: 'warning',
@@ -440,12 +431,12 @@ document.addEventListener('DOMContentLoaded', function() {
             const reader = new FileReader();
             reader.onload = function(evt) {
                 avatarPreviewImg.src = evt.target.result;
-                avatarPreviewImg.classList.remove('d-none');
-                if (avatarPreviewFallback) avatarPreviewFallback.classList.add('d-none');
+                avatarPreviewImg.classList.remove('hidden');
+                if (avatarPreviewFallback) avatarPreviewFallback.classList.add('hidden');
 
                 deleteAvatarFlag.value = '0';
-                if (btnRemoveAvatar) btnRemoveAvatar.classList.remove('d-none');
-                if (stagedAvatarBanner) stagedAvatarBanner.classList.remove('d-none');
+                if (btnRemoveAvatar) btnRemoveAvatar.classList.remove('hidden');
+                if (stagedAvatarBanner) stagedAvatarBanner.classList.remove('hidden');
             };
             reader.readAsDataURL(file);
         });
@@ -455,18 +446,18 @@ document.addEventListener('DOMContentLoaded', function() {
         btnCancelAvatarStage.addEventListener('click', function() {
             avatarInput.value = '';
             deleteAvatarFlag.value = '0';
-            stagedAvatarBanner.classList.add('d-none');
+            stagedAvatarBanner.classList.add('hidden');
 
             if (hadOriginalAvatar && originalAvatarSrc) {
                 avatarPreviewImg.src = originalAvatarSrc;
-                avatarPreviewImg.classList.remove('d-none');
-                if (avatarPreviewFallback) avatarPreviewFallback.classList.add('d-none');
-                if (btnRemoveAvatar) btnRemoveAvatar.classList.remove('d-none');
+                avatarPreviewImg.classList.remove('hidden');
+                if (avatarPreviewFallback) avatarPreviewFallback.classList.add('hidden');
+                if (btnRemoveAvatar) btnRemoveAvatar.classList.remove('hidden');
             } else {
                 avatarPreviewImg.src = '';
-                avatarPreviewImg.classList.add('d-none');
-                if (avatarPreviewFallback) avatarPreviewFallback.classList.remove('d-none');
-                if (btnRemoveAvatar) btnRemoveAvatar.classList.add('d-none');
+                avatarPreviewImg.classList.add('hidden');
+                if (avatarPreviewFallback) avatarPreviewFallback.classList.remove('hidden');
+                if (btnRemoveAvatar) btnRemoveAvatar.classList.add('hidden');
             }
         });
     }
@@ -486,16 +477,16 @@ document.addEventListener('DOMContentLoaded', function() {
                     avatarInput.value = '';
                     deleteAvatarFlag.value = '1';
                     avatarPreviewImg.src = '';
-                    avatarPreviewImg.classList.add('d-none');
-                    if (avatarPreviewFallback) avatarPreviewFallback.classList.remove('d-none');
-                    btnRemoveAvatar.classList.add('d-none');
-                    if (stagedAvatarBanner) stagedAvatarBanner.classList.add('d-none');
+                    avatarPreviewImg.classList.add('hidden');
+                    if (avatarPreviewFallback) avatarPreviewFallback.classList.remove('hidden');
+                    btnRemoveAvatar.classList.add('hidden');
+                    if (stagedAvatarBanner) stagedAvatarBanner.classList.add('hidden');
                 }
             });
         });
     }
 
-    // 3. Profile Information Form Submission (AJAX)
+    // Profile Information Form Submission (AJAX)
     const profileForm = document.getElementById('profile-form');
     if (profileForm) {
         profileForm.addEventListener('submit', function(e) {
@@ -503,7 +494,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const btn = document.getElementById('btn-save-profile');
             const originalText = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1.5"></span> Menyimpan...';
+            btn.innerHTML = '<span class="mb-spinner mr-1.5"></span> Menyimpan...';
 
             const formData = new FormData(this);
             formData.append(window.CSRF_TOKEN_NAME, window.CSRF_HASH);
@@ -518,13 +509,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 btn.disabled = false;
                 btn.innerHTML = originalText;
                 if (res.status) {
-                    // Update Hero Display
                     const heroName = document.getElementById('hero-display-name');
-                    const heroEmail = document.getElementById('hero-display-email');
+                    const heroEmailSpan = document.querySelector('#hero-display-email span');
                     if (heroName && res.data.name) heroName.textContent = res.data.name;
-                    if (heroEmail && res.data.email) heroEmail.innerHTML = '<i class="bi bi-envelope me-1"></i> ' + res.data.email;
+                    if (heroEmailSpan && res.data.email) heroEmailSpan.textContent = res.data.email;
 
-                    // Update Topbar avatar if available
                     if (res.data.avatar_url) {
                         hadOriginalAvatar = true;
                         originalAvatarSrc = res.data.avatar_url;
@@ -533,7 +522,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         originalAvatarSrc = '';
                     }
 
-                    if (stagedAvatarBanner) stagedAvatarBanner.classList.add('d-none');
+                    if (stagedAvatarBanner) stagedAvatarBanner.classList.add('hidden');
 
                     Swal.fire({
                         icon: 'success',
@@ -562,7 +551,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // 4. Password Visibility Toggles
+    // Password Visibility Toggles
     document.querySelectorAll('.toggle-password-visibility').forEach(btn => {
         btn.addEventListener('click', function() {
             const targetId = this.getAttribute('data-target');
@@ -580,7 +569,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // 5. Password Strength Meter & Requirement Realtime Evaluator
+    // Password Strength Meter
     const passNew = document.getElementById('pass-new');
     const passConfirm = document.getElementById('pass-confirm');
     const strengthLabel = document.getElementById('pwd-strength-label');
@@ -599,7 +588,6 @@ document.addEventListener('DOMContentLoaded', function() {
         const val = passNew.value;
         const confVal = passConfirm.value;
 
-        // Check rules
         const hasLen = val.length >= 8;
         const hasCase = /[A-Z]/.test(val) && /[a-z]/.test(val);
         const hasNum = /[0-9]/.test(val);
@@ -609,10 +597,10 @@ document.addEventListener('DOMContentLoaded', function() {
             if (!el) return;
             if (isMet) {
                 el.classList.add('met');
-                el.querySelector('i').className = 'bi bi-check-circle-fill text-success';
+                el.querySelector('i').className = 'bi bi-check-circle-fill text-emerald-500';
             } else {
                 el.classList.remove('met');
-                el.querySelector('i').className = 'bi bi-circle text-muted';
+                el.querySelector('i').className = 'bi bi-circle text-ink-muted';
             }
         };
 
@@ -623,7 +611,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const score = [hasLen, hasCase, hasNum, hasSym].filter(Boolean).length;
 
-        // Reset bars
         [bar1, bar2, bar3, bar4].forEach(b => {
             if (b) b.className = 'pwd-strength-bar';
         });
@@ -654,22 +641,21 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
 
-        // Match check
         if (confVal.length > 0) {
             if (val === confVal) {
-                matchFeedback.innerHTML = '<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i> Konfirmasi kata sandi cocok.</span>';
+                matchFeedback.innerHTML = '<span class="text-emerald-500 font-semibold"><i class="bi bi-check-circle-fill mr-1"></i> Konfirmasi kata sandi cocok.</span>';
             } else {
-                matchFeedback.innerHTML = '<span class="text-danger fw-semibold"><i class="bi bi-exclamation-triangle-fill me-1"></i> Kata sandi belum cocok.</span>';
+                matchFeedback.innerHTML = '<span class="text-red-500 font-semibold"><i class="bi bi-exclamation-triangle-fill mr-1"></i> Kata sandi belum cocok.</span>';
             }
         } else {
-            matchFeedback.innerHTML = '<span class="text-muted"><i class="bi bi-dot"></i> Ketik ulang kata sandi baru untuk mencocokkan.</span>';
+            matchFeedback.innerHTML = '<span class="text-ink-muted"><i class="bi bi-dot"></i> Ketik ulang kata sandi baru untuk mencocokkan.</span>';
         }
     };
 
     if (passNew) passNew.addEventListener('input', evaluatePassword);
     if (passConfirm) passConfirm.addEventListener('input', evaluatePassword);
 
-    // 6. Password Form Submission
+    // Password Form Submission
     const passwordForm = document.getElementById('password-form');
     if (passwordForm) {
         passwordForm.addEventListener('submit', function(e) {
@@ -698,7 +684,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const btn = document.getElementById('btn-save-password');
             const originalText = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1.5"></span> Memperbarui...';
+            btn.innerHTML = '<span class="mb-spinner mr-1.5"></span> Memperbarui...';
 
             const formData = new FormData(this);
             formData.append(window.CSRF_TOKEN_NAME, window.CSRF_HASH);

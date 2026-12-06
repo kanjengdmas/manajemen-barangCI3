@@ -15,8 +15,8 @@
     return {
       customClass: {
         popup: 'swal2-custom-popup',
-        confirmButton: 'btn btn-danger px-4 py-2 fw-semibold rounded-pill',
-        cancelButton: 'btn btn-secondary px-4 py-2 fw-semibold rounded-pill',
+        confirmButton: 'mb-btn mb-btn-brand px-5 py-2 font-semibold rounded-full',
+        cancelButton: 'mb-btn mb-btn-secondary px-5 py-2 font-semibold rounded-full',
         actions: 'gap-2'
       },
       buttonsStyling: false
@@ -40,10 +40,10 @@
         text: flash.success,
         timer: 3500,
         timerProgressBar: true,
-        confirmButtonText: '<i class="bi bi-check2 me-1"></i> Selesai',
+        confirmButtonText: '<i class="bi bi-check2 mr-1"></i> Selesai',
         customClass: {
           popup: 'swal2-custom-popup',
-          confirmButton: 'btn btn-danger px-4 py-2 fw-semibold rounded-pill'
+          confirmButton: 'mb-btn mb-btn-brand px-5 py-2 font-semibold rounded-full'
         }
       });
     } else if (flash.error) {
@@ -55,7 +55,7 @@
         confirmButtonText: 'Periksa Kembali',
         customClass: {
           popup: 'swal2-custom-popup',
-          confirmButton: 'btn btn-danger px-4 py-2 fw-semibold rounded-pill'
+          confirmButton: 'mb-btn mb-btn-brand px-5 py-2 font-semibold rounded-full'
         }
       });
     } else if (flash.warning) {
@@ -67,7 +67,7 @@
         confirmButtonText: 'Mengerti',
         customClass: {
           popup: 'swal2-custom-popup',
-          confirmButton: 'btn btn-warning px-4 py-2 fw-semibold rounded-pill text-dark'
+          confirmButton: 'mb-btn mb-btn-warning px-5 py-2 font-semibold rounded-full'
         }
       });
     } else if (flash.info) {
@@ -79,7 +79,7 @@
         confirmButtonText: 'Tutup',
         customClass: {
           popup: 'swal2-custom-popup',
-          confirmButton: 'btn btn-primary px-4 py-2 fw-semibold rounded-pill'
+          confirmButton: 'mb-btn mb-btn-primary px-5 py-2 font-semibold rounded-full'
         }
       });
     }
@@ -107,23 +107,23 @@
 
     let messageHtml = '';
     if (customText) {
-      messageHtml = `<p class="mb-0 text-muted" style="font-size: 0.95rem;">${customText}</p>`;
+      messageHtml = `<p class="mb-0 text-ink-secondary text-[0.95rem]">${customText}</p>`;
     } else if (itemName) {
       messageHtml = `
-        <p class="mb-1 text-muted" style="font-size: 0.95rem;">
-          Apakah Anda yakin ingin menghapus <strong>${itemName}</strong>?
+        <p class="mb-1 text-ink-secondary text-[0.95rem]">
+          Apakah Anda yakin ingin menghapus <strong class="text-ink">${itemName}</strong>?
         </p>
-        <small class="text-danger d-block">
-          <i class="bi bi-exclamation-triangle me-1"></i> Data yang dihapus tidak dapat dipulihkan kembali.
+        <small class="text-red-500 block">
+          <i class="bi bi-exclamation-triangle mr-1"></i> Data yang dihapus tidak dapat dipulihkan kembali.
         </small>
       `;
     } else {
       messageHtml = `
-        <p class="mb-1 text-muted" style="font-size: 0.95rem;">
+        <p class="mb-1 text-ink-secondary text-[0.95rem]">
           Apakah Anda yakin ingin menghapus ${itemType} ini?
         </p>
-        <small class="text-danger d-block">
-          <i class="bi bi-exclamation-triangle me-1"></i> Data yang dihapus tidak dapat dipulihkan kembali.
+        <small class="text-red-500 block">
+          <i class="bi bi-exclamation-triangle mr-1"></i> Data yang dihapus tidak dapat dipulihkan kembali.
         </small>
       `;
     }
@@ -141,7 +141,7 @@
       html: `<div class="text-center py-2">${messageHtml}</div>`,
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonText: '<i class="bi bi-trash-fill me-1"></i> Ya, Hapus!',
+      confirmButtonText: '<i class="bi bi-trash-fill mr-1"></i> Ya, Hapus!',
       cancelButtonText: 'Batal',
       reverseButtons: true,
       focusCancel: true,

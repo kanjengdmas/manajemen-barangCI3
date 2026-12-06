@@ -8,12 +8,12 @@
 
   // 1. Theme Configuration & Multi-Palette System
   const THEME_CONFIG = {
-    light: { icon: 'bi bi-sun-fill fs-5 text-warning', label: 'Mode Terang (Clean Slate)' },
-    dark: { icon: 'bi bi-moon-stars-fill fs-5 text-warning', label: 'Mode Gelap (Deep Slate)' },
-    sepia: { icon: 'bi bi-cup-hot-fill fs-5 text-warning', label: 'Kertas Hangat (Sepia)' },
-    navy: { icon: 'bi bi-compass-fill fs-5 text-info', label: 'Midnight Navy (Deep Blue)' },
-    oled: { icon: 'bi bi-circle-fill fs-5 text-light', label: 'OLED Pure Black (High-Contrast)' },
-    forest: { icon: 'bi bi-tree-fill fs-5 text-success', label: 'Forest Emerald (Sage Green)' }
+    light: { icon: 'bi bi-sun-fill text-xl text-amber-500', label: 'Mode Terang (Clean Slate)' },
+    dark: { icon: 'bi bi-moon-stars-fill text-xl text-amber-400', label: 'Mode Gelap (Deep Slate)' },
+    sepia: { icon: 'bi bi-cup-hot-fill text-xl text-amber-600', label: 'Kertas Hangat (Sepia)' },
+    navy: { icon: 'bi bi-compass-fill text-xl text-sky-400', label: 'Midnight Navy (Deep Blue)' },
+    oled: { icon: 'bi bi-circle-fill text-xl text-white', label: 'OLED Pure Black (High-Contrast)' },
+    forest: { icon: 'bi bi-tree-fill text-xl text-emerald-400', label: 'Forest Emerald (Sage Green)' }
   };
   const THEME_KEYS = Object.keys(THEME_CONFIG);
 
@@ -50,7 +50,7 @@
       const isMatch = (optVal === effectiveTheme);
       opt.classList.toggle('active', isMatch);
       const checkIcon = opt.querySelector('.theme-check-icon');
-      if (checkIcon) checkIcon.classList.toggle('d-none', !isMatch);
+      if (checkIcon) checkIcon.classList.toggle('hidden', !isMatch);
     });
 
     try {
@@ -65,8 +65,8 @@
     localStorage.setItem('theme', nextTheme);
     setTheme(nextTheme);
 
-    // Auto-save to server if endpoint exists
-    if (window.BASE_URL) {
+    // Auto-save to server if logged-in user is Administrator (petugas uses localStorage)
+    if (window.BASE_URL && window.USER_ROLE === 'admin') {
       fetch(window.BASE_URL + 'api/settings/save', {
         method: 'POST',
         headers: {
@@ -202,7 +202,7 @@
 
         if (clockEl) {
           const datePart = now.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-          clockEl.innerHTML = `<i class="bi bi-clock me-1.5"></i> ${datePart} · ${timeStr} WIB`;
+          clockEl.innerHTML = `<i class="bi bi-clock mr-1.5"></i> ${datePart} · ${timeStr} WIB`;
         }
       };
 

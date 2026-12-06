@@ -1,22 +1,41 @@
 # PRD — Sistem Manajemen Barang (Inventory Management System) — Versi CodeIgniter 3
 
 > **Dokumen**: Product Requirements Document (PRD)  
-> **Versi**: 2.13.0 (CI3 Enterprise SaaS UI/UX Edition — On-The-Fly Auto-Healing QR Engine, Clean Sidebar & Telkom Akses QR Alignment)  
-> **Terakhir Diperbarui**: November 2026  
-> **Status**: Migrasi stack (Laravel + React → CI3) & Redesain UI/UX Enterprise SaaS Modern  
+> **Versi**: 3.1.0 (CI3 Enterprise SaaS UI/UX — Dual-Role RBAC Admin & Petugas, Manajemen Pengguna, ISO/IEC 18004 QR Engine & Tailwind CSS v4 CLI)  
+> **Terakhir Diperbarui**: Desember 2026  
+> **Status**: Produksi CI3 MVC + Tailwind CSS v4 CLI (Zero-Bootstrap Frontend) + RBAC Penuh  
 > **Repository**: [kanjengdmas/manajemen-barangCI3](https://github.com/kanjengdmas/manajemen-barangCI3)  
 
 ---
 
 ## 1. Ringkasan Eksekutif
 
-**Manajemen Barang** adalah platform inventaris gudang berbasis web yang dirancang untuk mengotomasi dan menyederhanakan pengelolaan produk, stok, lot/batch kardus, serta alur transaksi keluar-masuk barang secara real-time. Sistem dibangun dengan **CodeIgniter 3 (arsitektur MVC, server-side rendering)** dan mengadopsi standar antarmuka **Enterprise SaaS Modern (Linear / Stripe / Vercel style)** dengan Quiet Chrome aesthetic, skema *Crimson & Clean Slate*, pemindai kamera QR Code fisik, mekanisme ketahanan mandiri **On-The-Fly Auto-Healing QR Engine** (menjamin ketersediaan fisik aset barcode PNG tanpa kegagalan visual "No QR"), bilah navigasi samping minimalis bebas redundansi, ekspor laporan multi-format (Excel & PDF), antarmuka dwibahasa (Indonesia & Inggris), **Arsitektur Mobile-First Komprehensif (Docked Mobile Bottom Navigation, Native Mobile Data Cards, 2x2 Stat KPI Grid, Touch-First Ergonomics)**, **Sistem Palet 6 Tema Terpadu Desktop & Mobile (Light, Dark, Sepia Warm Sand, Midnight Navy, OLED Pure Black, Forest Emerald)** via dropdown palet header bebas kedipan (*Zero FOIT*), Pusat Manajemen Profil & Kredensial Operator Ramping (`/profil`), kebijakan rotasi stok murni **FIFO (First-In, First-Out)** yang diselaraskan dengan operasional logistik telekomunikasi PT Telkom Akses, pencadangan database 1-klik (.sql), kop surat perusahaan dinamis, serta dashboard analitik terpadu dengan tren pergerakan stok bulanan, adaptasi warna Chart.js multi-tema instan, tabel aktivitas mutasi interaktif berkemampuan scroll & filter instan, ticker jam detik real-time (`HH:MM:SS`), dan auto-refresh background tanpa kedip.
+**Manajemen Barang** adalah platform inventaris gudang berbasis web yang dirancang untuk mengotomasi dan menyederhanakan pengelolaan produk, stok, lot/batch kardus, serta alur transaksi keluar-masuk barang secara real-time. Sistem dibangun dengan **CodeIgniter 3 (arsitektur MVC, server-side rendering)** dan **Tailwind CSS v4 CLI + Vanilla JS UI Kit (100% tanpa Bootstrap CSS/JS, terdokumentasi di `desain.md`)** dengan standar antarmuka **Enterprise SaaS Modern (Linear / Stripe / Vercel style)**, Quiet Chrome aesthetic, skema *Crimson & Clean Slate*, pemindai kamera QR Code fisik, mekanisme ketahanan mandiri **On-The-Fly Auto-Healing QR Engine** (menjamin ketersediaan fisik aset barcode PNG tanpa kegagalan visual "No QR"), bilah navigasi samping minimalis bebas redundansi, ekspor laporan multi-format (Excel & PDF), **Arsitektur Mobile-First Komprehensif (Docked Mobile Bottom Navigation, Native Mobile Data Cards, 2x2 Stat KPI Grid, Touch-First Ergonomics)**, **Sistem Palet 6 Tema Terpadu Desktop & Mobile (Light, Dark, Sepia Warm Sand, Midnight Navy, OLED Pure Black, Forest Emerald)** via dropdown palet header bebas kedipan (*Zero FOIT*), Pusat Manajemen Profil & Kredensial Operator Ramping (`/profil`), kebijakan rotasi stok murni **FIFO (First-In, First-Out)** yang diselaraskan dengan operasional logistik telekomunikasi PT Telkom Akses, pencadangan database 1-klik (.sql), kop surat perusahaan dinamis, serta dashboard analitik terpadu dengan tren pergerakan stok bulanan, adaptasi warna Chart.js multi-tema instan, tabel aktivitas mutasi interaktif berkemampuan scroll & filter instan, ticker jam detik real-time (`HH:MM:SS`), dan auto-refresh background tanpa kedip.
 
 ### Problem Statement
 Pengelolaan inventaris berbasis manual atau spreadsheet rentan terhadap selisih stok (*stock discrepancy*), keterlambatan pembaruan data antar-shift gudang, risiko kehilangan dokumen fisik, serta lambatnya proses audit. Sistem ini mengintegrasikan seluruh titik operasional ke dalam satu basis data terpusat yang aman, cepat, dan terukur.
 
-### Target Pengguna & Peran (Role)
-- **Administrator Gudang (Single Admin)** — Memiliki akses penuh terhadap seluruh fitur: master data produk, kategori, pemasok, batch, mutasi stok, laporan eksekutif, pencadangan basis data, profil perusahaan/kop surat, serta pengaturan sistem dan preferensi pengguna. (Sistem saat ini difokuskan pada model **Single Administrator** untuk kesederhanaan operasional dan integritas kontrol penuh).
+### Target Pengguna & Peran (Role-Based Access Control / RBAC)
+Sistem menerapkan pemisahan tugas nyata (*Segregation of Duties*) melalui **RBAC 2-Peran** yang ditegakkan secara konsisten di sisi backend (`MY_Controller`) maupun tampilan antarmuka pengguna:
+
+1. **Administrator (`admin` — Kepala Gudang / Supervisor / Admin Logistik Utama)**
+   - Memegang kendali tata kelola dan otoritas penuh sistem: CRUD Master Data (Produk, Kategori, Pemasok), hapus data Batch, Pusat Laporan & Ekspor massal (Excel & PDF), **Manajemen Pengguna & Hak Akses (`/pengguna`)**, Pengaturan Sistem, Profil Perusahaan/Kop Surat, serta Pencadangan Basis Data 1-klik (`.sql` & `.json`).
+2. **Petugas Gudang (`petugas` — Staf / Operator Gudang Lapangan)**
+   - Fokus pada eksekusi arus fisik harian di rak: Dashboard pemantauan stok, Pemindai Kamera QR Code (`/scan`), pencatatan mutasi **Stok Masuk, Stok Keluar (FIFO), dan Stock Opname**, Riwayat Mutasi & Cetak Bukti Serah Terima, Registrasi Lot/Batch baru & Unduh Label QR, pengelolaan Profil Saya, serta akses **Lihat Saja (*Read-Only*) + Unduh QR** pada Master Produk, Kategori, dan Pemasok.
+
+#### Matriks Hak Akses (RBAC)
+| Modul / Fitur | Administrator (`admin`) | Petugas Gudang (`petugas`) |
+| :--- | :---: | :---: |
+| Dashboard & Pemantauan Stok Real-Time | ✅ Penuh | ✅ Penuh |
+| Pemindai Kamera QR (`/scan`) | ✅ Penuh | ✅ Penuh |
+| Mutasi Stok (Masuk, Keluar FIFO, Opname, Bukti Cetak) | ✅ Penuh | ✅ Penuh |
+| Lot & Batch Kardus (`/batch`) | ✅ Penuh (+ Hapus) | ✅ Lihat, Registrasi Baru, Unduh QR (❌ Hapus) |
+| Katalog Produk (`/produk`) | ✅ CRUD + QR | 👁️ Lihat Saja + Unduh QR |
+| Kategori (`/kategori`) & Pemasok (`/pemasok`) | ✅ CRUD | 👁️ Lihat Saja |
+| Pusat Laporan & Ekspor Excel / PDF (`/laporan`, `/api/*/export/*`) | ✅ Penuh | ❌ Diblokir (`403` / Redirect) |
+| Manajemen Pengguna & Role (`/pengguna`) | ✅ Penuh | ❌ Diblokir (`403` / Redirect) |
+| Pengaturan Sistem, Kop Surat & Backup DB (`/pengaturan`, `/api/settings/*`) | ✅ Penuh | ❌ Diblokir (`403` / Redirect) |
+| Profil Saya (`/profil`, ganti avatar & kata sandi) | ✅ Penuh | ✅ Penuh |
 
 ---
 
@@ -32,14 +51,14 @@ Seluruh fungsionalitas pada PRD sebelumnya dipertahankan. Perubahan utama ada pa
 | ORM | Eloquent | Query Builder + Model CI3 (`MY_Model`) |
 | Migrasi DB | `php artisan migrate` | CI3 Migration class (`php index.php migrate latest`) |
 | Cache preferensi | Laravel Cache | Tabel `pengaturan` di database (+ CI Cache driver file untuk cache query) |
-| Frontend | React 19 + Vite + Tailwind | PHP Views + Bootstrap 5 + JavaScript vanilla/jQuery |
-| Tema gelap | `DarkModeContext` | `data-bs-theme` + `theme.js` |
+| Frontend | React 19 + Vite + Tailwind | PHP Views + Tailwind CSS v4 CLI + Vanilla JS UI Kit (tanpa Bootstrap CSS/JS) |
+| Tema gelap | `DarkModeContext` | `data-bs-theme` + `theme.js` + CSS Variables `--mb-*` (6 palet tema) |
 | i18n | `LanguageContext` | `i18n.js` (kamus ID/EN) + atribut `data-i18n` |
 | Export Excel | `maatwebsite/excel` | Library CI3 Native (`application/libraries/Export_excel.php`) |
 | Export PDF | `barryvdh/laravel-dompdf` | Library CI3 Native (`application/libraries/Export_pdf.php`) |
 | QR Code | `endroid/qr-code` v5 | Library Standalone CI3 (`application/libraries/Qr_service.php`) |
-| Dependensi | Composer | Standalone Native CI3 (Tanpa Composer & Vendor) |
-| Build frontend | `npm run build` (Vite) | Tidak perlu build; aset statis di folder `assets/` |
+| Dependensi | Composer | Standalone Native CI3 (Tanpa Composer & Vendor PHP) |
+| Build frontend | `npm run build` (Vite) | `npm run build:css` (Tailwind v4 CLI → 1 file lokal `assets/css/tailwind.css` ~90 KB, 100% offline di XAMPP) |
 
 ---
 
@@ -53,9 +72,9 @@ Seluruh fungsionalitas pada PRD sebelumnya dipertahankan. Perubahan utama ada pa
 | Autentikasi | CI Session (driver `database`) + `password_hash()` / `password_verify()` | Login berbasis sesi cookie dengan proteksi CSRF |
 | Database | MySQL / MariaDB (XAMPP) | Relational database, schema dikelola lewat Migration class |
 | Akses Data | Query Builder + Model (`MY_Model`) | Query terparameter, relasi via JOIN, transaksi via `trans_start()` |
-| Keamanan | CSRF protection, `html_escape()`, Form Validation, `xss_clean` pada input | Pencegahan CSRF, XSS, dan SQL injection |
+| Keamanan | RBAC (`MY_Controller`), CSRF protection, `html_escape()`, Form Validation, `xss_clean` | Pembatasan peran `admin` vs `petugas` (`403` JSON / `302` redirect), pencegahan CSRF, XSS, dan SQL injection |
 | Cache & Storage | CI Cache (driver file), tabel `pengaturan`, folder `uploads/` | Preferensi sistem/pengguna di DB; media foto & QR di folder `uploads/` |
-| QR Code Engine | Library Standalone CI3 (`Qr_service`) + On-The-Fly Auto-Healing Controller Guard | Generator gambar QR Code produk & batch murni PHP GD dengan mekanisme auto-heal bila aset fisik hilang |
+| QR Code Engine | Library Standalone CI3 (`Qr_service`) ISO/IEC 18004 + Auto-Healing Guard | Encoder QR Code murni PHP GD standar **ISO/IEC 18004** (Byte mode, EC Level M 15%, Version 1–10, GF(256) Reed-Solomon ECC, BCH Format/Version info, evaluasi 8 mask pattern, quiet zone 4 modul), auto-heal aset hilang, auto-regenerate saat edit SKU, & cache-busting `?v=filemtime` |
 | Export Excel | Library Spreadsheet/CSV Native CI3 (`Export_excel`) | Generator spreadsheet laporan stok |
 | Export PDF | Library PDF Standalone CI3 (`Export_pdf`) | Generator dokumen PDF resmi berformat cetak |
 | Email | CI Email library (SMTP) + Controller CLI + cron | Pengiriman Daily Digest |
@@ -68,15 +87,14 @@ Seluruh fungsionalitas pada PRD sebelumnya dipertahankan. Perubahan utama ada pa
 | Rendering | PHP Views (server-side) + AJAX `fetch()` | Halaman dirender server; data dinamis (chart, polling, scan) lewat endpoint JSON |
 | Layout | Template view (`layouts/main.php` + partial header/sidebar/footer) | Layout tunggal dipakai seluruh halaman internal |
 | Routing | `application/config/routes.php` | URL bersih lewat `.htaccess` (mod_rewrite) |
-| Styling | Bootstrap 5.3 + `assets/css/theme.css` | Responsif, dengan tema *Crimson & Clean Slate* |
+| Styling | Tailwind CSS v4 CLI (`assets/css/src/input.css` → `assets/css/tailwind.css`) | 100% tanpa Bootstrap CSS; tema *Crimson & Clean Slate* + 6 palet warna + spesifikasi di `desain.md` |
+| UI Interactivity Kit | Vanilla JS UI Kit (`assets/js/ui-kit.js`) | Pengganti zero-dependency untuk Bootstrap JS (Modal `MBModal`, Dropdown `MBDropdown`, Tabs `MBTabs`, Dismissible Alert) |
 | Theme System | `data-bs-theme` + `theme.js` | Palet 6 Tema Visual (Light, Dark, Sepia, Navy, OLED, Forest) + Zero-FOIT Script & Dynamic Chart.js Adaptation |
-| Multi-Language (i18n) | `assets/js/i18n.js` + `data-i18n` | Bahasa Indonesia 🇮🇩 dan English (US) 🇺🇸 tanpa reload halaman |
-| UI Icons | Bootstrap Icons | Ikonografi vektor yang konsisten dan ringan |
-| Animasi & Transisi | AOS + CSS transitions | Animasi micro-interaction halus |
-| Tabel Data | DataTables (jQuery) | Pencarian, sorting, paginasi, dan kerapatan baris |
-| Data Visualization | Chart.js (vanilla) | Diagram lingkaran stok kategori & grafik garis arus barang |
-| QR Scanner | html5-qrcode | Pemindai QR Code langsung melalui kamera perangkat |
-| Dialog & Notifikasi | SweetAlert2 | Modal peringatan, konfirmasi aksi, dan toast respon |
+| UI Icons | Bootstrap Icons 1.11 | Ikonografi vektor yang konsisten dan ringan |
+| Tipografi | Plus Jakarta Sans & JetBrains Mono | Sans-serif modern untuk UI + monospace `.tabular-nums` untuk data numerik & SKU |
+| Data Visualization | Chart.js 4.4 (UMD) | Diagram donat stok kategori & grafik batang arus barang masuk/keluar |
+| QR Scanner | html5-qrcode | Pemindai QR Code langsung melalui kamera perangkat + dukungan barcode scanner USB/Bluetooth |
+| Dialog & Notifikasi | SweetAlert2 (`crud-alerts.js`) | Modal peringatan, konfirmasi hapus universal, loading submit, dan notifikasi flashdata adaptif 6 tema |
 | HTTP Client | Fetch API (native) | Permintaan AJAX dengan token CSRF |
 
 ---
@@ -94,7 +112,7 @@ Seluruh fungsionalitas pada PRD sebelumnya dipertahankan. Perubahan utama ada pa
 +-----------------------------------------------------------------------------------+
 |                          BACKEND (CodeIgniter 3 — MVC)                            |
 |  Controllers: Auth | Dashboard | Produk | Stok | Batch | Kategori | Pemasok        |
-|               Profil | Pengaturan | Scanner | Laporan | api/* (JSON)              |
+|               Profil | Pengguna | Pengaturan | Scanner | Laporan | api/* (JSON)    |
 |  Libraries  : Qr_service | Export_excel | Export_pdf | Preference                  |
 |  Models     : User_model | Produk_model | Batch_model | Stok_model | ...          |
 +-----------------------------------------------------------------------------------+
@@ -116,20 +134,26 @@ Manajemen-Barang/
 │   ├── config/            # config.php, database.php, routes.php, autoload.php, migration.php
 │   ├── controllers/
 │   │   ├── Auth.php  Dashboard.php  Produk.php  Kategori.php  Pemasok.php
-│   │   ├── Batch.php  Stok.php  Scanner.php  Laporan.php  Profil.php  Pengaturan.php
+│   │   ├── Batch.php  Stok.php  Scanner.php  Laporan.php  Profil.php  Pengguna.php  Pengaturan.php
 │   │   ├── Migrate.php            # migrasi & seeding (khusus CLI)
 │   │   ├── Cli_digest.php         # Daily Digest (dipanggil cron)
 │   │   └── api/                   # endpoint JSON (Dashboard.php, Batch.php, Produk.php, ...)
-│   ├── core/              # MY_Controller.php (guard login), MY_Model.php
+│   ├── core/              # MY_Controller.php (guard login & RBAC), MY_Model.php
 │   ├── helpers/           # preference_helper.php (format tanggal, dsb.)
-│   ├── libraries/         # Qr_service.php, Export_excel.php, Export_pdf.php
+│   ├── libraries/         # Qr_service.php (ISO/IEC 18004), Export_excel.php, Export_pdf.php
 │   ├── migrations/        # file migrasi skema
 │   ├── models/            # *_model.php
-│   └── views/             # layouts/, partials/, auth/, dashboard/, produk/, batch/, stok/, ...
-├── assets/                # css/, js/ (app.js, theme.js, i18n.js, preferences.js, scanner.js)
-├── uploads/               # qr/, avatar/ (writable)
-├── system/                # core CodeIgniter 3
-├── database.sql           # skema database & seed data awal (impor phpMyAdmin)
+│   └── views/             # layouts/, partials/, auth/, dashboard/, produk/, pengguna/, batch/, stok/, ...
+├── assets/
+│   ├── css/
+│   │   ├── src/input.css          # sumber Tailwind CSS v4 + @theme + 6 palet warna + komponen
+│   │   └── tailwind.css           # hasil kompilasi produksi minified (~90 KB)
+│   └── js/                        # ui-kit.js, theme.js, crud-alerts.js, dashboard.js
+├── uploads/                       # qr/, avatar/ (writable)
+├── system/                        # core CodeIgniter 3
+├── database.sql                   # skema database & seed data awal (impor phpMyAdmin)
+├── desain.md                      # dokumentasi Design System Crimson & Clean Slate v3.0
+├── package.json                   # konfigurasi Tailwind CSS CLI (build:css / watch:css)
 ├── .htaccess
 └── index.php
 ```
@@ -159,9 +183,15 @@ Manajemen-Barang/
 - **Halaman Login Ambient Split-Screen (`/login`)**:
   - Mengusung tata letak *split-screen modern enterprise*:
     - **Sisi Kiri (Hero Brand Showcase)**: Panel gelap elegan dengan background ambient radial glow, badge version pill, display headline, tiga kartu telemetri sistem (*99.98% Akurasi Stok*, *Sinkronisasi Database Real-Time*, dan *ISO/IEC 27001 Security Standard*), serta security trust banner.
-    - **Sisi Kanan (Authentication Card)**: Form login ramping dan bersih dengan logo mark bercahaya halus, input floating dengan ikon Bootstrap, toggle visibilitas password mata (`bi-eye`/`bi-eye-slash`), proteksi CSRF otomatis, dan **1-Click Interactive Demo Fill** (tombol cepat untuk mengisi otomatis kredensial akun demo `admin@admin.com` & `password` demi kemudahan pengujian dan demonstrasi instan).
+    - **Sisi Kanan (Authentication Card)**: Form login ramping dan bersih dengan logo mark bercahaya halus, input floating dengan ikon Bootstrap, toggle visibilitas password mata (`bi-eye`/`bi-eye-slash`), proteksi CSRF otomatis, dan **Dual 1-Click Interactive Demo Fill** — dua tombol cepat pengisian kredensial untuk **Akun Demo Administrator** (`admin@admin.com` / `password`, aksen crimson) dan **Akun Demo Petugas Gudang** (`petugas@admin.com` / `password`, aksen biru) demi kemudahan pengujian peran RBAC dan demonstrasi instan.
 - **Login & Sesi Terproteksi**: Masuk menggunakan email dan password; sesi disimpan di database lewat CI Session (cookie `HttpOnly`), bukan token di `localStorage`. Password diverifikasi dengan `password_verify()`.
-- **Route Guard (`MY_Controller`)**: Semua controller internal mewarisi `MY_Controller` yang memblokir akses tanpa sesi login dan mengarahkan pengguna ke `/login`. Untuk request AJAX, guard mengembalikan respon JSON `401`.
+- **Route Guard & RBAC Enforcement (`MY_Controller`)**:
+  - Semua controller internal mewarisi `MY_Controller` yang memblokir akses tanpa sesi login dan mengarahkan pengguna ke `/login` (atau `401 JSON` untuk request AJAX).
+  - Menyediakan helper otorisasi peran `is_admin()`, `has_role($roles)`, `require_role($roles)`, `require_admin()`, dan `handle_forbidden()` yang menyinkronkan nilai `role` langsung dari database di setiap request serta otomatis menyuntikkan `$is_admin`, `$user_role`, dan `window.USER_ROLE` ke seluruh view.
+  - Request API/AJAX yang melanggar RBAC otomatis ditolak dengan HTTP **`403 Forbidden` JSON**, sedangkan akses URL HTML langsung oleh `petugas` ke halaman khusus Admin diarahkan (`302`) kembali ke `/dashboard` beserta notifikasi peringatan SweetAlert2.
+- **Manajemen Pengguna & Hak Akses (`/pengguna` — Khusus Administrator)**:
+  - Modul CRUD akun pengguna lengkap (desktop table + mobile cards + modal Tambah & Edit) untuk mengelola akun `admin` (Kepala Gudang) dan `petugas` (Staf Gudang), termasuk statistik mutasi per operator, total login, ubah peran, dan reset kata sandi opsional.
+  - Dilengkapi kartu ringkasan kebijakan peran serta **Proteksi Anti-Lockout**: Administrator tidak dapat menghapus akun sendiri, tidak dapat menurunkan peran akun sendiri menjadi `petugas`, dan tidak dapat menghapus atau menurunkan akun Administrator terakhir di sistem.
 - **Tab-Scoped Session Security Guard (`sessionStorage` Protection)**:
   - Mengisolasi otorisasi sesi per tab browser individual. Saat tab peramban ditutup dan tab baru dibuka untuk mengakses URL aplikasi, sistem tidak langsung menampilkan dashboard, melainkan memblokir render konten dan segera mengarahkan pengguna ke halaman login (`/login`).
   - Menggunakan script proteksi dini di `<head>` master layout (`layouts/main.php`): mengevaluasi token `sessionStorage.getItem('mb_tab_auth')`. Jika token tidak ditemukan pada konteks tab yang baru dibuka, peramban mengeksekusi `window.location.replace('/logout')`.
@@ -267,8 +297,11 @@ Pusat kendali pengaturan sistem yang direstrukturisasi menjadi arsitektur **5-Ta
    - **Live Server Telemetry Card**: Kartu ringkasan spesifikasi server yang memantau versi PHP runtime, driver database MySQL/MariaDB, sisa ruang penyimpanan harddisk (*Disk Free Space Meter*), dan status operasional sistem secara real-time.
 
 ### 6.4 Manajemen Produk
-- **CRUD Produk** (`Produk::index/create/store/edit/update/delete`): Nama, SKU unik, deskripsi, pemilihan kategori dan pemasok, stok awal, serta stok minimal, dengan validasi Form Validation CI3.
-- **On-The-Fly Auto-Healing QR Engine**: Pada method `Produk::index()`, sistem secara otomatis memvalidasi integritas file fisik gambar QR di direktori `uploads/qr/` menggunakan `file_exists()`. Jika file fisik hilang atau path di basis data kosong, sistem langsung meregenerasi file barcode `.png` via `Qr_service` dan memperbarui basis data secara instan tanpa intervensi manual, mengeliminasi kemunculan badge peringatan "No QR".
+- **CRUD Produk** (`Produk::index/create/store/edit/update/delete`): Nama, SKU unik, deskripsi, pemilihan kategori dan pemasok, stok awal, serta stok minimal, dengan validasi Form Validation CI3. Aksi tambah, edit, dan hapus dibatasi khusus untuk **Administrator (`admin`)**, sedangkan **Petugas (`petugas`)** mendapatkan akses *Read-Only* + Unduh Label QR.
+- **ISO/IEC 18004 Scannable QR Engine & On-The-Fly Auto-Healing (`Qr_service.php`)**:
+  - Menghasilkan gambar QR Code PNG yang 100% valid dan dapat dipindai oleh kamera smartphone maupun `html5-qrcode` secara murni menggunakan PHP GD (tanpa Composer), lengkap dengan Byte mode, Error Correction Level **M (15%)**, Version 1–10 (hingga 213 byte), GF(256) Reed-Solomon ECC, BCH Format & Version info, evaluasi 8 mask pattern optimal, quiet zone 4 modul, dan kontras hitam-putih murni (`pixelSize = 8`).
+  - Pada `Produk::index()`, sistem otomatis memvalidasi integritas file fisik QR di `uploads/qr/` dan meregenerasi bila hilang; pada `Produk::update()`, perubahan SKU otomatis menghapus file QR lama dan membuat ulang QR baru.
+  - Seluruh tampilan thumbnail QR dilengkapi parameter cache-busting `?v=filemtime(...)` agar peramban selalu memuat versi gambar terbaru.
 - **Aksi Unduh QR Langsung**: Penambahan tombol unduh barcode QR (<i class="bi bi-qr-code"></i>) langsung pada baris tabel data desktop dan kartu mobile yang terintegrasi dengan endpoint `GET /api/produk/(:num)/download-qr`.
 - **Diferensiasi Peran QR Produk di Gudang PT Telkom Akses**: QR SKU difungsikan sebagai penanda fisik bibir rak besi (*shelf/bin box tag*) untuk mempercepat verifikasi material dan mencegah tertukarnya barang sejenis (*Patchcord SC-UPC vs SC-APC*, *Dropcore 1C vs 2C*, *ONT ZTE F609 vs F670L*).
 - **Pop-up Modal QR Code**: Klik "Generate" atau thumbnail QR langsung menampilkan dialog modal visual gambar QR tanpa wajib unduh terlebih dahulu.
@@ -422,20 +455,20 @@ Pusat kendali pengaturan sistem yang direstrukturisasi menjadi arsitektur **5-Ta
      - Kompensasi padding dinamis pada container utama (`.app-main { padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important; }`) pada `< 992px` untuk mencegah tumpang-tindih (*content clipping*) antara tombol aksi bawah dan navigasi dock.
    - **Eliminasi Geser Horizontal Tabel via Mobile Data Cards (`.mobile-data-card`)**:
      - Menghilangkan friksi kelelahan geser horizontal (*horizontal pan fatigue*) pada tabel 5–10 kolom master data di layar ponsel (`< 768px`).
-     - Menggunakan pola *Dual-View Responsive*: Tabel enterprise dienkapsulasi dengan class `d-none d-md-block`, sedangkan feed kartu data mobile dirender dengan `d-md-none`.
+     - Menggunakan pola *Dual-View Responsive*: Tabel enterprise dienkapsulasi dengan class Tailwind `hidden md:block`, sedangkan feed kartu data mobile dirender dengan `md:hidden`.
      - **Kartu Produk (`/produk`)**: Dilengkapi SKU copy chip, badge kategori, thumbnail preview QR code, barometer stok visual dengan progress bar, dan tombol aksi Edit & Hapus ukuran penuh.
      - **Kartu Kategori (`/kategori`)**: Menampilkan nama klasifikasi, badge jumlah produk terkait, deskripsi ringkas, dan tombol aksi cepat.
-     - **Kartu Pemasok (`/pemasok`)**: Dilengkapi tombol interaktif 1-klik panggilan langsung telepon vendor (`<a href="tel:..." class="btn btn-sm btn-outline-primary"><i class="bi bi-telephone-fill"></i> Hubungi</a>`), alamat gudang penyuplai, dan tombol edit.
+     - **Kartu Pemasok (`/pemasok`)**: Dilengkapi tombol interaktif 1-klik panggilan langsung telepon vendor (`<a href="tel:..." class="mb-btn mb-btn-sm mb-btn-outline-primary"><i class="bi bi-telephone-fill"></i> Hubungi</a>`), alamat gudang penyuplai, dan tombol edit.
      - **Kartu Batch Kardus (`/batch`)**: Menampilkan lencana status stok dinamis (*Tersedia*, *Menipis*, *Habis*), metadata tanggal masuk FIFO (`Masuk: YYYY-MM-DD`), penempatan rak fisik (`Rak: [lokasi]`), barometer kapasitas lot sisa, dan tombol 1-klik unduh QR.
      - **Kartu Feed Aktivitas Mutasi (`/stok`)**: Merombak tampilan log mutasi menjadi activity card feed bergaya aplikasi perbankan modern dengan ikon arah transaksi (hijau untuk masuk, merah untuk keluar), nomor referensi lot/SKU, inisial operator, dan stempel waktu tabular.
    - **Grid Metrik KPI 2x2 Kompak di Dashboard**:
-     - Mengubah susunan 4 kartu statistik KPI (`col-12` bertumpuk 4 baris yang memboroskan tinggi layar) menjadi grid kompak 2x2 (`col-6 col-xl-3`).
+     - Mengubah susunan 4 kartu statistik KPI menjadi grid kompak 2x2 (`grid grid-cols-2 xl:grid-cols-4`).
      - Seluruh angka metrik, label, dan persentase tetap terbaca jelas tanpa memerlukan scroll berlebih.
    - **Pencarian Real-Time Dual-View Tersinkronisasi**:
      - Event listener input pencarian di-upgrade untuk memfilter baris tabel desktop (`<tr>`) dan node kartu data mobile (`.mobile-data-card`) secara bersamaan.
      - Status hasil kosong (*empty state banner*) tersinkronisasi otomatis untuk kedua breakpoint.
    - **Touch Target & Stacked Action Footers**:
-     - Seluruh form registrasi/edit (`/produk/create`, `/kategori/create`, `/pemasok/create`, `/batch/create`, `/scan`, dll.) mengadopsi container footer tombol responsif bertumpuk vertikal pada mobile (`d-flex flex-column flex-sm-row justify-content-end gap-2`) dengan target sentuh minimal 44px.
+     - Seluruh form registrasi/edit (`/produk/create`, `/kategori/create`, `/pemasok/create`, `/batch/create`, `/scan`, dll.) mengadopsi container footer tombol responsif bertumpuk vertikal pada mobile (`flex flex-col sm:flex-row justify-end gap-2`) dengan target sentuh minimal 44px.
    - **Header Bar Ultra-Kompak**:
      - Pada layar ponsel (`< 576px`), label teks panjang disembunyikan secara cerdas sehingga indikator live beroperasi sebagai badge mikro (`● 14:05:22`) tanpa menyebabkan penumpukan baris atau pergeseran layout.
      - Seluruh tombol tindakan cepat (`.btn-icon-quiet`) dioptimalkan dengan target sentuh minimal 34px–40px untuk mencegah salah sentuh (*fat finger protection*).
@@ -448,11 +481,17 @@ Pusat kendali pengaturan sistem yang direstrukturisasi menjadi arsitektur **5-Ta
    - **Dashboard Mobile Ergonomics & Viewport Overflow Elimination**:
      - **Pemberantasan Blowout Layar Horizontal**: Mengeliminasi scroll horizontal yang tidak diinginkan dengan menerapkan `overflow-x: hidden; max-width: 100vw;` pada `html, body` serta `min-width: 0; max-width: 100%; overflow-x: hidden;` pada kontainer `.app-wrapper`, `.app-main`, dan `.app-content`.
      - **Centering & Bounding Chart Donut Kategori + Center Total Metric**: Mengatasi canvas Chart.js yang terdorong ke kanan luar layar ponsel pada widget "Stok Kategori" dengan menyematkan kontainer terpusat berbatas tegas (`max-height: 190px; max-width: 220px; margin: 0 auto; overflow: hidden`), pelindung teks legend anti-terpotong (`min-width: 0; max-width: 60%`), serta menambahkan tampilan angka total unit di tengah lingkaran donat (`.donut-center-text` & `.donut-center-number`) yang responsif, adaptif ke 6 palet tema sistem, dan auto-update via polling real-time.
-     - **Kontrol Periode Segmented Arus Pergerakan**: Mengonversi pill period filter (`7 Hari`, `30 Hari`, `6 Bulan`, `1 Tahun`) menjadi segmented control responsif penuh (`w-100 w-sm-auto`) dengan badge ringkasan mutasi masuk/keluar yang membungkus rapi (*flex-wrap*).
-     - **Dual-View Prioritas Restock**: Tabel 5 kolom desktop dibungkus `d-none d-md-block` dan digantikan oleh feed kartu sentuh `d-md-none` (`#low-stock-mobile-cards`) lengkap dengan indikator stok sisa vs batas minimal dan tombol pintasan 1-klik "Restock" (`/stok/masuk?produk_id=...`).
-     - **Dual-View Aktivitas Mutasi Terkini**: Tabel mutasi 6 kolom desktop dipasangkan dengan feed kartu transaksi perbankan seluler (`#recent-activities-mobile-cards`), tersinkronisasi penuh dengan tombol filter segmented (**Semua**, **Masuk**, **Keluar**) dan background AJAX polling secara simultan.
+     - **Kontrol Periode Segmented Arus Pergerakan**: Mengonversi pill period filter (`7 Hari`, `30 Hari`, `6 Bulan`, `1 Tahun`) menjadi segmented control responsif penuh (`w-full sm:w-auto`) dengan badge ringkasan mutasi masuk/keluar yang membungkus rapi (*flex-wrap*).
+     - **Dual-View Prioritas Restock**: Tabel 5 kolom desktop dibungkus `hidden md:block` dan digantikan oleh feed kartu sentuh `md:hidden` (`#low-stock-mobile-cards`) lengkap dengan indikator stok sisa vs batas minimal dan tombol pintasan 1-klik "Restock" (`/stok/masuk?produk_id=...`).
+     - **Dual-View Aktivitas Mutasi Terkini**: Tabel mutasi 6 kolom desktop dipasangkan dengan feed kartu transaksi perbankan seluler (`#recent-activities-mobile-cards`), tersinkronisasi penuh dengan tombol filter segmented (**Semua**, **Masuk**, **Keluar**, **Opname**) dan background AJAX polling secara simultan.
    - **Mobile-Ready Scanner QR**:
      - Viewport kamera pemindai QR (`#qr-reader`) menyesuaikan 100% lebar ponsel gudang dengan tombol konfirmasi stok masuk/keluar tersusun vertikal penuh (*thumb-friendly stacked buttons*).
+7. **Migrasi Penuh Tailwind CSS v4 CLI & Vanilla JS UI Kit (v3.0.0)**:
+   - **Zero-Bootstrap Frontend**: Seluruh dependensi `bootstrap.min.css` dan `bootstrap.bundle.min.js` dihilangkan sepenuhnya dari `layouts/main.php` dan `auth/login.php`, digantikan oleh satu berkas CSS lokal hasil kompilasi Tailwind CSS v4 CLI (`assets/css/tailwind.css`, ~90 KB minified) yang berjalan 100% offline di XAMPP.
+   - **Keselarasan Breakpoint 1:1**: Blok `@theme` pada `assets/css/src/input.css` menyelaraskan breakpoint Tailwind (`sm: 576px`, `md: 768px`, `lg: 992px`, `xl: 1200px`, `2xl: 1400px`) agar tampilan visual, tata letak responsif, dan 6 palet tema tetap identik 100% dengan versi sebelumnya.
+   - **Vanilla JS UI Kit (`assets/js/ui-kit.js`)**: Menggantikan komponen interaktif Bootstrap JS menggunakan Vanilla JS murni untuk Modal (`data-mb-modal-open`, `window.MBModal`), Dropdown (`data-mb-dropdown-toggle`, `window.MBDropdown`), Tabs (`window.MBTabs`), dan Dismissible Alert.
+   - **Isolasi Dokumen Cetak**: Halaman cetak A4 (`stok/bukti.php`) dan template Dompdf (`laporan/pdf_template.php`) tetap menggunakan CSS inline mandiri agar format cetak tidak terpengaruh utilitas web.
+   - **Dokumentasi Design System (`desain.md`)**: Spesifikasi formal token warna, 6 palet tema, tipografi, breakpoint, dan katalog komponen UI disimpan terpusat di root repositori (`desain.md`).
 
 ---
 
@@ -478,9 +517,9 @@ Aplikasi CI3 ini memakai dua jenis endpoint: **halaman** (dirender server, form 
 | `POST` | `/api/profile/password` | `api/Profile::password` | Memvalidasi dan mengubah password akun |
 | `GET` | `/api/profile/preferences` | `api/Profile::preferences` | Mengambil preferensi akun (konfirmasi stok, format tanggal, daily digest, suara) |
 | `POST` | `/api/profile/preferences` | `api/Profile::save_preferences` | Menyimpan preferensi akun ke tabel `pengaturan` |
-| `GET, POST` | `/users`, `/users/create`, `/users/edit/(:num)`, `/users/delete/(:num)` | `Users::*` | Manajemen pengguna oleh admin |
+| `GET, POST` | `/pengguna`, `/pengguna/store`, `/pengguna/update/(:num)`, `/pengguna/delete/(:num)` | `Pengguna::*` | Manajemen akun pengguna & role RBAC *(Khusus Admin)* |
 
-#### Pengaturan Sistem & Cadangan
+#### Pengaturan Sistem & Cadangan *(Khusus Admin)*
 | Method | Endpoint | Controller::method | Fungsi |
 |---|---|---|---|
 | `GET` | `/api/settings` | `api/Settings::index` | Mengambil preferensi sistem (tema, bahasa, auto_refresh, format tanggal, dsb.) |
@@ -547,8 +586,9 @@ Route didefinisikan di `application/config/routes.php` (URL huruf kecil, contoh 
 |---|---|---|---|
 | `/login` | `Auth::index` | `auth/login.php` | Formulir masuk akun |
 | `/` & `/dashboard` | `Dashboard::index` | `dashboard/index.php` | Dashboard analitik utama gudang |
-| `/profil` & `/profile` | `Profil::index` | `profil/index.php` | Kelola akun, avatar, dan kata sandi |
-| `/pengaturan` & `/settings` | `Pengaturan::index` | `pengaturan/index.php` | Pengaturan tema, bahasa, auto-refresh, notifikasi, cadangan, kop surat |
+| `/profil` & `/profile` | `Profil::index` | `profil/index.php` | Kelola akun, avatar, dan kata sandi *(Admin & Petugas)* |
+| `/pengguna` | `Pengguna::index` | `pengguna/index.php` | Manajemen pengguna, role RBAC, dan reset password *(Khusus Admin)* |
+| `/pengaturan` & `/settings` | `Pengaturan::index` | `pengaturan/index.php` | Pengaturan tema, bahasa, auto-refresh, notifikasi, cadangan, kop surat *(Khusus Admin)* |
 | `/produk` | `Produk::index` | `produk/index.php` | Tabel master produk, pencarian, dan pop-up QR |
 | `/produk/create` | `Produk::create` | `produk/create.php` | Formulir registrasi produk baru |
 | `/produk/edit/(:num)` | `Produk::edit` | `produk/edit.php` | Formulir pembaruan data produk |
@@ -566,6 +606,7 @@ Route didefinisikan di `application/config/routes.php` (URL huruf kecil, contoh 
 | `/stok` | `Stok::index` | `stok/index.php` | Riwayat keluar-masuk stok barang |
 | `/stok/masuk` | `Stok::masuk` | `stok/masuk.php` | Formulir pencatatan barang masuk |
 | `/stok/keluar` | `Stok::keluar` | `stok/keluar.php` | Formulir pencatatan barang keluar |
+| `/stok/opname` | `Stok::opname` | `stok/opname.php` | Formulir stock opname (penyesuaian stok fisik) |
 | `/stok/bukti/(:num)` | `Stok::bukti` | `stok/bukti.php` | Cetak surat jalan / bukti serah terima |
 | `/scan` | `Scanner::index` | `scanner/index.php` | Antarmuka kamera pemindai QR Code |
 | `/laporan` | `Laporan::index` | `laporan/index.php` | Pusat ekspor terpadu, filter multi-domain, dan pratinjau data interaktif |
@@ -580,7 +621,7 @@ Route didefinisikan di `application/config/routes.php` (URL huruf kecil, contoh 
 
 Aplikasi mengimplementasikan standar desain **Enterprise SaaS Modern** (mengadopsi filosofi *Linear, Stripe, Tailwind UI, dan Vercel design system*) dengan pendekatan **Quiet Chrome** — antarmuka tenang dan fungsional yang meminimalisasi distraksi visual serta menonjolkan kejelasan data inventaris operasional:
 
-### 9.1 Sistem Token & Palet Warna (`assets/css/theme.css`)
+### 9.1 Sistem Token & Palet Warna (`assets/css/src/input.css` → `assets/css/tailwind.css` & `desain.md`)
 - **Brand Crimson**: Aksen utama bernuansa merah tegas (`#dc2626` / `#b91c1c` / `#ef4444`) yang memberikan identitas kuat pada elemen interaktif, logo aura, dan indikator navigasi aktif.
 - **6 Preset Palet Tema Visual Komprehensif**:
   1. **Mode Terang (Clean Slate)**: Latar `#f8fafc` dengan kartu `#ffffff`, border slate lembut, dan aksen crimson korporat gudang siang hari.
@@ -597,7 +638,7 @@ Aplikasi mengimplementasikan standar desain **Enterprise SaaS Modern** (mengadop
   - `.badge-soft-secondary`: Abu-abu lembut untuk metadata tanggal dan ID.
 
 ### 9.2 Tipografi & Perataan Tabular
-- **Font Stack**: Menggunakan kombinasi sans-serif sistem modern (Inter, Segoe UI, system-ui) dengan pembagian hierarki ukuran yang disiplin (*sentence-case typography*).
+- **Font Stack**: Menggunakan kombinasi **Plus Jakarta Sans** (`--mb-font-sans`) untuk antarmuka UI dan **JetBrains Mono** (`--mb-font-mono`) untuk angka, kode SKU/Lot, dan stempel waktu dengan pembagian hierarki ukuran yang disiplin (*sentence-case typography*).
 - **Tabular Figures Monospace**: Seluruh angka kuantitas, nilai satuan, tanggal, dan jam menggunakan `font-variant-numeric: tabular-nums` agar sejajar sempurna secara vertikal dari baris ke baris.
 - **Kode & SKU Monospace Chip (`.sku-badge`)**: Monospace badge rapi dengan tombol salin instan (*1-click copy to clipboard*) dan feedback toast.
 
@@ -623,11 +664,13 @@ Aplikasi mengimplementasikan standar desain **Enterprise SaaS Modern** (mengadop
 11. **Kartu Data Mobile Adaptif (`.mobile-data-card`)**:
    - Komponen representasi data non-tabel untuk perangkat seluler yang mengintegrasikan status chip, thumbnail QR, meter stok, informasi pemasok/lot, dan tombol aksi tanpa geser horizontal.
 12. **Grid Statistik 2x2 Kompak**:
-   - Pengaturan kartu metrik KPI menggunakan `col-6 col-xl-3` pada perangkat mobile untuk menghemat ruang vertikal dan memberikan visibilitas metrik seketika.
-13. **Dropdown Palet Tema Terpadu (`.theme-palette-menu`, `.theme-dropdown-option`, `.theme-swatch`)**:
-   - Komponen pemilih tema terpusat pada header dan form login dengan preview swatch lingkaran warna, label deskriptif, dan indikator centang aktif (`.theme-check-icon`). Dibatasi `max-width: calc(100vw - 24px)` untuk mencegah overflow di layar mobile.
+   - Pengaturan kartu metrik KPI menggunakan `grid-cols-2 xl:grid-cols-4` pada perangkat mobile untuk menghemat ruang vertikal dan memberikan visibilitas metrik seketika.
+13. **Dropdown Palet Tema Terpadu (`.mb-dropdown`, `.theme-palette-menu`, `.theme-dropdown-option`, `.theme-swatch`)**:
+   - Komponen pemilih tema terpusat pada header dan form login berbasis Vanilla JS UI Kit dengan preview swatch lingkaran warna, label deskriptif, dan indikator centang aktif (`.theme-check-icon`). Dibatasi `max-width: calc(100vw - 24px)` untuk mencegah overflow di layar mobile.
 14. **Garis Aksen Kartu Berkelengkungan Halus (`.export-format-card::before`)**:
    - Strip aksen format file (Excel hijau, PDF merah, Database ungu) berbasis pseudo-element absolut dengan `overflow: hidden` pada container sehingga mengikuti kurva rounded corner tanpa artefak sudut tajam.
+15. **Primitif UI Tailwind-Native (`.mb-btn*`, `.mb-input`, `.mb-select`, `.mb-modal`, `.mb-alert`)**:
+   - Seluruh tombol, input formulir, modal dialog, dropdown, dan banner alert dibangun murni di atas layer komponen Tailwind CSS v4 + CSS Variables `--mb-*` sehingga adaptif terhadap 6 palet tema tanpa ketergantungan Bootstrap.
 
 ### 9.4 Reaktivitas, Multi-Palet Tema, & Aksesibilitas
 - **Arsitektur Multi-Palet 6 Tema Bebas Kedip (Zero-FOIT)**: Injeksi early inline synchronous script di `<head>` pada `layouts/main.php` dan `auth/login.php` yang memverifikasi `localStorage` terhadap whitelist valid `['light', 'dark', 'sepia', 'navy', 'oled', 'forest']` sebelum DOM dirender, mencegah efek kedipan putih (flash of incorrect theme).
@@ -646,14 +689,15 @@ Aplikasi mengimplementasikan standar desain **Enterprise SaaS Modern** (mengadop
 ## 10. Persyaratan Non-Fungsional
 
 1. **Keamanan**:
-   - Seluruh controller operasional mewarisi `MY_Controller` (wajib sesi login); endpoint AJAX mengembalikan `401` jika sesi habis.
+   - Seluruh controller operasional mewarisi `MY_Controller` (wajib sesi login) dengan penegakan **RBAC (`admin` vs `petugas`)** di seluruh controller web & API; endpoint AJAX mengembalikan `401` jika sesi habis dan `403 Forbidden` jika peran tidak berwenang.
+   - Proteksi anti-lockout pada Manajemen Pengguna (mencegah hapus/penurunan peran diri sendiri maupun akun Administrator terakhir).
    - `csrf_protection` aktif di `config.php`; output view memakai `html_escape()`.
    - Kata sandi di-hash dengan `password_hash()` (Bcrypt / Argon2); cookie sesi `HttpOnly`.
    - Validasi ketat dengan Form Validation CI3 dan Query Builder terparameter untuk mencegah injeksi, serta penolakan transaksi stok bernilai minus.
    - Folder `application/` dan `system/` tidak boleh dapat diakses langsung dari web (gunakan `.htaccess` atau pindahkan di luar webroot).
 2. **Kinerja & Responsivitas**:
-   - Aset statis dikompres lewat `mod_deflate` (gzip) dan di-cache browser; tanpa langkah build.
-   - Paginasi (DataTables / server-side processing) dan *debounce* pencarian untuk kelancaran di perangkat berspesifikasi rendah.
+   - CSS produksi dikompilasi terkompresi via Tailwind CSS v4 CLI menjadi satu berkas lokal (`assets/css/tailwind.css`, ~90 KB minified) yang bebas CDN CSS framework dan berjalan 100% offline di XAMPP; aset statis dikompres lewat `mod_deflate` (gzip) dan di-cache browser.
+   - Pencarian real-time dual-view dan *debounce* pratinjau laporan untuk kelancaran di perangkat berspesifikasi rendah.
 3. **Kompatibilitas Lintas Perangkat**:
    - Layout responsif optimal mulai dari layar ponsel (360px), tablet (768px), hingga monitor desktop (1920px+).
 4. **Kompatibilitas Runtime**:
@@ -680,7 +724,13 @@ cd C:/xampp/htdocs/manajemen-barang
 # 4. Beri izin tulis pada folder media/cache (jika di Linux/macOS)
 chmod -R 775 uploads application/cache application/logs
 
-# 5. Jalankan aplikasi
+# 5. (Opsional untuk pengembangan UI) Build ulang Tailwind CSS CLI
+#    Catatan: assets/css/tailwind.css sudah tersedia siap pakai untuk produksi.
+npm install
+npm run build:css     # Kompilasi produksi (minified)
+# npm run watch:css   # Mode watch otomatis saat mengubah view/CSS
+
+# 6. Jalankan aplikasi
 #    - Melalui Apache XAMPP: akses http://localhost/manajemen-barang/ di browser
 #    - Atau via server bawaan PHP: php -S localhost:8000
 ```
@@ -692,9 +742,10 @@ chmod -R 775 uploads application/cache application/logs
 ```
 
 **Akun Bawaan (Default):**
-- Email: `admin@admin.com` atau `admin@gmail.com`
-- Password: `password` *(wajib diganti setelah login pertama pada lingkungan produksi)*
+- **Administrator (Kepala Gudang):** `admin@admin.com` (atau `admin@gmail.com`) · Password: `password`
+- **Petugas Gudang (Staf Lapangan):** `petugas@admin.com` · Password: `password`
+*(Seluruh kata sandi bawaan wajib diganti setelah login pertama pada lingkungan produksi)*
 
 ---
 
-*Dokumen ini diperbarui untuk mencerminkan rilis Manajemen Barang v2.13.0 (CI3 Enterprise SaaS UI/UX Edition — On-The-Fly Auto-Healing QR Engine, Clean Sidebar & Telkom Akses QR Alignment) — November 2026.*
+*Dokumen ini diperbarui untuk mencerminkan rilis Manajemen Barang v3.1.0 (CI3 Enterprise SaaS UI/UX — Dual-Role RBAC Admin & Petugas, Manajemen Pengguna, ISO/IEC 18004 QR Engine & Tailwind CSS v4 CLI) — Desember 2026.*

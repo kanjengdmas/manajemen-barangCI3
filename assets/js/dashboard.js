@@ -360,8 +360,8 @@
 
     if (items.length === 0) {
       const emptyMsg = `
-        <div class="text-center py-4 text-muted small">
-          <i class="bi bi-check-circle text-success me-1"></i> Semua stok produk dalam batas aman.
+        <div class="text-center py-6 text-ink-muted text-xs">
+          <i class="bi bi-check-circle text-emerald-500 mr-1"></i> Semua stok produk dalam batas aman.
         </div>`;
       if (tbody) {
         tbody.innerHTML = `<tr><td colspan="5">${emptyMsg}</td></tr>`;
@@ -376,22 +376,22 @@
       tbody.innerHTML = items.map((item, idx) => {
         const isHabis = Number(item.stok) <= 0;
         const badgeClass = isHabis ? 'badge-soft-danger' : 'badge-soft-warning';
-        const dotClass = isHabis ? 'bg-danger' : 'bg-warning';
+        const dotClass = isHabis ? 'dot-danger' : 'dot-warning';
         const badgeText = isHabis ? 'Habis' : 'Menipis';
 
         return `
           <tr>
-            <td class="text-muted text-center tabular-nums fw-semibold">${idx + 1}</td>
-            <td style="min-width: 0; overflow: hidden;">
-              <div class="fw-semibold text-truncate" style="color: var(--mb-text-primary); font-size: 0.83rem;" title="${escapeHtml(item.nama_produk)}">${escapeHtml(item.nama_produk)}</div>
-              <span class="sku-badge mt-0.5" style="font-size: 0.65rem; padding: 1px 5px;">${escapeHtml(item.sku || '-')}</span>
+            <td class="text-ink-muted text-center tabular-nums font-semibold">${idx + 1}</td>
+            <td class="min-w-0 overflow-hidden">
+              <div class="font-semibold truncate text-ink text-[0.83rem]" title="${escapeHtml(item.nama_produk)}">${escapeHtml(item.nama_produk)}</div>
+              <span class="sku-badge mt-0.5 text-[0.65rem] px-1.5 py-px">${escapeHtml(item.sku || '-')}</span>
             </td>
-            <td class="text-end">
-              <span class="fw-bold tabular-nums font-monospace ${isHabis ? 'text-danger' : 'text-warning'}">${Number(item.stok).toLocaleString()}</span>
+            <td class="text-right">
+              <span class="font-bold tabular-nums font-mono ${isHabis ? 'text-red-500' : 'text-amber-500'}">${Number(item.stok).toLocaleString()}</span>
             </td>
-            <td class="text-end text-muted tabular-nums font-monospace" style="font-size: 0.78rem;">${Number(item.stok_minimal).toLocaleString()}</td>
+            <td class="text-right text-ink-muted tabular-nums font-mono text-[0.78rem]">${Number(item.stok_minimal).toLocaleString()}</td>
             <td class="text-center">
-              <span class="badge-soft ${badgeClass}" style="font-size: 0.65rem; padding: 2px 6px;">
+              <span class="badge-soft ${badgeClass} text-[0.65rem] px-1.5 py-0.5">
                 <span class="badge-dot ${dotClass}"></span> ${badgeText}
               </span>
             </td>
@@ -404,30 +404,30 @@
       mobileContainer.innerHTML = items.map(item => {
         const isHabis = Number(item.stok) <= 0;
         const badgeClass = isHabis ? 'badge-soft-danger' : 'badge-soft-warning';
-        const dotClass = isHabis ? 'bg-danger' : 'bg-warning';
+        const dotClass = isHabis ? 'dot-danger' : 'dot-warning';
         const badgeText = isHabis ? 'Habis' : 'Menipis';
 
         return `
           <div class="mobile-data-card p-3 mb-0">
-            <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
-              <div style="min-width: 0;">
-                <div class="fw-bold text-truncate" style="color: var(--mb-text-primary); font-size: 0.88rem;">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="min-w-0">
+                <div class="font-bold truncate text-ink text-[0.88rem]">
                   ${escapeHtml(item.nama_produk)}
                 </div>
-                <span class="sku-badge mt-1" style="font-size: 0.68rem; padding: 1px 6px;">
-                  <i class="bi bi-upc-scan me-0.5"></i> ${escapeHtml(item.sku || '-')}
+                <span class="sku-badge mt-1 text-[0.68rem] px-1.5 py-px">
+                  <i class="bi bi-upc-scan mr-0.5"></i> ${escapeHtml(item.sku || '-')}
                 </span>
               </div>
-              <span class="badge-soft ${badgeClass} flex-shrink-0">
+              <span class="badge-soft ${badgeClass} shrink-0">
                 <span class="badge-dot ${dotClass}"></span> ${badgeText}
               </span>
             </div>
-            <div class="d-flex align-items-center justify-content-between pt-2 border-top border-subtle">
-              <div class="small text-muted">
-                Sisa: <strong class="tabular-nums font-monospace ${isHabis ? 'text-danger' : 'text-warning'}">${Number(item.stok).toLocaleString()}</strong>
-                <span class="opacity-50">/ min ${Number(item.stok_minimal).toLocaleString()}</span>
+            <div class="flex items-center justify-between pt-2 border-t border-line-subtle">
+              <div class="text-xs text-ink-muted">
+                Sisa: <strong class="tabular-nums font-mono ${isHabis ? 'text-red-500' : 'text-amber-500'}">${Number(item.stok).toLocaleString()}</strong>
+                <span class="opacity-60">/ min ${Number(item.stok_minimal).toLocaleString()}</span>
               </div>
-              <a href="${baseUrl}stok/masuk?produk_id=${item.id}" class="btn btn-sm btn-outline-success py-1 px-2.5 fw-semibold d-inline-flex align-items-center gap-1" style="font-size: 0.74rem;">
+              <a href="${baseUrl}stok/masuk?produk_id=${item.id}" class="mb-btn mb-btn-sm mb-btn-outline-success py-1 px-2.5 text-[0.74rem]">
                 <i class="bi bi-arrow-down-left"></i> Restock
               </a>
             </div>
@@ -459,10 +459,10 @@
     rows.forEach(row => {
       const rowType = row.getAttribute('data-type');
       if (filterType === 'all' || rowType === filterType) {
-        row.classList.remove('d-none');
+        row.classList.remove('hidden');
         visibleRowCount++;
       } else {
-        row.classList.add('d-none');
+        row.classList.add('hidden');
       }
     });
 
@@ -470,26 +470,26 @@
     cards.forEach(card => {
       const cardType = card.getAttribute('data-type');
       if (filterType === 'all' || cardType === filterType) {
-        card.classList.remove('d-none');
+        card.classList.remove('hidden');
         visibleCardCount++;
       } else {
-        card.classList.add('d-none');
+        card.classList.add('hidden');
       }
     });
 
     if (filterEmptyRow) {
       if (rows.length > 0 && visibleRowCount === 0) {
-        filterEmptyRow.classList.remove('d-none');
+        filterEmptyRow.classList.remove('hidden');
       } else {
-        filterEmptyRow.classList.add('d-none');
+        filterEmptyRow.classList.add('hidden');
       }
     }
 
     if (filterEmptyMobile) {
       if (cards.length > 0 && visibleCardCount === 0) {
-        filterEmptyMobile.classList.remove('d-none');
+        filterEmptyMobile.classList.remove('hidden');
       } else {
-        filterEmptyMobile.classList.add('d-none');
+        filterEmptyMobile.classList.add('hidden');
       }
     }
   };
@@ -504,12 +504,12 @@
 
     if (items.length === 0) {
       const emptyHtml = `
-        <div class="table-empty-state py-4 text-center">
+        <div class="table-empty-state py-6 text-center">
           <div class="table-empty-icon mb-2">
-            <i class="bi bi-clock-history fs-2 text-muted"></i>
+            <i class="bi bi-clock-history text-2xl text-ink-muted"></i>
           </div>
-          <h6 class="fw-bold mb-1" style="color: var(--mb-text-primary);">Belum Ada Mutasi</h6>
-          <p class="text-muted small mb-0">Belum ada aktivitas transaksi mutasi barang tercatat.</p>
+          <h6 class="font-bold mb-1 text-ink">Belum Ada Mutasi</h6>
+          <p class="text-ink-muted text-xs mb-0">Belum ada aktivitas transaksi mutasi barang tercatat.</p>
         </div>`;
       if (tbody) {
         tbody.innerHTML = `<tr id="empty-activity-row"><td colspan="6">${emptyHtml}</td></tr>`;
@@ -527,7 +527,7 @@
         const isMasuk = item.tipe === 'masuk';
         const isOpname = item.tipe === 'penyesuaian';
         const badgeClass = isMasuk ? 'badge-soft-success' : (isOpname ? 'badge-soft-warning' : 'badge-soft-danger');
-        const dotClass = isMasuk ? 'bg-success' : (isOpname ? 'bg-warning' : 'bg-danger');
+        const dotClass = isMasuk ? 'dot-success' : (isOpname ? 'dot-warning' : 'dot-danger');
         const icon = isMasuk ? 'bi-arrow-down-left' : (isOpname ? 'bi-clipboard2-check' : 'bi-arrow-up-right');
         const tipeLabel = isMasuk ? 'Masuk' : (isOpname ? 'Opname' : 'Keluar');
         const qtyNum = Number(item.jumlah) || 0;
@@ -535,8 +535,8 @@
           ? `${qtyNum > 0 ? '+' : ''}${qtyNum.toLocaleString()}`
           : `${isMasuk ? '+' : '-'}${Math.abs(qtyNum).toLocaleString()}`;
         const qtyClass = isOpname
-          ? (qtyNum > 0 ? 'text-success' : (qtyNum < 0 ? 'text-danger' : 'text-secondary'))
-          : (isMasuk ? 'text-success' : 'text-danger');
+          ? (qtyNum > 0 ? 'text-emerald-500' : (qtyNum < 0 ? 'text-red-500' : 'text-ink-secondary'))
+          : (isMasuk ? 'text-emerald-500' : 'text-red-500');
 
         const d = item.tanggal ? new Date(item.tanggal) : new Date();
         const dateStr = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -547,17 +547,17 @@
         const words = userName.trim().split(' ');
         const initials = ((words[0]?.charAt(0) || '') + (words[1]?.charAt(0) || '')).toUpperCase();
 
-        const isHidden = (currentFilter !== 'all' && item.tipe !== currentFilter) ? 'd-none' : '';
+        const isHidden = (currentFilter !== 'all' && item.tipe !== currentFilter) ? 'hidden' : '';
 
         return `
           <tr class="activity-row ${isHidden}" data-type="${escapeHtml(item.tipe)}">
             <td>
-              <div class="fw-semibold tabular-nums" style="font-size: 0.82rem; color: var(--mb-text-primary);">
+              <div class="font-semibold tabular-nums text-[0.82rem] text-ink">
                 ${escapeHtml(dateStr)}
               </div>
-              <div class="text-muted tabular-nums d-flex align-items-center gap-1" style="font-size: 0.72rem;">
+              <div class="text-ink-muted tabular-nums flex items-center gap-1 text-[0.72rem]">
                 <i class="bi bi-clock"></i> ${escapeHtml(timeStr)}
-                <span class="text-muted opacity-75">· ${escapeHtml(relativeTime)}</span>
+                <span class="opacity-75">· ${escapeHtml(relativeTime)}</span>
               </div>
             </td>
             <td class="text-center">
@@ -567,58 +567,58 @@
               </span>
             </td>
             <td>
-              <div class="fw-semibold text-truncate" style="max-width: 260px; color: var(--mb-text-primary); font-size: 0.85rem;" title="${escapeHtml(item.nama_produk || 'Produk')}">
+              <div class="font-semibold truncate max-w-[260px] text-ink text-[0.85rem]" title="${escapeHtml(item.nama_produk || 'Produk')}">
                 ${escapeHtml(item.nama_produk || 'Produk')}
               </div>
               <div class="mt-0.5">
-                <span class="sku-badge" style="font-size: 0.68rem; padding: 1px 6px;">
-                  <i class="bi bi-upc-scan text-muted" style="font-size: 0.65rem;"></i>
+                <span class="sku-badge text-[0.68rem] px-1.5 py-px">
+                  <i class="bi bi-upc-scan text-ink-muted text-[0.65rem]"></i>
                   ${escapeHtml(item.sku || '-')}
                 </span>
               </div>
             </td>
             <td>
               ${item.nomor_batch ? `
-                <div class="sku-badge font-monospace" style="font-size: 0.72rem; padding: 2px 7px;">
-                  <i class="bi bi-box-seam text-muted" style="font-size: 0.68rem;"></i>
+                <div class="sku-badge font-mono text-[0.72rem] px-2 py-0.5">
+                  <i class="bi bi-box-seam text-ink-muted text-[0.68rem]"></i>
                   ${escapeHtml(item.nomor_batch)}
                 </div>
                 ${item.lokasi_rak ? `
-                  <div class="text-muted mt-0.5 d-flex align-items-center gap-1" style="font-size: 0.68rem;">
+                  <div class="text-ink-muted mt-0.5 flex items-center gap-1 text-[0.68rem]">
                     <i class="bi bi-geo-alt"></i> Rak: ${escapeHtml(item.lokasi_rak)}
                   </div>
                 ` : ''}
-              ` : '<span class="text-muted" style="font-size: 0.75rem;">Non-Batch</span>'}
+              ` : '<span class="text-ink-muted text-[0.75rem]">Non-Batch</span>'}
             </td>
-            <td class="text-end">
-              <span class="fw-bold tabular-nums font-monospace ${qtyClass}" style="font-size: 0.92rem;">
+            <td class="text-right">
+              <span class="font-bold tabular-nums font-mono ${qtyClass} text-[0.92rem]">
                 ${formattedQty}
               </span>
-              <span class="text-muted small" style="font-size: 0.72rem;">unit</span>
+              <span class="text-ink-muted text-[0.72rem]">unit</span>
             </td>
             <td>
-              <div class="d-flex align-items-center gap-1.5 mb-0.5">
+              <div class="flex items-center gap-1.5 mb-0.5">
                 <div class="mini-avatar-initials" title="${escapeHtml(userName)}">
                   ${escapeHtml(initials)}
                 </div>
-                <span class="fw-semibold text-truncate small" style="max-width: 130px; font-size: 0.8rem; color: var(--mb-text-primary);">
+                <span class="font-semibold truncate max-w-[130px] text-[0.8rem] text-ink">
                   ${escapeHtml(userName)}
                 </span>
               </div>
-              <div class="text-muted text-truncate" style="max-width: 160px; font-size: 0.72rem;" title="${escapeHtml(item.catatan || '')}">
+              <div class="text-ink-muted truncate max-w-[160px] text-[0.72rem]" title="${escapeHtml(item.catatan || '')}">
                 ${item.catatan ? escapeHtml(item.catatan) : '<span class="opacity-50">Tanpa catatan</span>'}
               </div>
             </td>
           </tr>`;
       }).join('') + `
-        <tr id="filter-empty-row" class="d-none">
+        <tr id="filter-empty-row" class="hidden">
           <td colspan="6">
-            <div class="table-empty-state py-4">
-              <div class="table-empty-icon" style="width: 40px; height: 40px; font-size: 1.1rem;">
+            <div class="table-empty-state py-6">
+              <div class="table-empty-icon w-10 h-10 text-lg">
                 <i class="bi bi-funnel"></i>
               </div>
-              <h6 class="fw-bold mb-1" style="color: var(--mb-text-primary); font-size: 0.88rem;">Tidak Ditemukan</h6>
-              <p class="text-muted small mb-0" style="font-size: 0.75rem;">Tidak ada transaksi mutasi sesuai filter ini pada 15 aktivitas terakhir.</p>
+              <h6 class="font-bold mb-1 text-ink text-sm">Tidak Ditemukan</h6>
+              <p class="text-ink-muted text-xs mb-0">Tidak ada transaksi mutasi sesuai filter ini pada 15 aktivitas terakhir.</p>
             </div>
           </td>
         </tr>
@@ -629,20 +629,20 @@
       mobileContainer.innerHTML = items.map(item => {
         const isMasuk = item.tipe === 'masuk';
         const isOpname = item.tipe === 'penyesuaian';
-        const iconClass = isMasuk ? 'in' : (isOpname ? 'bg-warning-subtle text-warning' : 'out');
+        const iconClass = isMasuk ? 'in' : (isOpname ? 'bg-amber-500/15 text-amber-500 border border-amber-500/25' : 'out');
         const icon = isMasuk ? 'bi-arrow-down-left' : (isOpname ? 'bi-clipboard2-check' : 'bi-arrow-up-right');
         const qtyNum = Number(item.jumlah) || 0;
         const formattedQty = isOpname
           ? `${qtyNum > 0 ? '+' : ''}${qtyNum.toLocaleString()}`
           : `${isMasuk ? '+' : '-'}${Math.abs(qtyNum).toLocaleString()}`;
         const qtyClass = isOpname
-          ? (qtyNum > 0 ? 'in' : (qtyNum < 0 ? 'out' : 'bg-secondary-subtle text-secondary'))
+          ? (qtyNum > 0 ? 'in' : (qtyNum < 0 ? 'out' : 'bg-raised text-ink-secondary'))
           : (isMasuk ? 'in' : 'out');
 
         const d = item.tanggal ? new Date(item.tanggal) : new Date();
         const timeStr = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':');
         const userName = item.user_name || 'Petugas';
-        const isHidden = (currentFilter !== 'all' && item.tipe !== currentFilter) ? 'd-none' : '';
+        const isHidden = (currentFilter !== 'all' && item.tipe !== currentFilter) ? 'hidden' : '';
 
         return `
           <div class="mobile-mutation-card activity-card-item ${isHidden}" data-type="${escapeHtml(item.tipe)}">
@@ -652,26 +652,26 @@
             <div class="mobile-mutation-details">
               <div class="mobile-mutation-prod">${escapeHtml(item.nama_produk || 'Produk')}</div>
               <div class="mobile-mutation-meta">
-                <span class="badge-soft badge-soft-secondary font-monospace" style="font-size: 0.68rem;">${escapeHtml(item.sku || '-')}</span>
-                ${item.nomor_batch ? `<span class="badge-soft badge-soft-warning font-monospace" style="font-size: 0.68rem;">Lot: ${escapeHtml(item.nomor_batch)}</span>` : ''}
+                <span class="badge-soft badge-soft-secondary font-mono text-[0.68rem]">${escapeHtml(item.sku || '-')}</span>
+                ${item.nomor_batch ? `<span class="badge-soft badge-soft-warning font-mono text-[0.68rem]">Lot: ${escapeHtml(item.nomor_batch)}</span>` : ''}
                 <span>· ${escapeHtml(userName)}</span>
               </div>
-              ${item.catatan ? `<div class="text-muted small mt-1 text-truncate" style="font-size: 0.72rem;"><i class="bi bi-chat-left-text me-1"></i>${escapeHtml(item.catatan)}</div>` : ''}
+              ${item.catatan ? `<div class="text-ink-muted text-[0.72rem] mt-1 truncate"><i class="bi bi-chat-left-text mr-1"></i>${escapeHtml(item.catatan)}</div>` : ''}
             </div>
             <div class="mobile-mutation-qty">
               <div class="mobile-qty-pill ${qtyClass}">${formattedQty}</div>
-              <div class="mobile-mutation-time tabular-nums text-muted mt-0.5" style="font-size: 0.68rem;">
+              <div class="mobile-mutation-time tabular-nums text-ink-muted mt-0.5 text-[0.68rem]">
                 ${escapeHtml(timeStr)}
               </div>
             </div>
           </div>`;
       }).join('') + `
-        <div id="filter-empty-mobile" class="d-none table-empty-state py-4 text-center">
+        <div id="filter-empty-mobile" class="hidden table-empty-state py-6 text-center">
           <div class="table-empty-icon mb-2">
-            <i class="bi bi-funnel fs-2 text-muted"></i>
+            <i class="bi bi-funnel text-2xl text-ink-muted"></i>
           </div>
-          <h6 class="fw-bold mb-1" style="color: var(--mb-text-primary);">Tidak Ditemukan</h6>
-          <p class="text-muted small mb-0">Tidak ada transaksi mutasi sesuai filter ini pada 15 aktivitas terakhir.</p>
+          <h6 class="font-bold mb-1 text-ink">Tidak Ditemukan</h6>
+          <p class="text-ink-muted text-xs mb-0">Tidak ada transaksi mutasi sesuai filter ini pada 15 aktivitas terakhir.</p>
         </div>
       `;
     }
@@ -685,9 +685,9 @@
 
     if (items.length === 0) {
       container.innerHTML = `
-        <div class="text-center py-4 text-muted">
-          <i class="bi bi-shield-check text-success fs-4 d-block mb-1"></i>
-          <span class="small">Belum ada antrean batch aktif.</span>
+        <div class="text-center py-6 text-ink-muted">
+          <i class="bi bi-shield-check text-emerald-500 text-2xl block mb-1"></i>
+          <span class="text-xs">Belum ada antrean batch aktif.</span>
         </div>`;
       return;
     }
@@ -699,14 +699,14 @@
         : (days < 0 ? 'Expired' : `H-${days}`);
 
       return `
-        <div class="p-2 mb-2 rounded border border-subtle d-flex align-items-center justify-content-between" style="background-color: var(--mb-card-raised);">
-          <div style="min-width: 0; max-width: 65%;">
-            <div class="fw-bold small text-truncate" title="${escapeHtml(b.nama_produk)}">${escapeHtml(b.nama_produk)}</div>
-            <div class="text-muted small tabular-nums font-monospace text-truncate">${escapeHtml(b.nomor_batch)} · Rak: ${escapeHtml(b.lokasi_rak || '-')}</div>
+        <div class="p-2.5 mb-2 rounded-lg border border-line-subtle bg-raised flex items-center justify-between gap-2">
+          <div class="min-w-0 max-w-[65%]">
+            <div class="font-bold text-xs truncate text-ink" title="${escapeHtml(b.nama_produk)}">${escapeHtml(b.nama_produk)}</div>
+            <div class="text-ink-muted text-xs tabular-nums font-mono truncate">${escapeHtml(b.nomor_batch)} · Rak: ${escapeHtml(b.lokasi_rak || '-')}</div>
           </div>
-          <div class="text-end flex-shrink-0">
-            <span class="badge-soft badge-soft-danger font-monospace" style="font-size: 0.7rem; padding: 2px 7px;">${badgeText}</span>
-            <div class="text-muted small tabular-nums mt-0.5">${Number(b.stok_saat_ini).toLocaleString()} unit</div>
+          <div class="text-right shrink-0">
+            <span class="badge-soft badge-soft-danger font-mono text-[0.7rem] px-2 py-0.5">${badgeText}</span>
+            <div class="text-ink-muted text-xs tabular-nums mt-0.5">${Number(b.stok_saat_ini).toLocaleString()} unit</div>
           </div>
         </div>`;
     }).join('');

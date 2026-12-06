@@ -8,16 +8,14 @@
     <meta name="description" content="Portal Masuk Sistem Manajemen Barang & Pergudangan Terpadu">
     <link rel="icon" type="image/x-icon" href="<?= base_url('assets/img/favicon.ico'); ?>">
 
-    <!-- Bootstrap 5.3 & Icons CDN -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <!-- Bootstrap Icons CDN -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <!-- Design System Theme CSS -->
-    <link rel="stylesheet" href="<?= base_url('assets/css/theme.css?v=' . (file_exists(FCPATH . 'assets/css/theme.css') ? filemtime(FCPATH . 'assets/css/theme.css') : '2.8.3')); ?>">
+    <!-- Tailwind CSS CLI + Design System -->
+    <link rel="stylesheet" href="<?= base_url('assets/css/tailwind.css?v=' . (file_exists(FCPATH . 'assets/css/tailwind.css') ? filemtime(FCPATH . 'assets/css/tailwind.css') : '3.0.0')); ?>">
 
     <!-- Anti-Flash Theme Script -->
     <script>
-        // Inline early script to set theme without flash (Multi-Palette 6 Themes)
         (function() {
             var validThemes = ['light', 'dark', 'sepia', 'navy', 'oled', 'forest'];
             var savedTheme = localStorage.getItem('theme') || 'system';
@@ -42,7 +40,7 @@
                     </div>
                     <div>
                         <div class="auth-showcase-logo-text">Manajemen<span class="brand-accent">Barang</span></div>
-                        <div class="small" style="color: var(--mb-text-muted); font-size: 0.7rem; font-family: var(--mb-font-mono);">Warehouse Pro Edition · v2.6</div>
+                        <div class="text-ink-muted text-[0.7rem] font-mono">Warehouse Pro Edition · v2.6</div>
                     </div>
                 </a>
             </div>
@@ -116,71 +114,71 @@
             <div class="auth-top-bar">
                 <div class="auth-status-pill">
                     <span class="live-dot" style="width: 6px; height: 6px;"></span>
-                    <span class="tabular-nums" style="font-size: 0.72rem;">Sistem Online</span>
+                    <span class="tabular-nums text-[0.72rem]">Sistem Online</span>
                 </div>
-                <div class="dropdown">
+                <div class="mb-dropdown">
                     <button type="button" class="btn-icon-quiet" id="theme-toggle-btn"
-                            data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="true"
+                            data-mb-dropdown-toggle aria-expanded="false"
                             title="Pilih Tema Warna Sistem" aria-label="Ganti Tema">
-                        <i class="bi bi-sun-fill fs-5 text-warning" id="theme-toggle-icon"></i>
+                        <i class="bi bi-sun-fill text-xl text-amber-500" id="theme-toggle-icon"></i>
                     </button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow theme-palette-menu" aria-labelledby="theme-toggle-btn">
-                        <li class="dropdown-header px-2.5 py-1 text-uppercase fw-bold" style="font-size: 0.68rem; letter-spacing: 0.5px; color: var(--mb-text-muted);">
-                            <i class="bi bi-palette me-1"></i> Palet Tema Sistem
+                    <ul class="mb-dropdown-menu theme-palette-menu" aria-labelledby="theme-toggle-btn">
+                        <li class="px-2.5 py-1 uppercase font-bold text-[0.68rem] tracking-[0.5px] text-ink-muted">
+                            <i class="bi bi-palette mr-1"></i> Palet Tema Sistem
                         </li>
-                        <li><hr class="dropdown-divider my-1 opacity-25"></li>
+                        <li><hr class="mb-dropdown-divider opacity-50"></li>
                         <li>
-                            <button type="button" class="dropdown-item theme-dropdown-option" data-theme-val="light">
-                                <div class="d-flex align-items-center gap-2.5">
+                            <button type="button" class="theme-dropdown-option" data-theme-val="light">
+                                <div class="flex items-center gap-2.5">
                                     <span class="theme-swatch" style="background: #ffffff; border: 2px solid #cbd5e1;"></span>
                                     <span>Mode Terang (Clean)</span>
                                 </div>
-                                <i class="bi bi-check2 text-danger fs-5 d-none theme-check-icon"></i>
+                                <i class="bi bi-check2 text-red-600 text-lg hidden theme-check-icon"></i>
                             </button>
                         </li>
                         <li>
-                            <button type="button" class="dropdown-item theme-dropdown-option" data-theme-val="dark">
-                                <div class="d-flex align-items-center gap-2.5">
+                            <button type="button" class="theme-dropdown-option" data-theme-val="dark">
+                                <div class="flex items-center gap-2.5">
                                     <span class="theme-swatch" style="background: #090d16; border: 2px solid #334155;"></span>
                                     <span>Mode Gelap (Slate)</span>
                                 </div>
-                                <i class="bi bi-check2 text-danger fs-5 d-none theme-check-icon"></i>
+                                <i class="bi bi-check2 text-red-600 text-lg hidden theme-check-icon"></i>
                             </button>
                         </li>
                         <li>
-                            <button type="button" class="dropdown-item theme-dropdown-option" data-theme-val="sepia">
-                                <div class="d-flex align-items-center gap-2.5">
+                            <button type="button" class="theme-dropdown-option" data-theme-val="sepia">
+                                <div class="flex items-center gap-2.5">
                                     <span class="theme-swatch" style="background: #f6f1e8; border: 2px solid #d5c7b3;"></span>
                                     <span>Kertas Hangat (Sepia)</span>
                                 </div>
-                                <i class="bi bi-check2 text-danger fs-5 d-none theme-check-icon"></i>
+                                <i class="bi bi-check2 text-red-600 text-lg hidden theme-check-icon"></i>
                             </button>
                         </li>
                         <li>
-                            <button type="button" class="dropdown-item theme-dropdown-option" data-theme-val="navy">
-                                <div class="d-flex align-items-center gap-2.5">
+                            <button type="button" class="theme-dropdown-option" data-theme-val="navy">
+                                <div class="flex items-center gap-2.5">
                                     <span class="theme-swatch" style="background: #0b1329; border: 2px solid #38bdf8;"></span>
                                     <span>Midnight Navy (Blue)</span>
                                 </div>
-                                <i class="bi bi-check2 text-danger fs-5 d-none theme-check-icon"></i>
+                                <i class="bi bi-check2 text-red-600 text-lg hidden theme-check-icon"></i>
                             </button>
                         </li>
                         <li>
-                            <button type="button" class="dropdown-item theme-dropdown-option" data-theme-val="oled">
-                                <div class="d-flex align-items-center gap-2.5">
+                            <button type="button" class="theme-dropdown-option" data-theme-val="oled">
+                                <div class="flex items-center gap-2.5">
                                     <span class="theme-swatch" style="background: #000000; border: 2px solid #52525b;"></span>
                                     <span>OLED Pure Black</span>
                                 </div>
-                                <i class="bi bi-check2 text-danger fs-5 d-none theme-check-icon"></i>
+                                <i class="bi bi-check2 text-red-600 text-lg hidden theme-check-icon"></i>
                             </button>
                         </li>
                         <li>
-                            <button type="button" class="dropdown-item theme-dropdown-option" data-theme-val="forest">
-                                <div class="d-flex align-items-center gap-2.5">
+                            <button type="button" class="theme-dropdown-option" data-theme-val="forest">
+                                <div class="flex items-center gap-2.5">
                                     <span class="theme-swatch" style="background: #071712; border: 2px solid #34d399;"></span>
                                     <span>Forest Emerald (Sage)</span>
                                 </div>
-                                <i class="bi bi-check2 text-danger fs-5 d-none theme-check-icon"></i>
+                                <i class="bi bi-check2 text-red-600 text-lg hidden theme-check-icon"></i>
                             </button>
                         </li>
                     </ul>
@@ -191,47 +189,66 @@
             <div class="auth-form-container">
                 <!-- Mobile Only Brand Header -->
                 <div class="auth-mobile-brand">
-                    <div class="d-inline-flex align-items-center justify-content-center text-white rounded-3 shadow mb-2"
+                    <div class="inline-flex items-center justify-center text-white rounded-xl shadow mb-2"
                          style="width: 44px; height: 44px; background: linear-gradient(135deg, var(--mb-brand), var(--mb-brand-hover));">
-                        <i class="bi bi-box-seam-fill fs-4"></i>
+                        <i class="bi bi-box-seam-fill text-2xl"></i>
                     </div>
-                    <h4 class="fw-bold tracking-tight mb-0" style="color: var(--mb-text-primary);">Manajemen<span class="brand-accent">Barang</span></h4>
-                    <p class="text-muted small">Warehouse Inventory Platform v2.6</p>
+                    <h4 class="font-bold tracking-tight text-xl text-ink mb-0">Manajemen<span class="brand-accent">Barang</span></h4>
+                    <p class="text-ink-muted text-xs mt-1">Warehouse Inventory Platform v2.6</p>
                 </div>
 
                 <!-- Form Header -->
                 <div class="auth-form-header">
                     <h2>Masuk ke Sistem</h2>
-                    <p>Masukkan kredensial administrator Anda untuk membuka portal gudang.</p>
+                    <p>Masukkan kredensial Administrator atau Petugas Anda untuk membuka portal gudang.</p>
                 </div>
 
                 <!-- Flash Notifications -->
                 <?php if ($this->session->flashdata('error')): ?>
-                    <div class="alert alert-danger py-2.5 px-3 small rounded-3 d-flex align-items-center gap-2 mb-3" role="alert">
-                        <i class="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0"></i>
-                        <div class="fw-medium"><?= html_escape($this->session->flashdata('error')); ?></div>
+                    <div class="mb-alert mb-alert-danger py-2.5 px-3 text-xs mb-3" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill text-lg shrink-0"></i>
+                        <div class="font-medium"><?= html_escape($this->session->flashdata('error')); ?></div>
                     </div>
                 <?php endif; ?>
 
                 <?php if ($this->session->flashdata('success')): ?>
-                    <div class="alert alert-success py-2.5 px-3 small rounded-3 d-flex align-items-center gap-2 mb-3" role="alert">
-                        <i class="bi bi-check-circle-fill fs-5 flex-shrink-0"></i>
-                        <div class="fw-medium"><?= html_escape($this->session->flashdata('success')); ?></div>
+                    <div class="mb-alert mb-alert-success py-2.5 px-3 text-xs mb-3" role="alert">
+                        <i class="bi bi-check-circle-fill text-lg shrink-0"></i>
+                        <div class="font-medium"><?= html_escape($this->session->flashdata('success')); ?></div>
                     </div>
                 <?php endif; ?>
 
-                <!-- One-Click Demo Credentials Chip -->
-                <div class="auth-demo-banner" id="btn-quick-fill" title="Klik untuk mengisi akun demo otomatis">
-                    <div class="auth-demo-info">
-                        <div class="auth-demo-icon">
-                            <i class="bi bi-key-fill"></i>
+                <!-- One-Click Demo Credentials Chips (Admin & Petugas) -->
+                <div class="space-y-2.5 mb-5">
+                    <button type="button" class="auth-demo-banner !mb-0 btn-quick-fill" id="btn-quick-fill"
+                            data-email="admin@admin.com" data-password="password"
+                            title="Klik untuk mengisi akun demo Administrator otomatis">
+                        <div class="auth-demo-info">
+                            <div class="auth-demo-icon">
+                                <i class="bi bi-shield-lock-fill"></i>
+                            </div>
+                            <div class="auth-demo-text">
+                                <strong>Akun Demo Administrator</strong>
+                                <span>admin@admin.com · password</span>
+                            </div>
                         </div>
-                        <div class="auth-demo-text">
-                            <strong>Akun Demo Administrator</strong>
-                            <span>admin@admin.com · password</span>
+                        <span class="auth-demo-badge">1-Klik Isi</span>
+                    </button>
+
+                    <button type="button" class="auth-demo-banner auth-demo-banner-petugas !mb-0 btn-quick-fill" id="btn-quick-fill-petugas"
+                            data-email="petugas@admin.com" data-password="password"
+                            title="Klik untuk mengisi akun demo Petugas Gudang otomatis">
+                        <div class="auth-demo-info">
+                            <div class="auth-demo-icon">
+                                <i class="bi bi-person-badge-fill"></i>
+                            </div>
+                            <div class="auth-demo-text">
+                                <strong>Akun Demo Petugas Gudang</strong>
+                                <span>petugas@admin.com · password</span>
+                            </div>
                         </div>
-                    </div>
-                    <span class="auth-demo-badge">1-Klik Isi</span>
+                        <span class="auth-demo-badge">1-Klik Isi</span>
+                    </button>
                 </div>
 
                 <!-- Authentication Form -->
@@ -251,9 +268,9 @@
 
                     <!-- Password Input -->
                     <div class="auth-input-group">
-                        <div class="d-flex align-items-center justify-content-between mb-1.5">
-                            <label for="password" class="mb-0">Kata Sandi</label>
-                            <span class="text-muted" style="font-size: 0.72rem;">Min. 6 Karakter</span>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="password" class="!mb-0">Kata Sandi</label>
+                            <span class="text-ink-muted text-[0.72rem]">Min. 6 Karakter</span>
                         </div>
                         <div class="auth-input-wrapper">
                             <span class="auth-input-prefix"><i class="bi bi-shield-lock"></i></span>
@@ -266,14 +283,12 @@
                     </div>
 
                     <!-- Remember Me Option -->
-                    <div class="d-flex align-items-center justify-content-between mb-4">
-                        <div class="form-check m-0">
-                            <input class="form-check-input" type="checkbox" id="rememberMe" name="remember" checked>
-                            <label class="form-check-label text-muted small" for="rememberMe">
-                                Ingat sesi login saya
-                            </label>
-                        </div>
-                        <span class="text-muted small">Default: Admin</span>
+                    <div class="flex items-center justify-between mb-5">
+                        <label class="inline-flex items-center gap-2 text-ink-muted text-xs cursor-pointer select-none" for="rememberMe">
+                            <input class="mb-checkbox" type="checkbox" id="rememberMe" name="remember" checked>
+                            <span>Ingat sesi login saya</span>
+                        </label>
+                        <span class="text-ink-muted text-xs">Role: Admin / Petugas</span>
                     </div>
 
                     <!-- Submit Button -->
@@ -287,18 +302,18 @@
             <!-- Form Footer -->
             <div class="auth-footer">
                 <div>
-                    <span>&copy; <?= date('Y'); ?> <strong>Manajemen Barang</strong> · v2.6</span>
+                    <span>&copy; <?= date('Y'); ?> <strong class="text-ink">Manajemen Barang</strong> · v2.6</span>
                 </div>
-                <div class="d-flex align-items-center gap-2">
-                    <i class="bi bi-lock-fill text-success"></i>
+                <div class="flex items-center gap-2">
+                    <i class="bi bi-lock-fill text-emerald-500"></i>
                     <span>Sesi Terenkripsi</span>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Bootstrap 5 Bundle JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Vanilla JS UI Kit -->
+    <script src="<?= base_url('assets/js/ui-kit.js?v=' . (file_exists(FCPATH . 'assets/js/ui-kit.js') ? filemtime(FCPATH . 'assets/js/ui-kit.js') : '3.0.0')); ?>"></script>
 
     <script>
         // Password Visibility Toggle
@@ -310,27 +325,27 @@
             toggleBtn.addEventListener('click', () => {
                 const isPassword = passInput.getAttribute('type') === 'password';
                 passInput.setAttribute('type', isPassword ? 'text' : 'password');
-                toggleIcon.className = isPassword ? 'bi bi-eye-slash text-danger' : 'bi bi-eye';
+                toggleIcon.className = isPassword ? 'bi bi-eye-slash text-red-500' : 'bi bi-eye';
             });
         }
 
-        // Quick Fill Demo Credentials
-        const quickFillBtn = document.getElementById('btn-quick-fill');
+        // Quick Fill Demo Credentials (Admin & Petugas)
         const emailInput = document.getElementById('email');
 
-        if (quickFillBtn) {
-            quickFillBtn.addEventListener('click', () => {
-                if (emailInput) emailInput.value = 'admin@admin.com';
-                if (passInput) passInput.value = 'password';
+        document.querySelectorAll('.btn-quick-fill').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const email = btn.getAttribute('data-email') || '';
+                const pwd = btn.getAttribute('data-password') || '';
+                if (emailInput) emailInput.value = email;
+                if (passInput) passInput.value = pwd;
 
-                // Visual flash feedback
-                quickFillBtn.style.transform = 'scale(0.98)';
+                btn.style.transform = 'scale(0.98)';
                 setTimeout(() => {
-                    quickFillBtn.style.transform = '';
+                    btn.style.transform = '';
                     if (passInput) passInput.focus();
                 }, 120);
             });
-        }
+        });
 
         // Clear tab auth token on login page
         sessionStorage.removeItem('mb_tab_auth');
@@ -347,24 +362,26 @@
                 submitBtn.disabled = true;
                 submitBtn.style.opacity = '0.85';
                 btnText.textContent = 'Memverifikasi Kredensial...';
-                btnIcon.className = 'spinner-border spinner-border-sm';
+                btnIcon.className = 'mb-spinner';
             });
         }
 
         // Theme Switcher Sync with localStorage (6 Themes Palette)
         const THEME_ICONS = {
-            light: 'bi bi-sun-fill fs-5 text-warning',
-            dark: 'bi bi-moon-stars-fill fs-5 text-warning',
-            sepia: 'bi bi-cup-hot-fill fs-5 text-warning',
-            navy: 'bi bi-compass-fill fs-5 text-info',
-            oled: 'bi bi-circle-fill fs-5 text-light',
-            forest: 'bi bi-tree-fill fs-5 text-success'
+            light: 'bi bi-sun-fill text-xl text-amber-500',
+            dark: 'bi bi-moon-stars-fill text-xl text-amber-400',
+            sepia: 'bi bi-cup-hot-fill text-xl text-amber-600',
+            navy: 'bi bi-compass-fill text-xl text-sky-400',
+            oled: 'bi bi-circle-fill text-xl text-white',
+            forest: 'bi bi-tree-fill text-xl text-emerald-400'
         };
 
-        function applyTheme(theme) {
-            const effective = THEME_ICONS[theme] ? theme : 'light';
+        function applyTheme(theme, persist = true) {
+            const effective = THEME_ICONS[theme]
+                ? theme
+                : (theme === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : 'light');
             document.documentElement.setAttribute('data-bs-theme', effective);
-            localStorage.setItem('theme', effective);
+            if (persist) localStorage.setItem('theme', effective);
 
             const iconEl = document.getElementById('theme-toggle-icon');
             if (iconEl && THEME_ICONS[effective]) {
@@ -375,18 +392,18 @@
                 const isMatch = opt.getAttribute('data-theme-val') === effective;
                 opt.classList.toggle('active', isMatch);
                 const check = opt.querySelector('.theme-check-icon');
-                if (check) check.classList.toggle('d-none', !isMatch);
+                if (check) check.classList.toggle('hidden', !isMatch);
             });
         }
 
         const initialTheme = localStorage.getItem('theme') || document.documentElement.getAttribute('data-bs-theme') || 'light';
-        applyTheme(initialTheme);
+        applyTheme(initialTheme, false);
 
         document.querySelectorAll('.theme-dropdown-option').forEach(opt => {
             opt.addEventListener('click', (e) => {
                 e.preventDefault();
                 const chosen = opt.getAttribute('data-theme-val');
-                if (chosen) applyTheme(chosen);
+                if (chosen) applyTheme(chosen, true);
             });
         });
     </script>

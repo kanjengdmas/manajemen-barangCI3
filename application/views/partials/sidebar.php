@@ -9,7 +9,7 @@
                 <span class="sidebar-brand-title">Manajemen<span class="brand-accent">Barang</span></span>
             </div>
         </a>
-        <button type="button" class="btn-icon-quiet d-lg-none" id="sidebar-close-btn" aria-label="Tutup Menu">
+        <button type="button" class="btn-icon-quiet lg:hidden" id="sidebar-close-btn" aria-label="Tutup Menu">
             <i class="bi bi-x-lg"></i>
         </button>
     </div>
@@ -84,7 +84,7 @@
             <li>
                 <a href="<?= site_url('stok/masuk'); ?>" class="sidebar-nav-link <?= (isset($active_menu) && $active_menu === 'stok_masuk') ? 'active' : ''; ?>">
                     <div class="sidebar-nav-link-content">
-                        <span class="sidebar-nav-icon"><i class="bi bi-box-arrow-in-down text-success"></i></span>
+                        <span class="sidebar-nav-icon"><i class="bi bi-box-arrow-in-down text-emerald-500"></i></span>
                         <span class="sidebar-nav-label">Stok Masuk</span>
                     </div>
                     <span class="sidebar-pill pill-in"><i class="bi bi-arrow-down-left"></i></span>
@@ -93,7 +93,7 @@
             <li>
                 <a href="<?= site_url('stok/keluar'); ?>" class="sidebar-nav-link <?= (isset($active_menu) && $active_menu === 'stok_keluar') ? 'active' : ''; ?>">
                     <div class="sidebar-nav-link-content">
-                        <span class="sidebar-nav-icon"><i class="bi bi-box-arrow-up text-danger"></i></span>
+                        <span class="sidebar-nav-icon"><i class="bi bi-box-arrow-up text-red-500"></i></span>
                         <span class="sidebar-nav-label">Stok Keluar</span>
                     </div>
                     <span class="sidebar-pill pill-fifo">FIFO</span>
@@ -102,7 +102,7 @@
             <li>
                 <a href="<?= site_url('stok/opname'); ?>" class="sidebar-nav-link <?= (isset($active_menu) && $active_menu === 'stok_opname') ? 'active' : ''; ?>">
                     <div class="sidebar-nav-link-content">
-                        <span class="sidebar-nav-icon"><i class="bi bi-clipboard2-check text-warning"></i></span>
+                        <span class="sidebar-nav-icon"><i class="bi bi-clipboard2-check text-amber-500"></i></span>
                         <span class="sidebar-nav-label">Stock Opname</span>
                     </div>
                 </a>
@@ -116,6 +116,7 @@
                     <span class="sidebar-pill pill-scan"><i class="bi bi-qr-code"></i></span>
                 </a>
             </li>
+            <?php if (!empty($is_admin)): ?>
             <li>
                 <a href="<?= site_url('laporan'); ?>" class="sidebar-nav-link <?= (isset($active_menu) && $active_menu === 'laporan') ? 'active' : ''; ?>">
                     <div class="sidebar-nav-link-content">
@@ -124,6 +125,7 @@
                     </div>
                 </a>
             </li>
+            <?php endif; ?>
         </ul>
 
         <!-- Preferences Group -->
@@ -137,6 +139,15 @@
                     </div>
                 </a>
             </li>
+            <?php if (!empty($is_admin)): ?>
+            <li>
+                <a href="<?= site_url('pengguna'); ?>" class="sidebar-nav-link <?= (isset($active_menu) && $active_menu === 'pengguna') ? 'active' : ''; ?>">
+                    <div class="sidebar-nav-link-content">
+                        <span class="sidebar-nav-icon"><i class="bi bi-people-fill"></i></span>
+                        <span class="sidebar-nav-label">Manajemen Pengguna</span>
+                    </div>
+                </a>
+            </li>
             <li>
                 <a href="<?= site_url('pengaturan'); ?>" class="sidebar-nav-link <?= (isset($active_menu) && $active_menu === 'pengaturan') ? 'active' : ''; ?>">
                     <div class="sidebar-nav-link-content">
@@ -145,6 +156,7 @@
                     </div>
                 </a>
             </li>
+            <?php endif; ?>
         </ul>
 
         <!-- Warehouse Health Micro Widget -->

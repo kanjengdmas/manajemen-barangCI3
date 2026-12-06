@@ -5,6 +5,7 @@ class Pengaturan extends MY_Controller {
 
     public function __construct() {
         parent::__construct();
+        $this->require_admin('Akses ditolak. Pengaturan Sistem hanya tersedia untuk Administrator.');
     }
 
     public function index() {

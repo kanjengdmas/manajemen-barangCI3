@@ -1,82 +1,80 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
 
-<div class="row justify-content-center">
-    <div class="col-12 col-lg-8">
-        <div class="d-flex align-items-center justify-content-between mb-4">
-            <div>
-                <h2 class="h4 fw-bold mb-1" style="color: var(--mb-text-primary);">Pemindai Kamera QR Code Fisik</h2>
-                <p class="text-muted small mb-0">Arahkan kamera ke QR kardus lot/batch atau ketik kode barcode secara manual.</p>
-            </div>
-            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-1.5 fw-semibold">
-                <i class="bi bi-camera-video me-1"></i> Live Scanner
-            </span>
+<div class="max-w-3xl mx-auto">
+    <div class="flex items-center justify-between gap-3 mb-6">
+        <div>
+            <h2 class="text-xl sm:text-2xl font-bold mb-1 text-ink">Pemindai Kamera QR Code Fisik</h2>
+            <p class="text-ink-muted text-xs sm:text-sm mb-0">Arahkan kamera ke QR kardus lot/batch atau ketik kode barcode secara manual.</p>
+        </div>
+        <span class="badge-soft badge-soft-danger px-3 py-1.5 text-xs shrink-0">
+            <i class="bi bi-camera-video"></i> Live Scanner
+        </span>
+    </div>
+
+    <div class="mb-card p-6 mb-6">
+        <!-- Manual input bar for handheld scanner or manual typing -->
+        <div class="mb-input-group mb-4">
+            <span class="mb-input-addon"><i class="bi bi-upc-scan"></i></span>
+            <input type="text" id="manual-code-input" class="mb-input" placeholder="Tempel / ketik kode Batch atau SKU lalu tekan Enter..." autofocus>
+            <button type="button" class="mb-btn mb-btn-primary px-4" onclick="submitManualCode()">
+                <i class="bi bi-search mr-1"></i> Cari
+            </button>
         </div>
 
-        <div class="mb-card p-4 mb-4">
-            <!-- Manual input bar for handheld scanner or manual typing -->
-            <div class="input-group mb-3">
-                <span class="input-group-text bg-white"><i class="bi bi-upc-scan"></i></span>
-                <input type="text" id="manual-code-input" class="form-control" placeholder="Tempel / ketik kode Batch atau SKU lalu tekan Enter..." autofocus>
-                <button type="button" class="btn btn-primary" onclick="submitManualCode()">
-                    <i class="bi bi-search me-1"></i> Cari
+        <!-- Video Camera Viewport -->
+        <div class="relative bg-slate-900 rounded-xl overflow-hidden text-center" style="min-height: 280px; max-height: 400px;">
+            <div id="qr-reader" class="w-full"></div>
+            <div id="camera-placeholder" class="py-12 text-slate-400">
+                <i class="bi bi-camera text-5xl block mb-2"></i>
+                <p class="mb-3 text-sm">Kamera siap diaktifkan</p>
+                <button type="button" id="btn-start-camera" class="mb-btn mb-btn-sm bg-white text-slate-900 hover:bg-slate-100 border-0 px-4 py-2 font-semibold" onclick="startCamera()">
+                    <i class="bi bi-play-circle mr-1"></i> Aktifkan Kamera
                 </button>
             </div>
+        </div>
+    </div>
 
-            <!-- Video Camera Viewport -->
-            <div class="position-relative bg-dark rounded-3 overflow-hidden text-center" style="min-height: 280px; max-height: 400px;">
-                <div id="qr-reader" style="width: 100%;"></div>
-                <div id="camera-placeholder" class="py-5 text-white-50">
-                    <i class="bi bi-camera fs-1 d-block mb-2"></i>
-                    <p class="mb-2">Kamera siap diaktifkan</p>
-                    <button type="button" id="btn-start-camera" class="btn btn-sm btn-light fw-semibold" onclick="startCamera()">
-                        <i class="bi bi-play-circle me-1"></i> Aktifkan Kamera
-                    </button>
+    <!-- Scan Result Card -->
+    <div class="mb-card p-6 hidden" id="scan-result-card">
+        <div class="flex items-center justify-between border-b border-line pb-3 mb-4">
+            <div class="flex items-center gap-2.5">
+                <div class="p-2 rounded-lg text-emerald-500" style="background-color: var(--mb-success-subtle);">
+                    <i class="bi bi-check2-circle text-2xl"></i>
                 </div>
+                <div>
+                    <h5 class="font-bold text-base text-ink mb-0" id="result-title">Item Ditemukan</h5>
+                    <small class="text-ink-muted text-xs" id="result-subtitle">Data sinkron dari basis data</small>
+                </div>
+            </div>
+            <span class="badge-soft badge-soft-success" id="result-type-badge">BATCH</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+            <div>
+                <div class="text-ink-muted text-xs">Nama Produk:</div>
+                <div class="font-bold text-base text-ink" id="result-nama-produk">-</div>
+            </div>
+            <div>
+                <div class="text-ink-muted text-xs">Nomor Lot / Batch / SKU:</div>
+                <div class="font-bold font-mono text-blue-500" id="result-code">-</div>
+            </div>
+            <div>
+                <div class="text-ink-muted text-xs">Sisa Stok Fisik:</div>
+                <div class="font-bold text-xl text-emerald-500 tabular-nums" id="result-stock">-</div>
+            </div>
+            <div>
+                <div class="text-ink-muted text-xs">Tanggal Masuk Gudang (FIFO):</div>
+                <div class="font-semibold text-ink" id="result-exp">-</div>
             </div>
         </div>
 
-        <!-- Scan Result Card -->
-        <div class="mb-card p-4 d-none" id="scan-result-card">
-            <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-3">
-                <div class="d-flex align-items-center gap-2">
-                    <div class="p-2 rounded bg-success-subtle text-success">
-                        <i class="bi bi-check2-circle fs-4"></i>
-                    </div>
-                    <div>
-                        <h5 class="fw-bold mb-0" id="result-title">Item Ditemukan</h5>
-                        <small class="text-muted" id="result-subtitle">Data sinkron dari basis data</small>
-                    </div>
-                </div>
-                <span class="badge bg-success" id="result-type-badge">BATCH</span>
-            </div>
-
-            <div class="row g-3 mb-4">
-                <div class="col-sm-6">
-                    <div class="text-muted small">Nama Produk:</div>
-                    <div class="fw-bold fs-6" id="result-nama-produk">-</div>
-                </div>
-                <div class="col-sm-6">
-                    <div class="text-muted small">Nomor Lot / Batch / SKU:</div>
-                    <div class="fw-bold font-monospace text-primary" id="result-code">-</div>
-                </div>
-                <div class="col-sm-6">
-                    <div class="text-muted small">Sisa Stok Fisik:</div>
-                    <div class="fw-bold fs-5 text-success tabular-nums" id="result-stock">-</div>
-                </div>
-                <div class="col-sm-6">
-                    <div class="text-muted small">Tanggal Masuk Gudang (FIFO):</div>
-                    <div class="fw-semibold" id="result-exp">-</div>
-                </div>
-            </div>
-
-            <div class="d-flex flex-column flex-sm-row gap-2 justify-content-end">
-                <a href="#" id="btn-action-masuk" class="btn btn-outline-success d-inline-flex align-items-center justify-content-center py-2 px-3 fw-semibold flex-fill flex-sm-grow-0">
-                    <i class="bi bi-arrow-down-left me-1.5"></i> Catat Stok Masuk
-                </a>
-                <a href="#" id="btn-action-keluar" class="btn btn-danger d-inline-flex align-items-center justify-content-center py-2 px-3 fw-semibold flex-fill flex-sm-grow-0" style="background-color: var(--mb-brand); border-color: var(--mb-brand);">
-                    <i class="bi bi-arrow-up-right me-1.5"></i> Catat Stok Keluar
-                </a>
-            </div>
+        <div class="flex flex-col sm:flex-row gap-2 justify-end">
+            <a href="#" id="btn-action-masuk" class="mb-btn mb-btn-outline-success py-2 px-4 flex-1 sm:flex-none">
+                <i class="bi bi-arrow-down-left mr-1"></i> Catat Stok Masuk
+            </a>
+            <a href="#" id="btn-action-keluar" class="mb-btn mb-btn-brand py-2 px-4 flex-1 sm:flex-none">
+                <i class="bi bi-arrow-up-right mr-1"></i> Catat Stok Keluar
+            </a>
         </div>
     </div>
 </div>
@@ -95,7 +93,7 @@ function playBeep() {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(880, audioCtx.currentTime); // 880Hz A5
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
         gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
         osc.connect(gain);
@@ -121,7 +119,7 @@ function submitManualCode() {
 }
 
 function startCamera() {
-    document.getElementById('camera-placeholder').classList.add('d-none');
+    document.getElementById('camera-placeholder').classList.add('hidden');
     html5QrCode = new Html5Qrcode("qr-reader");
 
     html5QrCode.start(
@@ -131,13 +129,13 @@ function startCamera() {
             playBeep();
             processScannedCode(decodedText);
             html5QrCode.stop().then(() => {
-                document.getElementById('camera-placeholder').classList.remove('d-none');
+                document.getElementById('camera-placeholder').classList.remove('hidden');
             }).catch(() => {});
         },
         (errorMessage) => {}
     ).catch(err => {
         alert("Gagal mengakses kamera: " + err);
-        document.getElementById('camera-placeholder').classList.remove('d-none');
+        document.getElementById('camera-placeholder').classList.remove('hidden');
     });
 }
 
@@ -152,7 +150,7 @@ function processScannedCode(code) {
 
             playBeep();
             const card = document.getElementById('scan-result-card');
-            card.classList.remove('d-none');
+            card.classList.remove('hidden');
 
             if (res.type === 'batch') {
                 document.getElementById('result-type-badge').textContent = 'BATCH KARDUS';

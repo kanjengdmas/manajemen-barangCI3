@@ -110,6 +110,7 @@ class Batch extends MY_Controller {
     }
 
     public function delete($id) {
+        $this->require_admin('Hanya Administrator yang dapat menghapus data batch.');
         $batch = $this->Batch_model->get_by_id($id);
         if ($batch) {
             if (!empty($batch['qr_code']) && file_exists(FCPATH . $batch['qr_code'])) {

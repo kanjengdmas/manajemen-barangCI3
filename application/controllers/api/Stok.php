@@ -58,6 +58,7 @@ class Stok extends MY_Controller {
      * GET /api/stok/export/excel
      */
     public function export_excel() {
+        $this->require_admin('Hanya Administrator yang dapat mengekspor laporan mutasi stok.');
         $filters = [
             'produk_id' => $this->input->get('produk_id'),
             'tipe' => $this->input->get('tipe'),
@@ -92,6 +93,7 @@ class Stok extends MY_Controller {
      * GET /api/stok/export/pdf
      */
     public function export_pdf() {
+        $this->require_admin('Hanya Administrator yang dapat mencetak laporan mutasi stok PDF.');
         $filters = [
             'produk_id' => $this->input->get('produk_id'),
             'tipe' => $this->input->get('tipe'),

@@ -81,6 +81,7 @@ class Batch extends MY_Controller {
      * POST /api/batch/(:num)/generate-qr
      */
     public function generate_qr($id) {
+        $this->require_admin('Hanya Administrator yang dapat meregenerasi QR Code batch.');
         $batch = $this->Batch_model->get_by_id($id);
         if (!$batch) {
             $this->json_response(['status' => false, 'message' => 'Batch tidak ditemukan.'], 404);
@@ -124,6 +125,7 @@ class Batch extends MY_Controller {
      * GET /api/batch/export/excel
      */
     public function export_excel() {
+        $this->require_admin('Hanya Administrator yang dapat mengekspor data batch.');
         $this->load->library('export_excel');
 
         $batches = $this->Batch_model->get_with_relations();

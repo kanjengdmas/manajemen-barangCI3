@@ -5,6 +5,7 @@ class Laporan extends MY_Controller {
 
     public function __construct() {
         parent::__construct();
+        $this->require_admin('Akses ditolak. Pusat Laporan & Ekspor hanya tersedia untuk Administrator.');
         $this->load->model(['Stok_model', 'Produk_model', 'Batch_model', 'Kategori_model']);
     }
 

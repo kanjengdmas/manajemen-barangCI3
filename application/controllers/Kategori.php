@@ -23,6 +23,7 @@ class Kategori extends MY_Controller {
     }
 
     public function create() {
+        $this->require_admin('Hanya Administrator yang dapat menambah kategori.');
         $data = [
             'page_title' => 'Tambah Kategori Baru',
             'active_menu' => 'kategori'
@@ -31,6 +32,7 @@ class Kategori extends MY_Controller {
     }
 
     public function store() {
+        $this->require_admin('Hanya Administrator yang dapat menambah kategori.');
         $this->form_validation->set_rules('nama_kategori', 'Nama Kategori', 'trim|required|max_length[100]');
 
         if ($this->form_validation->run() === FALSE) {
@@ -49,6 +51,7 @@ class Kategori extends MY_Controller {
     }
 
     public function edit($id) {
+        $this->require_admin('Hanya Administrator yang dapat mengubah kategori.');
         $category = $this->Kategori_model->get_by_id($id);
         if (!$category) {
             show_404();
@@ -63,6 +66,7 @@ class Kategori extends MY_Controller {
     }
 
     public function update($id) {
+        $this->require_admin('Hanya Administrator yang dapat mengubah kategori.');
         $this->form_validation->set_rules('nama_kategori', 'Nama Kategori', 'trim|required|max_length[100]');
 
         if ($this->form_validation->run() === FALSE) {
@@ -81,6 +85,7 @@ class Kategori extends MY_Controller {
     }
 
     public function delete($id) {
+        $this->require_admin('Hanya Administrator yang dapat menghapus kategori.');
         $this->Kategori_model->delete($id);
         $this->session->set_flashdata('success', 'Kategori berhasil dihapus.');
         redirect('kategori');

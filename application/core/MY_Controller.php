@@ -35,8 +35,68 @@ class MY_Controller extends CI_Controller {
             return;
         }
 
-        // Update last activity timestamp in session
-        $this->session->set_userdata('last_activity_time', time());
+        // Update last activity timestamp & keep role synchronized with DB
+        $this->session->set_userdata([
+            'last_activity_time' => time(),
+            'user_role' => $this->current_user['role'] ?? 'petugas'
+        ]);
+    }
+
+    /**
+     * Check if current authenticated user is an Administrator
+     */
+    protected function is_admin() {
+        return strtolower((string)($this->current_user['role'] ?? '')) === 'admin';
+    }
+
+    /**
+     * Check if current authenticated user has one of the allowed roles
+     *
+     * @param string|array $roles
+     * @return bool
+     */
+    protected function has_role($roles) {
+        $currentRole = strtolower((string)($this->current_user['role'] ?? ''));
+        $allowed = array_map('strtolower', (array)$roles);
+        return in_array($currentRole, $allowed, true);
+    }
+
+    /**
+     * Enforce role-based access control for a controller or method
+     *
+     * @param string|array $roles
+     * @param string $message
+     */
+    protected function require_role($roles, $message = 'Akses ditolak. Fitur ini hanya tersedia untuk Administrator.') {
+        if (!$this->has_role($roles)) {
+            $this->handle_forbidden($message);
+        }
+    }
+
+    /**
+     * Shorthand guard for Administrator-only endpoints
+     */
+    protected function require_admin($message = 'Akses ditolak. Fitur ini hanya tersedia untuk Administrator.') {
+        $this->require_role('admin', $message);
+    }
+
+    /**
+     * Handle HTTP 403 Forbidden gracefully for both AJAX/API and HTML navigation
+     */
+    protected function handle_forbidden($message = 'Anda tidak memiliki izin untuk mengakses fitur ini.') {
+        $accept = (string)$this->input->get_request_header('Accept', TRUE);
+        $wantsHtml = (stripos($accept, 'text/html') !== false) && !$this->input->is_ajax_request() && !$this->is_json_request();
+
+        if (!$wantsHtml) {
+            $this->json_response([
+                'status' => false,
+                'message' => $message
+            ], 403);
+        }
+
+        $this->session->set_flashdata('error', $message);
+        redirect('dashboard', 'location', 302);
+        exit;
     }
 
     /**
@@ -115,6 +175,8 @@ class MY_Controller extends CI_Controller {
      */
     protected function render($view, $data = [], $return = false) {
         $data['user'] = $this->current_user;
+        $data['user_role'] = strtolower((string)($this->current_user['role'] ?? 'petugas'));
+        $data['is_admin'] = $this->is_admin();
         $data['content_view'] = $view;
         $data['csrf_token_name'] = $this->security->get_csrf_token_name();
         $data['csrf_hash'] = $this->security->get_csrf_hash();

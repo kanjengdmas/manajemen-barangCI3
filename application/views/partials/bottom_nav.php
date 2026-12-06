@@ -1,6 +1,6 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
 <!-- Modern Mobile Bottom Navigation Bar (Docked App Bar for Smartphones) -->
-<nav class="mobile-bottom-nav d-lg-none" aria-label="Navigasi Bawah Mobile">
+<nav class="mobile-bottom-nav lg:hidden" aria-label="Navigasi Bawah Mobile">
     <div class="mobile-bottom-nav-inner">
         <!-- 1. Dashboard / Beranda -->
         <a href="<?= site_url('dashboard'); ?>" class="mobile-nav-item <?= (isset($active_menu) && $active_menu === 'dashboard') ? 'active' : ''; ?>">
@@ -34,7 +34,7 @@
             <span class="mobile-nav-label">Mutasi</span>
         </a>
 
-        <!-- 5. Menu Drawer Trigger (Opens Sidebar for Master Data, Batch, Laporan, Pengaturan, Profil) -->
+        <!-- 5. Menu Drawer Trigger -->
         <button type="button" class="mobile-nav-item" id="bottom-nav-menu-btn" aria-label="Buka Seluruh Menu">
             <div class="mobile-nav-icon-wrap">
                 <i class="bi bi-grid-fill"></i>

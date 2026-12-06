@@ -8,15 +8,14 @@
     <meta name="description" content="Sistem Manajemen Barang dan Inventaris Gudang Real-Time">
     <link rel="icon" type="image/x-icon" href="<?= base_url('assets/img/favicon.ico'); ?>">
 
-    <!-- Bootstrap 5.3 & Icons CDN -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <!-- Bootstrap Icons CDN -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <!-- SweetAlert2 -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.css">
 
-    <!-- Design System Theme CSS -->
-    <link rel="stylesheet" href="<?= base_url('assets/css/theme.css?v=' . (file_exists(FCPATH . 'assets/css/theme.css') ? filemtime(FCPATH . 'assets/css/theme.css') : '2.8.2')); ?>">
+    <!-- Tailwind CSS CLI + Design System -->
+    <link rel="stylesheet" href="<?= base_url('assets/css/tailwind.css?v=' . (file_exists(FCPATH . 'assets/css/tailwind.css') ? filemtime(FCPATH . 'assets/css/tailwind.css') : '3.0.0')); ?>">
 
     <script>
         // Tab-scoped session guard: if opened in a fresh tab without login, force redirect to logout
@@ -36,6 +35,7 @@
         window.BASE_URL = '<?= rtrim(base_url(), '/') . '/'; ?>';
         window.CSRF_TOKEN_NAME = '<?= $csrf_token_name ?? 'csrf_token'; ?>';
         window.CSRF_HASH = '<?= $csrf_hash ?? ''; ?>';
+        window.USER_ROLE = '<?= html_escape($user_role ?? ($user['role'] ?? 'petugas')); ?>';
     </script>
 </head>
 <body>
@@ -53,18 +53,18 @@
             <main class="app-content">
                 <noscript>
                     <?php if ($this->session->flashdata('success')): ?>
-                        <div class="alert alert-success alert-dismissible fade show mb-4 rounded-3 d-flex align-items-center gap-2" role="alert">
-                            <i class="bi bi-check-circle-fill fs-5"></i>
-                            <div><?= html_escape($this->session->flashdata('success')); ?></div>
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        <div class="mb-alert mb-alert-success mb-4" role="alert">
+                            <i class="bi bi-check-circle-fill text-lg shrink-0"></i>
+                            <div class="flex-1"><?= html_escape($this->session->flashdata('success')); ?></div>
+                            <button type="button" class="text-current opacity-70 hover:opacity-100" data-mb-dismiss="alert" aria-label="Close"><i class="bi bi-x-lg"></i></button>
                         </div>
                     <?php endif; ?>
 
                     <?php if ($this->session->flashdata('error')): ?>
-                        <div class="alert alert-danger alert-dismissible fade show mb-4 rounded-3 d-flex align-items-center gap-2" role="alert">
-                            <i class="bi bi-exclamation-triangle-fill fs-5"></i>
-                            <div><?= html_escape($this->session->flashdata('error')); ?></div>
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        <div class="mb-alert mb-alert-danger mb-4" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill text-lg shrink-0"></i>
+                            <div class="flex-1"><?= html_escape($this->session->flashdata('error')); ?></div>
+                            <button type="button" class="text-current opacity-70 hover:opacity-100" data-mb-dismiss="alert" aria-label="Close"><i class="bi bi-x-lg"></i></button>
                         </div>
                     <?php endif; ?>
                 </noscript>
@@ -80,8 +80,8 @@
     <!-- Mobile Bottom Navigation Dock (Visible on Tablets & Phones) -->
     <?php $this->load->view('partials/bottom_nav'); ?>
 
-    <!-- Bootstrap 5 Bundle JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Vanilla JS UI Kit (Modals, Dropdowns, Tabs, Alerts) -->
+    <script src="<?= base_url('assets/js/ui-kit.js?v=' . (file_exists(FCPATH . 'assets/js/ui-kit.js') ? filemtime(FCPATH . 'assets/js/ui-kit.js') : '3.0.0')); ?>"></script>
 
     <!-- Chart.js 4.4 UMD -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
@@ -90,7 +90,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.all.min.js"></script>
 
     <!-- Theme JS -->
-    <script src="<?= base_url('assets/js/theme.js?v=' . (file_exists(FCPATH . 'assets/js/theme.js') ? filemtime(FCPATH . 'assets/js/theme.js') : '2.8.2')); ?>"></script>
+    <script src="<?= base_url('assets/js/theme.js?v=' . (file_exists(FCPATH . 'assets/js/theme.js') ? filemtime(FCPATH . 'assets/js/theme.js') : '3.0.0')); ?>"></script>
 
     <!-- Flash Data Server Transfer -->
     <script>
@@ -103,12 +103,12 @@
     </script>
 
     <!-- CRUD Pop-up & Interactive Alert Handler -->
-    <script src="<?= base_url('assets/js/crud-alerts.js?v=' . (file_exists(FCPATH . 'assets/js/crud-alerts.js') ? filemtime(FCPATH . 'assets/js/crud-alerts.js') : '1.0.0')); ?>"></script>
+    <script src="<?= base_url('assets/js/crud-alerts.js?v=' . (file_exists(FCPATH . 'assets/js/crud-alerts.js') ? filemtime(FCPATH . 'assets/js/crud-alerts.js') : '3.0.0')); ?>"></script>
 
     <!-- Optional Page Specific Scripts -->
     <?php if (isset($extra_js)): ?>
         <?php foreach ($extra_js as $js): ?>
-            <script src="<?= base_url($js . '?v=' . (file_exists(FCPATH . $js) ? filemtime(FCPATH . $js) : '2.8.2')); ?>"></script>
+            <script src="<?= base_url($js . '?v=' . (file_exists(FCPATH . $js) ? filemtime(FCPATH . $js) : '3.0.0')); ?>"></script>
         <?php endforeach; ?>
     <?php endif; ?>
 </body>
