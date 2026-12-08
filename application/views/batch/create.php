@@ -15,9 +15,9 @@
         <?= form_open('batch/store'); ?>
             <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
                 <div class="md:col-span-7">
-                    <label class="mb-label">Produk Terkait <span class="text-red-500">*</span></label>
+                    <label class="mb-label">Barang Terkait <span class="text-red-500">*</span></label>
                     <select name="produk_id" class="mb-select" required>
-                        <option value="">-- Pilih Produk --</option>
+                        <option value="">-- Pilih Barang --</option>
                         <?php foreach ($products as $p): ?>
                             <option value="<?= $p['id']; ?>"><?= html_escape($p['nama_produk']); ?> (SKU: <?= html_escape($p['sku']); ?>)</option>
                         <?php endforeach; ?>

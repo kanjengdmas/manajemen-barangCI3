@@ -31,7 +31,7 @@
             <div>
                 <div class="stat-card-top">
                     <div class="min-w-0">
-                        <div class="stat-label">Total Produk</div>
+                        <div class="stat-label">Total Barang</div>
                         <div class="stat-value" id="stat-total-produk" data-stock-value="<?= number_format($stats['total_produk']); ?>">
                             <?= number_format($stats['total_produk']); ?>
                         </div>
@@ -242,7 +242,7 @@
                     <h3 class="mb-card-title">
                         <i class="bi bi-shield-exclamation text-amber-500"></i> Prioritas Restock
                     </h3>
-                    <p class="mb-card-subtitle">Produk dengan sisa stok di bawah batas minimal</p>
+                    <p class="mb-card-subtitle">Barang dengan sisa stok di bawah batas minimal</p>
                 </div>
                 <a href="<?= site_url('produk'); ?>" class="text-red-500 hover:text-red-600 font-semibold text-xs whitespace-nowrap">
                     Lihat Semua <i class="bi bi-chevron-right"></i>
@@ -255,7 +255,7 @@
                     <thead>
                         <tr>
                             <th class="!text-center" style="width: 32px;">No</th>
-                            <th>Produk &amp; SKU</th>
+                            <th>Barang &amp; SKU</th>
                             <th class="!text-right" style="width: 54px;">Stok</th>
                             <th class="!text-right" style="width: 48px;">Min</th>
                             <th class="!text-center" style="width: 80px;">Status</th>
@@ -415,7 +415,7 @@
                         <i class="bi bi-plus-lg"></i>
                     </div>
                     <div class="min-w-0">
-                        <div class="truncate">Tambah Produk</div>
+                        <div class="truncate">Tambah Barang</div>
                         <div class="text-ink-muted truncate text-[0.7rem] font-normal">Registrasi SKU barang baru</div>
                     </div>
                 </a>
@@ -506,7 +506,7 @@
                 <tr>
                     <th style="width: 140px;">Waktu</th>
                     <th class="!text-center" style="width: 110px;">Tipe</th>
-                    <th>Produk &amp; SKU</th>
+                    <th>Barang &amp; SKU</th>
                     <th style="width: 160px;">Batch / Lot</th>
                     <th class="!text-right" style="width: 120px;">Kuantitas</th>
                     <th style="width: 180px;">Petugas &amp; Catatan</th>
@@ -570,8 +570,8 @@
                                 <?php endif; ?>
                             </td>
                             <td>
-                                <div class="font-semibold truncate max-w-[260px] text-ink text-[0.85rem]" title="<?= html_escape($act['nama_produk'] ?? 'Produk'); ?>">
-                                    <?= html_escape($act['nama_produk'] ?? 'Produk'); ?>
+                                <div class="font-semibold truncate max-w-[260px] text-ink text-[0.85rem]" title="<?= html_escape($act['nama_produk'] ?? 'Barang'); ?>">
+                                    <?= html_escape($act['nama_produk'] ?? 'Barang'); ?>
                                 </div>
                                 <div class="mt-0.5">
                                     <span class="sku-badge text-[0.68rem] px-1.5 py-px">
@@ -669,7 +669,7 @@
                         <i class="bi <?= $icon; ?>"></i>
                     </div>
                     <div class="mobile-mutation-details">
-                        <div class="mobile-mutation-prod"><?= html_escape($act['nama_produk'] ?? 'Produk'); ?></div>
+                        <div class="mobile-mutation-prod"><?= html_escape($act['nama_produk'] ?? 'Barang'); ?></div>
                         <div class="mobile-mutation-meta">
                             <span class="badge-soft badge-soft-secondary font-mono text-[0.68rem]"><?= html_escape($act['sku'] ?? '-'); ?></span>
                             <?php if (!empty($act['nomor_batch'])): ?>

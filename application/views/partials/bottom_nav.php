@@ -10,12 +10,12 @@
             <span class="mobile-nav-label">Ringkasan</span>
         </a>
 
-        <!-- 2. Katalog Produk -->
+        <!-- 2. Katalog Barang -->
         <a href="<?= site_url('produk'); ?>" class="mobile-nav-item <?= (isset($active_menu) && $active_menu === 'produk') ? 'active' : ''; ?>">
             <div class="mobile-nav-icon-wrap">
                 <i class="bi bi-boxes"></i>
             </div>
-            <span class="mobile-nav-label">Produk</span>
+            <span class="mobile-nav-label">Barang</span>
         </a>
 
         <!-- 3. Raised Center Action Button: Scanner QR -->

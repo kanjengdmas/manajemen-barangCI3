@@ -131,7 +131,7 @@
             <tr>
                 <th width="4%" class="text-center">No</th>
                 <th width="15%">Waktu Transaksi</th>
-                <th width="22%">Nama Produk</th>
+                <th width="22%">Nama Barang</th>
                 <th width="12%">SKU</th>
                 <th width="13%">Lot / Batch</th>
                 <th width="8%" class="text-center">Tipe</th>

@@ -26,10 +26,27 @@ class Stok extends MY_Controller {
 
         $history = $this->Stok_model->get_history($filters, $limit, $offset);
 
-        // Format dates
+        // Count items per no_dokumen so UI can badge multi-item documents accurately
+        $docNumbers = array_values(array_unique(array_filter(array_column($history, 'no_dokumen'))));
+        $docCounts = [];
+        if (!empty($docNumbers)) {
+            $rows = $this->db->select('no_dokumen, COUNT(id) as cnt')
+                ->from('stok_transaksi')
+                ->where_in('no_dokumen', $docNumbers)
+                ->group_by('no_dokumen')
+                ->get()
+                ->result_array();
+            foreach ($rows as $r) {
+                $docCounts[$r['no_dokumen']] = (int)$r['cnt'];
+            }
+        }
+
+        // Format dates & attach doc item counts
         foreach ($history as &$row) {
             $row['tanggal_formatted'] = format_date_by_preference($row['tanggal'], null, true);
+            $row['doc_item_count'] = !empty($row['no_dokumen']) ? ($docCounts[$row['no_dokumen']] ?? 1) : 1;
         }
+        unset($row);
 
         $this->json_response([
             'status' => true,
@@ -68,7 +85,7 @@ class Stok extends MY_Controller {
 
         $history = $this->Stok_model->get_history($filters);
 
-        $headers = ['No', 'Tanggal & Waktu', 'Nama Produk', 'SKU', 'Nomor Lot/Batch', 'Tipe Mutasi', 'Jumlah', 'Petugas/Operator', 'Catatan'];
+        $headers = ['No', 'Tanggal & Waktu', 'Nama Barang', 'SKU', 'Nomor Lot/Batch', 'Tipe Mutasi', 'Jumlah', 'Petugas/Operator', 'Catatan'];
         $rows = [];
         $no = 1;
         foreach ($history as $h) {

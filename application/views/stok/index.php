@@ -57,7 +57,10 @@
                 <i class="bi bi-arrow-counterclockwise"></i>
             </button>
         </div>
-        <div>
+        <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" id="btn-print-combined" class="mb-btn mb-btn-sm mb-btn-brand px-3 h-9 rounded-lg hidden" onclick="printCombinedReceipt()">
+                <i class="bi bi-printer-fill"></i> Cetak Surat Gabungan (<span id="combined-count">0</span>)
+            </button>
             <span class="badge-soft badge-soft-secondary" id="stokCountBadge">
                 <i class="bi bi-arrow-left-right"></i> Riwayat Mutasi
             </span>
@@ -69,16 +72,18 @@
         <table class="table-modern" id="stock-history-table">
             <thead>
                 <tr>
-                    <th class="!text-center" style="width: 50px;">No</th>
-                    <th style="width: 150px;">Waktu &amp; Tanggal</th>
-                    <th>Nama Produk</th>
-                    <th style="width: 140px;">SKU Barang</th>
-                    <th style="width: 140px;">Lot / Batch</th>
-                    <th class="!text-center" style="width: 120px;">Tipe Mutasi</th>
-                    <th class="!text-right" style="width: 130px;">Jumlah Unit</th>
-                    <th style="width: 140px;">Operator / User</th>
+                    <th class="!text-center" style="width: 38px;">
+                        <input type="checkbox" id="check-all-stok" class="mb-checkbox" title="Pilih Semua untuk Cetak Gabungan">
+                    </th>
+                    <th style="width: 165px;">Dokumen &amp; Waktu</th>
+                    <th>Nama Barang</th>
+                    <th style="width: 130px;">SKU Barang</th>
+                    <th style="width: 135px;">Lot / Batch</th>
+                    <th class="!text-center" style="width: 115px;">Tipe Mutasi</th>
+                    <th class="!text-right" style="width: 120px;">Jumlah Unit</th>
+                    <th style="width: 130px;">Operator / User</th>
                     <th>Catatan &amp; Referensi</th>
-                    <th class="!text-center" style="width: 75px;">Aksi</th>
+                    <th class="!text-center" style="width: 75px;">Surat</th>
                 </tr>
             </thead>
             <tbody id="history-tbody">
@@ -104,7 +109,47 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     loadStockHistory();
+
+    const checkAll = document.getElementById('check-all-stok');
+    if (checkAll) {
+        checkAll.addEventListener('change', function() {
+            document.querySelectorAll('.stok-row-check').forEach(cb => {
+                cb.checked = checkAll.checked;
+            });
+            syncCombinedPrintButton();
+        });
+    }
 });
+
+function syncCombinedPrintButton() {
+    const selectedIds = new Set();
+    document.querySelectorAll('.stok-row-check:checked, .stok-mobile-check:checked').forEach(cb => {
+        selectedIds.add(cb.value);
+    });
+    const btn = document.getElementById('btn-print-combined');
+    const countEl = document.getElementById('combined-count');
+    if (countEl) countEl.textContent = selectedIds.size;
+    if (btn) btn.classList.toggle('hidden', selectedIds.size === 0);
+}
+
+function toggleTxSelection(txId, isChecked) {
+    document.querySelectorAll(`.stok-row-check[value="${txId}"], .stok-mobile-check[value="${txId}"]`).forEach(cb => {
+        cb.checked = isChecked;
+    });
+    syncCombinedPrintButton();
+}
+
+function printCombinedReceipt() {
+    const selectedIds = [];
+    document.querySelectorAll('.stok-row-check:checked').forEach(cb => {
+        if (!selectedIds.includes(cb.value)) selectedIds.push(cb.value);
+    });
+    document.querySelectorAll('.stok-mobile-check:checked').forEach(cb => {
+        if (!selectedIds.includes(cb.value)) selectedIds.push(cb.value);
+    });
+    if (selectedIds.length === 0) return;
+    window.open(window.BASE_URL + 'stok/bukti?ids=' + encodeURIComponent(selectedIds.join(',')), '_blank');
+}
 
 function escapeHtmlStok(str) {
     if (!str) return '';
@@ -180,11 +225,24 @@ function loadStockHistory() {
                     ? (qtyNum > 0 ? 'in' : (qtyNum < 0 ? 'out' : 'bg-raised text-ink-secondary'))
                     : (isMasuk ? 'in' : 'out');
 
+                const docBadge = item.no_dokumen
+                    ? `<div class="mb-0.5 flex items-center gap-1 flex-wrap"><span class="font-mono font-bold text-[0.72rem] text-ink">${escapeHtmlStok(item.no_dokumen)}</span>${Number(item.doc_item_count) > 1 ? `<span class="badge-soft badge-soft-primary font-mono text-[0.64rem] px-1.5 py-0">${item.doc_item_count} item</span>` : ''}</div>`
+                    : '';
+                const printUrl = item.no_dokumen
+                    ? `${window.BASE_URL}stok/bukti?doc=${encodeURIComponent(item.no_dokumen)}`
+                    : `${window.BASE_URL}stok/bukti/${item.id}`;
+                const printTitle = Number(item.doc_item_count) > 1
+                    ? `Cetak 1 Surat Gabungan (${item.doc_item_count} item — ${item.no_dokumen})`
+                    : 'Cetak Bukti Serah Terima / Surat Jalan';
+
                 html += `
                     <tr>
-                        <td class="text-center text-ink-muted font-semibold tabular-nums">${index + 1}</td>
+                        <td class="text-center">
+                            <input type="checkbox" class="mb-checkbox stok-row-check" value="${item.id}" onchange="toggleTxSelection('${item.id}', this.checked)" title="Pilih untuk cetak surat gabungan">
+                        </td>
                         <td>
-                            <div class="tabular-nums font-mono text-[0.8rem] text-ink">
+                            ${docBadge}
+                            <div class="tabular-nums font-mono text-[0.76rem] text-ink-muted">
                                 ${escapeHtmlStok(item.tanggal)}
                             </div>
                         </td>
@@ -226,7 +284,7 @@ function loadStockHistory() {
                             <span class="text-ink-muted text-xs">${escapeHtmlStok(item.catatan || '-')}</span>
                         </td>
                         <td class="text-center">
-                            <a href="${window.BASE_URL}stok/bukti/${item.id}" target="_blank" class="btn-icon-quiet" title="Cetak Bukti Serah Terima / Surat Jalan">
+                            <a href="${printUrl}" target="_blank" class="btn-icon-quiet" title="${escapeHtmlStok(printTitle)}">
                                 <i class="bi bi-printer"></i>
                             </a>
                         </td>
@@ -235,10 +293,14 @@ function loadStockHistory() {
 
                 mobileHtml += `
                     <div class="mobile-mutation-card">
-                        <div class="mobile-mutation-icon ${iconClass}">
-                            <i class="bi ${icon}"></i>
+                        <div class="flex flex-col items-center gap-2 shrink-0">
+                            <input type="checkbox" class="mb-checkbox stok-mobile-check" value="${item.id}" onchange="toggleTxSelection('${item.id}', this.checked)" title="Pilih untuk cetak gabungan">
+                            <div class="mobile-mutation-icon ${iconClass}">
+                                <i class="bi ${icon}"></i>
+                            </div>
                         </div>
                         <div class="mobile-mutation-details">
+                            ${item.no_dokumen ? `<div class="flex items-center gap-1.5 mb-0.5"><span class="font-mono font-bold text-[0.7rem] text-ink-secondary">${escapeHtmlStok(item.no_dokumen)}</span>${Number(item.doc_item_count) > 1 ? `<span class="badge-soft badge-soft-primary font-mono text-[0.62rem] px-1.5 py-0">${item.doc_item_count} item</span>` : ''}</div>` : ''}
                             <div class="mobile-mutation-prod">${escapeHtmlStok(item.nama_produk || 'Barang Inventaris')}</div>
                             <div class="mobile-mutation-meta">
                                 <span class="badge-soft badge-soft-secondary font-mono text-[0.68rem]">${escapeHtmlStok(item.sku || '-')}</span>
@@ -250,8 +312,8 @@ function loadStockHistory() {
                         <div class="mobile-mutation-qty">
                             <div class="mobile-qty-pill ${qtyClass}">${formattedQty}</div>
                             <div class="mobile-mutation-time tabular-nums">${item.tanggal ? escapeHtmlStok(item.tanggal.substring(11, 16)) : ''}</div>
-                            <a href="${window.BASE_URL}stok/bukti/${item.id}" target="_blank" class="mb-btn mb-btn-outline mt-1 py-0.5 px-2 text-[0.7rem]" title="Cetak Bukti">
-                                <i class="bi bi-printer mr-1"></i>Bukti
+                            <a href="${printUrl}" target="_blank" class="mb-btn mb-btn-outline mt-1 py-0.5 px-2 text-[0.7rem]" title="${escapeHtmlStok(printTitle)}">
+                                <i class="bi bi-printer mr-1"></i>${Number(item.doc_item_count) > 1 ? 'Surat (' + item.doc_item_count + ')' : 'Bukti'}
                             </a>
                         </div>
                     </div>
@@ -260,6 +322,9 @@ function loadStockHistory() {
 
             tbody.innerHTML = html;
             mobileContainer.innerHTML = mobileHtml;
+            const checkAll = document.getElementById('check-all-stok');
+            if (checkAll) checkAll.checked = false;
+            syncCombinedPrintButton();
         })
         .catch(err => {
             console.error(err);

@@ -39,7 +39,7 @@
                 <a href="<?= site_url('produk'); ?>" class="sidebar-nav-link <?= (isset($active_menu) && $active_menu === 'produk') ? 'active' : ''; ?>">
                     <div class="sidebar-nav-link-content">
                         <span class="sidebar-nav-icon"><i class="bi bi-boxes"></i></span>
-                        <span class="sidebar-nav-label">Katalog Produk</span>
+                        <span class="sidebar-nav-label">Katalog Barang</span>
                     </div>
                 </a>
             </li>

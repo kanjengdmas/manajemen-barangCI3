@@ -25,10 +25,10 @@ class Produk extends MY_Controller {
      * POST /api/produk/(:num)/generate-qr
      */
     public function generate_qr($id) {
-        $this->require_admin('Hanya Administrator yang dapat meregenerasi QR Code produk.');
+        $this->require_admin('Hanya Administrator yang dapat meregenerasi QR Code barang.');
         $produk = $this->Produk_model->get_by_id($id);
         if (!$produk) {
-            $this->json_response(['status' => false, 'message' => 'Produk tidak ditemukan.'], 404);
+            $this->json_response(['status' => false, 'message' => 'Barang tidak ditemukan.'], 404);
         }
 
         $qrData = $produk['sku'];
@@ -39,7 +39,7 @@ class Produk extends MY_Controller {
 
         $this->json_response([
             'status' => true,
-            'message' => 'QR Code produk berhasil dibuat.',
+            'message' => 'QR Code barang berhasil dibuat.',
             'qr_code_url' => base_url($path),
             'qr_code_path' => $path
         ]);
@@ -69,10 +69,10 @@ class Produk extends MY_Controller {
      * POST /api/produk/(:num)/delete-qr
      */
     public function delete_qr($id) {
-        $this->require_admin('Hanya Administrator yang dapat menghapus QR Code produk.');
+        $this->require_admin('Hanya Administrator yang dapat menghapus QR Code barang.');
         $produk = $this->Produk_model->get_by_id($id);
         if (!$produk) {
-            $this->json_response(['status' => false, 'message' => 'Produk tidak ditemukan.'], 404);
+            $this->json_response(['status' => false, 'message' => 'Barang tidak ditemukan.'], 404);
         }
 
         if (!empty($produk['qr_code']) && file_exists(FCPATH . $produk['qr_code'])) {
@@ -91,7 +91,7 @@ class Produk extends MY_Controller {
      * GET /api/produk/export/excel
      */
     public function export_excel() {
-        $this->require_admin('Hanya Administrator yang dapat mengekspor katalog produk.');
+        $this->require_admin('Hanya Administrator yang dapat mengekspor katalog barang.');
         $this->load->library('export_excel');
 
         $kategoriId = $this->input->get('kategori_id');
@@ -106,7 +106,7 @@ class Produk extends MY_Controller {
         $this->db->order_by('produk.nama_produk', 'ASC');
         $products = $this->db->get()->result_array();
 
-        $headers = ['No', 'Nama Produk', 'SKU', 'Kategori', 'Pemasok / Vendor', 'Stok Saat Ini', 'Stok Minimal', 'Status Stok'];
+        $headers = ['No', 'Nama Barang', 'SKU', 'Kategori', 'Pemasok / Vendor', 'Stok Saat Ini', 'Stok Minimal', 'Status Stok'];
         $rows = [];
         $no = 1;
 
@@ -132,7 +132,7 @@ class Produk extends MY_Controller {
             ];
         }
 
-        $filename = 'Laporan-Katalog-Produk-' . date('Y-m-d') . '.xlsx';
-        $this->export_excel->download($filename, 'Laporan Master Produk & Stok Inventaris', $headers, $rows);
+        $filename = 'Laporan-Katalog-Barang-' . date('Y-m-d') . '.xlsx';
+        $this->export_excel->download($filename, 'Laporan Master Barang & Stok Inventaris', $headers, $rows);
     }
 }

@@ -3,7 +3,7 @@
 <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 mb-6">
     <div>
         <h2 class="text-xl sm:text-2xl font-bold mb-1 text-ink tracking-[-0.01em]">
-            Master Data Produk &amp; Barang
+            Master Data Barang
         </h2>
         <p class="text-ink-muted text-xs sm:text-sm mb-0">
             Daftar lengkap katalog barang inventaris, ambang batas minimum, dan kode QR unik.
@@ -12,7 +12,7 @@
     <div class="flex items-center gap-2">
         <?php if (!empty($is_admin)): ?>
             <button type="button" class="mb-btn mb-btn-sm mb-btn-brand px-3 py-1.5 shadow-sm" data-mb-modal-open="#modalTambahProduk">
-                <i class="bi bi-plus-lg"></i> Tambah Produk
+                <i class="bi bi-plus-lg"></i> Tambah Barang
             </button>
         <?php else: ?>
             <span class="badge-soft badge-soft-primary px-2.5 py-1 text-xs">
@@ -31,7 +31,7 @@
         </div>
         <div class="flex items-center gap-2">
             <span class="badge-soft badge-soft-secondary" id="productCountBadge">
-                <i class="bi bi-box-seam"></i> Total <?= count($products); ?> Produk
+                <i class="bi bi-box-seam"></i> Total <?= count($products); ?> Barang
             </span>
         </div>
     </div>
@@ -43,7 +43,7 @@
                 <tr>
                     <th class="!text-center" style="width: 50px;">No</th>
                     <th class="!text-center" style="width: 80px;">QR Barcode</th>
-                    <th>Nama Produk</th>
+                    <th>Nama Barang</th>
                     <th>SKU Barang</th>
                     <th>Kategori</th>
                     <th>Pemasok</th>
@@ -61,11 +61,11 @@
                                 <div class="table-empty-icon">
                                     <i class="bi bi-inbox"></i>
                                 </div>
-                                <h6 class="font-bold mb-1 text-ink">Belum Ada Produk</h6>
-                                <p class="text-ink-muted text-xs mb-3">Katalog inventaris masih kosong. Daftarkan produk baru untuk memulai.</p>
+                                <h6 class="font-bold mb-1 text-ink">Belum Ada Barang</h6>
+                                <p class="text-ink-muted text-xs mb-3">Katalog inventaris masih kosong. Daftarkan barang baru untuk memulai.</p>
                                 <?php if (!empty($is_admin)): ?>
                                 <a href="<?= site_url('produk/create'); ?>" class="mb-btn mb-btn-sm mb-btn-brand px-3">
-                                    <i class="bi bi-plus-lg mr-1"></i> Tambah Produk Pertama
+                                    <i class="bi bi-plus-lg mr-1"></i> Tambah Barang Pertama
                                 </a>
                                 <?php endif; ?>
                             </div>
@@ -156,7 +156,7 @@
                                         <i class="bi bi-qr-code"></i>
                                     </a>
                                     <?php if (!empty($is_admin)): ?>
-                                    <button type="button" class="table-action-btn btn-edit btn-edit-product" title="Edit Data Produk"
+                                    <button type="button" class="table-action-btn btn-edit btn-edit-product" title="Edit Data Barang"
                                             data-id="<?= $p['id']; ?>"
                                             data-nama="<?= html_escape($p['nama_produk']); ?>"
                                             data-sku="<?= html_escape($p['sku']); ?>"
@@ -166,7 +166,7 @@
                                             data-deskripsi="<?= html_escape($p['deskripsi'] ?? ''); ?>">
                                         <i class="bi bi-pencil"></i>
                                     </button>
-                                    <a href="<?= site_url('produk/delete/' . $p['id']); ?>" class="table-action-btn btn-delete btn-delete-confirm" title="Hapus Produk" data-confirm-name="<?= html_escape($p['nama_produk']); ?>" data-confirm-type="produk">
+                                    <a href="<?= site_url('produk/delete/' . $p['id']); ?>" class="table-action-btn btn-delete btn-delete-confirm" title="Hapus Barang" data-confirm-name="<?= html_escape($p['nama_produk']); ?>" data-confirm-type="barang">
                                         <i class="bi bi-trash"></i>
                                     </a>
                                     <?php endif; ?>
@@ -186,11 +186,11 @@
                 <div class="table-empty-icon mb-2">
                     <i class="bi bi-inbox text-2xl text-ink-muted"></i>
                 </div>
-                <h6 class="font-bold mb-1 text-ink">Belum Ada Produk</h6>
-                <p class="text-ink-muted text-xs mb-3">Katalog masih kosong. Tambahkan produk pertama Anda.</p>
+                <h6 class="font-bold mb-1 text-ink">Belum Ada Barang</h6>
+                <p class="text-ink-muted text-xs mb-3">Katalog masih kosong. Tambahkan barang pertama Anda.</p>
                 <?php if (!empty($is_admin)): ?>
                 <button type="button" class="mb-btn mb-btn-sm mb-btn-brand px-3" data-mb-modal-open="#modalTambahProduk">
-                    <i class="bi bi-plus-lg mr-1"></i> Tambah Produk
+                    <i class="bi bi-plus-lg mr-1"></i> Tambah Barang
                 </button>
                 <?php endif; ?>
             </div>
@@ -274,7 +274,7 @@
                                 data-deskripsi="<?= html_escape($p['deskripsi'] ?? ''); ?>">
                             <i class="bi bi-pencil"></i> Edit
                         </button>
-                        <a href="<?= site_url('produk/delete/' . $p['id']); ?>" class="mb-btn mb-btn-outline-danger btn-delete-confirm" data-confirm-name="<?= html_escape($p['nama_produk']); ?>" data-confirm-type="produk">
+                        <a href="<?= site_url('produk/delete/' . $p['id']); ?>" class="mb-btn mb-btn-outline-danger btn-delete-confirm" data-confirm-name="<?= html_escape($p['nama_produk']); ?>" data-confirm-type="barang">
                             <i class="bi bi-trash"></i> Hapus
                         </a>
                         <?php endif; ?>
@@ -317,7 +317,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (countBadge) {
                 countBadge.innerHTML = query
                     ? `<i class="bi bi-box-seam"></i> ${visibleCount} Ditemukan`
-                    : `<i class="bi bi-box-seam"></i> Total ${rows.length} Produk`;
+                    : `<i class="bi bi-box-seam"></i> Total ${rows.length} Barang`;
             }
 
             let noMatchRow = document.getElementById('noMatchRow');
@@ -328,7 +328,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     noMatchRow.innerHTML = `
                         <td colspan="10" class="text-center py-8 text-ink-muted">
                             <i class="bi bi-search text-2xl block mb-2 text-ink-secondary"></i>
-                            Tidak ada produk yang cocok dengan pencarian "<strong class="text-ink"></strong>"
+                            Tidak ada barang yang cocok dengan pencarian "<strong class="text-ink"></strong>"
                         </td>
                     `;
                     tableBody.appendChild(noMatchRow);
@@ -348,7 +348,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     noMatchMobile.className = 'text-center py-8 text-ink-muted text-sm';
                     noMatchMobile.innerHTML = `
                         <i class="bi bi-search text-2xl block mb-2 text-ink-secondary"></i>
-                        Tidak ada produk yang cocok dengan "<strong class="text-ink"></strong>"
+                        Tidak ada barang yang cocok dengan "<strong class="text-ink"></strong>"
                     `;
                     mobileCardsContainer.appendChild(noMatchMobile);
                 } else {
@@ -406,7 +406,7 @@ function generateCreateSku() {
         <div class="mb-modal-content">
             <div class="mb-modal-header">
                 <h5 class="mb-modal-title" id="modalTambahProdukLabel">
-                    <i class="bi bi-box-seam text-red-500"></i> Tambah Produk Baru
+                    <i class="bi bi-box-seam text-red-500"></i> Tambah Barang Baru
                 </h5>
                 <button type="button" class="mb-modal-close" data-mb-modal-close aria-label="Tutup">
                     <i class="bi bi-x-lg"></i>
@@ -416,7 +416,7 @@ function generateCreateSku() {
                 <div class="mb-modal-body">
                     <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
                         <div class="md:col-span-8">
-                            <label class="mb-label">Nama Produk <span class="text-red-500">*</span></label>
+                            <label class="mb-label">Nama Barang <span class="text-red-500">*</span></label>
                             <input type="text" name="nama_produk" class="mb-input" placeholder="Contoh: Kertas HVS A4 80gr" required>
                         </div>
                         <div class="md:col-span-4">
@@ -465,7 +465,7 @@ function generateCreateSku() {
                 <div class="mb-modal-footer">
                     <button type="button" class="mb-btn mb-btn-secondary px-4" data-mb-modal-close>Batal</button>
                     <button type="submit" class="mb-btn mb-btn-brand px-5">
-                        <i class="bi bi-save"></i> Simpan Produk
+                        <i class="bi bi-save"></i> Simpan Barang
                     </button>
                 </div>
             <?= form_close(); ?>
@@ -479,7 +479,7 @@ function generateCreateSku() {
         <div class="mb-modal-content">
             <div class="mb-modal-header">
                 <h5 class="mb-modal-title" id="modalEditProdukLabel">
-                    <i class="bi bi-pencil-square text-red-500"></i> Edit Data Produk
+                    <i class="bi bi-pencil-square text-red-500"></i> Edit Data Barang
                 </h5>
                 <button type="button" class="mb-modal-close" data-mb-modal-close aria-label="Tutup">
                     <i class="bi bi-x-lg"></i>
@@ -490,7 +490,7 @@ function generateCreateSku() {
                 <div class="mb-modal-body">
                     <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
                         <div class="md:col-span-8">
-                            <label class="mb-label">Nama Produk <span class="text-red-500">*</span></label>
+                            <label class="mb-label">Nama Barang <span class="text-red-500">*</span></label>
                             <input type="text" name="nama_produk" id="edit_nama_produk" class="mb-input" required>
                         </div>
                         <div class="md:col-span-4">
@@ -535,7 +535,7 @@ function generateCreateSku() {
                 <div class="mb-modal-footer">
                     <button type="button" class="mb-btn mb-btn-secondary px-4" data-mb-modal-close>Batal</button>
                     <button type="submit" class="mb-btn mb-btn-brand px-5">
-                        <i class="bi bi-check-lg"></i> Perbarui Produk
+                        <i class="bi bi-check-lg"></i> Perbarui Barang
                     </button>
                 </div>
             </form>

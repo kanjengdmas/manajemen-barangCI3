@@ -23,7 +23,7 @@ class Produk extends MY_Controller {
         unset($p);
 
         $data = [
-            'page_title' => 'Master Data Produk',
+            'page_title' => 'Master Data Barang',
             'active_menu' => 'produk',
             'products' => $products,
             'categories' => $this->Kategori_model->get_all([], 'nama_kategori ASC'),
@@ -35,9 +35,9 @@ class Produk extends MY_Controller {
     }
 
     public function create() {
-        $this->require_admin('Hanya Administrator yang dapat menambah produk baru.');
+        $this->require_admin('Hanya Administrator yang dapat menambah barang baru.');
         $data = [
-            'page_title' => 'Tambah Produk Baru',
+            'page_title' => 'Tambah Barang Baru',
             'active_menu' => 'produk',
             'categories' => $this->Kategori_model->get_all([], 'nama_kategori ASC'),
             'suppliers' => $this->Pemasok_model->get_all([], 'nama_pemasok ASC'),
@@ -48,8 +48,8 @@ class Produk extends MY_Controller {
     }
 
     public function store() {
-        $this->require_admin('Hanya Administrator yang dapat menambah produk baru.');
-        $this->form_validation->set_rules('nama_produk', 'Nama Produk', 'trim|required|max_length[150]');
+        $this->require_admin('Hanya Administrator yang dapat menambah barang baru.');
+        $this->form_validation->set_rules('nama_produk', 'Nama Barang', 'trim|required|max_length[150]');
         $this->form_validation->set_rules('sku', 'Kode SKU', 'trim|required|max_length[50]|is_unique[produk.sku]');
         $this->form_validation->set_rules('kategori_id', 'Kategori', 'required|numeric');
         $this->form_validation->set_rules('stok_minimal', 'Stok Minimal', 'required|numeric');
@@ -77,19 +77,19 @@ class Produk extends MY_Controller {
         $productId = $this->Produk_model->insert($insertData);
         $this->Produk_model->sync_sisa_stok($productId);
 
-        $this->session->set_flashdata('success', 'Produk berhasil ditambahkan.');
+        $this->session->set_flashdata('success', 'Barang berhasil ditambahkan.');
         redirect('produk');
     }
 
     public function edit($id) {
-        $this->require_admin('Hanya Administrator yang dapat mengubah data produk.');
+        $this->require_admin('Hanya Administrator yang dapat mengubah data barang.');
         $product = $this->Produk_model->get_by_id($id);
         if (!$product) {
             show_404();
         }
 
         $data = [
-            'page_title' => 'Edit Produk: ' . $product['nama_produk'],
+            'page_title' => 'Edit Barang: ' . $product['nama_produk'],
             'active_menu' => 'produk',
             'product' => $product,
             'categories' => $this->Kategori_model->get_all([], 'nama_kategori ASC'),
@@ -99,13 +99,13 @@ class Produk extends MY_Controller {
     }
 
     public function update($id) {
-        $this->require_admin('Hanya Administrator yang dapat mengubah data produk.');
+        $this->require_admin('Hanya Administrator yang dapat mengubah data barang.');
         $product = $this->Produk_model->get_by_id($id);
         if (!$product) {
             show_404();
         }
 
-        $this->form_validation->set_rules('nama_produk', 'Nama Produk', 'trim|required|max_length[150]');
+        $this->form_validation->set_rules('nama_produk', 'Nama Barang', 'trim|required|max_length[150]');
         $this->form_validation->set_rules('kategori_id', 'Kategori', 'required|numeric');
         $this->form_validation->set_rules('stok_minimal', 'Stok Minimal', 'required|numeric');
 
@@ -139,19 +139,19 @@ class Produk extends MY_Controller {
         }
 
         $this->Produk_model->update($id, $updateData);
-        $this->session->set_flashdata('success', 'Data produk berhasil diperbarui.');
+        $this->session->set_flashdata('success', 'Data barang berhasil diperbarui.');
         redirect('produk');
     }
 
     public function delete($id) {
-        $this->require_admin('Hanya Administrator yang dapat menghapus produk.');
+        $this->require_admin('Hanya Administrator yang dapat menghapus barang.');
         $product = $this->Produk_model->get_by_id($id);
         if ($product) {
             if (!empty($product['qr_code']) && file_exists(FCPATH . $product['qr_code'])) {
                 @unlink(FCPATH . $product['qr_code']);
             }
             $this->Produk_model->delete($id);
-            $this->session->set_flashdata('success', 'Produk berhasil dihapus.');
+            $this->session->set_flashdata('success', 'Barang berhasil dihapus.');
         }
         redirect('produk');
     }

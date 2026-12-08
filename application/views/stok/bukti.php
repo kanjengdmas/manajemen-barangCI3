@@ -1,16 +1,44 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
 <?php
-$tipeLower = isset($tx['tipe']) ? strtolower($tx['tipe']) : 'keluar';
-$isMasuk   = ($tipeLower === 'masuk');
-$isOpname  = ($tipeLower === 'penyesuaian');
-$qtyVal    = (int)($tx['jumlah'] ?? 0);
-$formattedQty = $isOpname
-    ? ($qtyVal > 0 ? '+' : '') . number_format($qtyVal)
-    : ($isMasuk ? '+' : '-') . number_format(abs($qtyVal));
+$items = (!empty($items) && is_array($items)) ? $items : [$tx];
+$tx = $items[0];
+$itemCount = count($items);
+
+$uniqueTypes = array_values(array_unique(array_map(function($r) {
+    return strtolower((string)($r['tipe'] ?? 'keluar'));
+}, $items)));
+$isMixedType = (count($uniqueTypes) > 1);
+$tipeLower = $uniqueTypes[0] ?? 'keluar';
+$isMasuk   = (!$isMixedType && $tipeLower === 'masuk');
+$isOpname  = (!$isMixedType && $tipeLower === 'penyesuaian');
+
 $refYear   = !empty($tx['tanggal']) ? date('Y', strtotime($tx['tanggal'])) : date('Y');
 $refMonth  = !empty($tx['tanggal']) ? date('m', strtotime($tx['tanggal'])) : date('m');
-$refNumber = 'BUKTI/' . $refYear . '/' . $refMonth . '/' . str_pad((int)$tx['id'], 4, '0', STR_PAD_LEFT);
+$refNumber = !empty($ref_number)
+    ? $ref_number
+    : (!empty($tx['no_dokumen']) ? $tx['no_dokumen'] : ('BUKTI/' . $refYear . '/' . $refMonth . '/' . str_pad((int)$tx['id'], 4, '0', STR_PAD_LEFT)));
 $txDate    = format_date_by_preference($tx['tanggal'] ?? date('Y-m-d H:i:s'), null, true);
+
+// Collect unique notes & unique rack locations
+$notesList = [];
+$racksList = [];
+$totalAbsQty = 0;
+$totalSignedQty = 0;
+foreach ($items as $it) {
+    $q = (int)($it['jumlah'] ?? 0);
+    $totalAbsQty += abs($q);
+    $totalSignedQty += $q;
+    $noteTrim = trim((string)($it['catatan'] ?? ''));
+    if ($noteTrim !== '' && !in_array($noteTrim, $notesList, true)) {
+        $notesList[] = $noteTrim;
+    }
+    $rakTrim = trim((string)($it['lokasi_rak'] ?? ''));
+    if ($rakTrim !== '' && !in_array($rakTrim, $racksList, true)) {
+        $racksList[] = $rakTrim;
+    }
+}
+$combinedNote = implode("\n", $notesList);
+$combinedRacks = !empty($racksList) ? implode(', ', $racksList) : '-';
 
 $namaPerusahaan = $company['nama_perusahaan'] ?? 'PT. Gudang Solusi Indonesia';
 $tagline        = $company['tagline'] ?? 'Sistem Pergudangan & Manajemen Inventaris Terpadu';
@@ -447,10 +475,18 @@ $footerNote     = $company['footer_note'] ?? 'Dokumen ini sah dan diterbitkan se
         <!-- Judul Dokumen -->
         <div class="doc-header">
             <div class="doc-title">
-                <?= $isMasuk ? 'SURAT BUKTI PENERIMAAN BARANG' : ($isOpname ? 'BERITA ACARA PENYESUAIAN / STOCK OPNAME' : 'SURAT JALAN &amp; BUKTI SERAH TERIMA BARANG'); ?>
+                <?php if ($isMixedType): ?>
+                    BUKTI MUTASI STOK GABUNGAN
+                <?php elseif ($isMasuk): ?>
+                    SURAT BUKTI PENERIMAAN BARANG (GRN)
+                <?php elseif ($isOpname): ?>
+                    BERITA ACARA PENYESUAIAN / STOCK OPNAME
+                <?php else: ?>
+                    SURAT JALAN &amp; BUKTI SERAH TERIMA BARANG
+                <?php endif; ?>
             </div>
             <div class="doc-ref">
-                No: <strong><?= html_escape($refNumber); ?></strong> &nbsp;&middot;&nbsp; Tanggal Mutasi: <strong><?= html_escape($txDate); ?></strong>
+                No: <strong><?= html_escape($refNumber); ?></strong> &nbsp;&middot;&nbsp; Tanggal Mutasi: <strong><?= html_escape($txDate); ?></strong> &nbsp;&middot;&nbsp; <strong><?= $itemCount; ?> Item</strong>
             </div>
         </div>
 
@@ -460,9 +496,23 @@ $footerNote     = $company['footer_note'] ?? 'Dokumen ini sah dan diterbitkan se
                 <span class="meta-label">Jenis Mutasi</span>
                 <span class="meta-value">
                     <?php
-                    $badgeCls = $isMasuk ? 'badge-in' : ($isOpname ? 'badge-adjust' : 'badge-out');
-                    $badgeIcon = $isMasuk ? 'bi-arrow-down-left' : ($isOpname ? 'bi-clipboard2-check' : 'bi-arrow-up-right');
-                    $badgeLabel = $isMasuk ? 'Stok Masuk (IN)' : ($isOpname ? 'Stock Opname (Penyesuaian)' : 'Stok Keluar (OUT)');
+                    if ($isMixedType) {
+                        $badgeCls = 'badge-adjust';
+                        $badgeIcon = 'bi-arrow-left-right';
+                        $badgeLabel = 'Mutasi Gabungan (' . $itemCount . ' Item)';
+                    } elseif ($isMasuk) {
+                        $badgeCls = 'badge-in';
+                        $badgeIcon = 'bi-arrow-down-left';
+                        $badgeLabel = 'Stok Masuk (IN)';
+                    } elseif ($isOpname) {
+                        $badgeCls = 'badge-adjust';
+                        $badgeIcon = 'bi-clipboard2-check';
+                        $badgeLabel = 'Stock Opname (Penyesuaian)';
+                    } else {
+                        $badgeCls = 'badge-out';
+                        $badgeIcon = 'bi-arrow-up-right';
+                        $badgeLabel = 'Stok Keluar (OUT)';
+                    }
                     ?>
                     <span class="badge-tipe <?= $badgeCls; ?>">
                         <i class="bi <?= $badgeIcon; ?>"></i>
@@ -480,7 +530,7 @@ $footerNote     = $company['footer_note'] ?? 'Dokumen ini sah dan diterbitkan se
             </div>
             <div class="meta-item">
                 <span class="meta-label">Lokasi Rak Fisik</span>
-                <span class="meta-value"><?= html_escape($tx['lokasi_rak'] ?? '-'); ?></span>
+                <span class="meta-value"><?= html_escape($combinedRacks); ?></span>
             </div>
         </div>
 
@@ -490,60 +540,92 @@ $footerNote     = $company['footer_note'] ?? 'Dokumen ini sah dan diterbitkan se
                 <tr>
                     <th style="width: 44px; text-align: center;">No</th>
                     <th>Nama Barang / Material</th>
-                    <th style="width: 130px;">Kode SKU</th>
-                    <th style="width: 145px;">Lot / Batch</th>
+                    <th style="width: 125px;">Kode SKU</th>
+                    <th style="width: 155px;">Lot / Batch &amp; Rak</th>
                     <th style="width: 120px; text-align: right;">Kuantitas</th>
                 </tr>
             </thead>
             <tbody>
-                <tr>
-                    <td style="text-align: center; color: #64748b; font-weight: 600;">1</td>
-                    <td>
-                        <div style="font-weight: 700; color: #0f172a;"><?= html_escape($tx['nama_produk'] ?? '-'); ?></div>
+                <?php $rowNo = 1; foreach ($items as $it): ?>
+                    <?php
+                        $rowTipe = strtolower((string)($it['tipe'] ?? 'keluar'));
+                        $rowIn = ($rowTipe === 'masuk');
+                        $rowOp = ($rowTipe === 'penyesuaian');
+                        $rowQty = (int)($it['jumlah'] ?? 0);
+                        $rowFormattedQty = $rowOp
+                            ? ($rowQty > 0 ? '+' : '') . number_format($rowQty)
+                            : ($rowIn ? '+' : '-') . number_format(abs($rowQty));
+                        $rowQtyClass = $rowIn ? 'qty-in' : ($rowOp ? ($rowQty > 0 ? 'qty-in' : ($rowQty < 0 ? 'qty-out' : 'qty-adjust')) : 'qty-out');
+                    ?>
+                    <tr>
+                        <td style="text-align: center; color: #64748b; font-weight: 600;"><?= $rowNo++; ?></td>
+                        <td>
+                            <div style="font-weight: 700; color: #0f172a;"><?= html_escape($it['nama_produk'] ?? '-'); ?></div>
+                            <?php if ($isMixedType): ?>
+                                <div style="font-size: 0.7rem; color: #64748b; text-transform: uppercase; margin-top: 2px;">
+                                    <?= html_escape($rowTipe); ?>
+                                </div>
+                            <?php endif; ?>
+                        </td>
+                        <td>
+                            <span class="mono-chip"><?= html_escape($it['sku'] ?? '-'); ?></span>
+                        </td>
+                        <td>
+                            <?php if (!empty($it['nomor_batch'])): ?>
+                                <span class="mono-chip"><?= html_escape($it['nomor_batch']); ?></span>
+                                <?php if (!empty($it['lokasi_rak'])): ?>
+                                    <div style="font-size: 0.7rem; color: #64748b; margin-top: 3px;">Rak: <?= html_escape($it['lokasi_rak']); ?></div>
+                                <?php endif; ?>
+                            <?php else: ?>
+                                <span style="color: #94a3b8;">-</span>
+                            <?php endif; ?>
+                        </td>
+                        <td style="text-align: right;">
+                            <span class="qty-highlight <?= $rowQtyClass; ?>">
+                                <?= $rowFormattedQty; ?>
+                            </span>
+                            <span style="font-size: 0.76rem; color: #64748b;">unit</span>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+            <?php if ($itemCount > 1): ?>
+            <tfoot>
+                <tr style="background: #f8fafc;">
+                    <td colspan="4" style="font-weight: 700; color: #0f172a; text-align: right; border-top: 1.5px solid #cbd5e1;">
+                        Total Keseluruhan (<?= $itemCount; ?> jenis barang):
                     </td>
-                    <td>
-                        <span class="mono-chip"><?= html_escape($tx['sku'] ?? '-'); ?></span>
-                    </td>
-                    <td>
-                        <?php if (!empty($tx['nomor_batch'])): ?>
-                            <span class="mono-chip"><?= html_escape($tx['nomor_batch']); ?></span>
-                        <?php else: ?>
-                            <span style="color: #94a3b8;">-</span>
-                        <?php endif; ?>
-                    </td>
-                    <td style="text-align: right;">
-                        <?php
-                        $qtyClass = $isMasuk ? 'qty-in' : ($isOpname ? ($qtyVal > 0 ? 'qty-in' : ($qtyVal < 0 ? 'qty-out' : 'qty-adjust')) : 'qty-out');
-                        ?>
-                        <span class="qty-highlight <?= $qtyClass; ?>">
-                            <?= $formattedQty; ?>
+                    <td style="text-align: right; border-top: 1.5px solid #cbd5e1;">
+                        <span class="qty-highlight <?= $isMasuk ? 'qty-in' : ($isOpname ? 'qty-adjust' : 'qty-out'); ?>">
+                            <?= $isOpname ? (($totalSignedQty > 0 ? '+' : '') . number_format($totalSignedQty)) : (($isMasuk ? '+' : ($isMixedType ? '' : '-')) . number_format($totalAbsQty)); ?>
                         </span>
                         <span style="font-size: 0.76rem; color: #64748b;">unit</span>
                     </td>
                 </tr>
-            </tbody>
+            </tfoot>
+            <?php endif; ?>
         </table>
 
         <!-- Catatan Operasional -->
         <div class="notes-box">
             <strong>Catatan Operasional / Keterangan:</strong>
-            <?= !empty($tx['catatan']) ? nl2br(html_escape($tx['catatan'])) : 'Barang inventaris telah diperiksa fisik dan dicatat dalam audit trail sistem manajemen persediaan.'; ?>
+            <?= $combinedNote !== '' ? nl2br(html_escape($combinedNote)) : 'Barang inventaris telah diperiksa fisik dan dicatat dalam audit trail sistem manajemen persediaan.'; ?>
         </div>
 
         <!-- Blok Legalitas 3 Tanda Tangan -->
         <div class="signature-grid">
             <div class="sig-box">
-                <div class="sig-role">Diserahkan Oleh,</div>
+                <div class="sig-role"><?= $isOpname ? 'Diperiksa Oleh,' : 'Diserahkan Oleh,'; ?></div>
                 <div class="sig-line">
                     <div class="sig-name">( ____________________ )</div>
-                    <div class="sig-title"><?= $isMasuk ? 'Pengirim / Pemasok' : 'Petugas Gudang'; ?></div>
+                    <div class="sig-title"><?= $isOpname ? 'Petugas Stock Opname' : ($isMasuk ? 'Pengirim / Pemasok' : 'Petugas Gudang'); ?></div>
                 </div>
             </div>
             <div class="sig-box">
-                <div class="sig-role">Diterima Oleh,</div>
+                <div class="sig-role"><?= $isOpname ? 'Disaksikan Oleh,' : 'Diterima Oleh,'; ?></div>
                 <div class="sig-line">
                     <div class="sig-name">( ____________________ )</div>
-                    <div class="sig-title"><?= $isMasuk ? 'Petugas Gudang' : 'Penerima / Divisi'; ?></div>
+                    <div class="sig-title"><?= $isOpname ? 'Saksi / Admin Logistik' : ($isMasuk ? 'Petugas Gudang' : 'Penerima / Divisi / Teknisi'); ?></div>
                 </div>
             </div>
             <div class="sig-box">

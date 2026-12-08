@@ -130,7 +130,7 @@ class Batch extends MY_Controller {
 
         $batches = $this->Batch_model->get_with_relations();
 
-        $headers = ['No', 'Nomor Batch / Lot', 'Nama Produk', 'SKU', 'Kapasitas', 'Jumlah Awal', 'Stok Saat Ini', 'Lokasi Rak', 'Tanggal Masuk (FIFO)', 'Status'];
+        $headers = ['No', 'Nomor Batch / Lot', 'Nama Barang', 'SKU', 'Kapasitas', 'Jumlah Awal', 'Stok Saat Ini', 'Lokasi Rak', 'Tanggal Masuk (FIFO)', 'Status'];
         $rows = [];
         $no = 1;
 

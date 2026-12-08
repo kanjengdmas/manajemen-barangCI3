@@ -38,7 +38,7 @@
                     <th class="!text-center" style="width: 50px;">No</th>
                     <th class="!text-center" style="width: 80px;">QR Batch</th>
                     <th style="width: 160px;">Nomor Lot / Batch</th>
-                    <th>Nama Produk &amp; SKU</th>
+                    <th>Nama Barang &amp; SKU</th>
                     <th style="width: 140px;">Lokasi Rak</th>
                     <th style="width: 130px;">Tgl Masuk (FIFO)</th>
                     <th class="!text-right" style="width: 100px;">Stok Awal</th>
@@ -198,7 +198,7 @@
                             </div>
                         <?php endif; ?>
                         <div class="mobile-card-content">
-                            <div class="mobile-card-title"><?= html_escape($b['nama_produk'] ?? 'Tanpa Produk'); ?></div>
+                            <div class="mobile-card-title"><?= html_escape($b['nama_produk'] ?? 'Tanpa Barang'); ?></div>
                             <div class="mobile-card-subtitle font-mono">
                                 <span>SKU: <?= html_escape($b['sku'] ?? '-'); ?></span>
                             </div>
@@ -347,9 +347,9 @@ function generateCreateBatch() {
                 <div class="mb-modal-body">
                     <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
                         <div class="md:col-span-7">
-                            <label class="mb-label">Produk Terkait <span class="text-red-500">*</span></label>
+                            <label class="mb-label">Barang Terkait <span class="text-red-500">*</span></label>
                             <select name="produk_id" class="mb-select" required>
-                                <option value="">-- Pilih Produk --</option>
+                                <option value="">-- Pilih Barang --</option>
                                 <?php if (!empty($products)): ?>
                                     <?php foreach ($products as $p): ?>
                                         <option value="<?= $p['id']; ?>"><?= html_escape($p['nama_produk']); ?> (SKU: <?= html_escape($p['sku']); ?>)</option>

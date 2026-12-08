@@ -29,7 +29,7 @@
                 <span class="badge-soft badge-soft-danger font-mono text-[0.68rem]"><?= (int)($stats['admin'] ?? 0); ?> Akun</span>
             </div>
             <p class="text-ink-muted text-xs mb-0">
-                Kontrol penuh: kelola master data (Produk, Kategori, Pemasok), hapus batch, laporan &amp; ekspor, manajemen pengguna, pengaturan sistem, dan backup database.
+                Kontrol penuh: kelola master data (Barang, Kategori, Pemasok), hapus batch, laporan &amp; ekspor, manajemen pengguna, pengaturan sistem, dan backup database.
             </p>
         </div>
     </div>

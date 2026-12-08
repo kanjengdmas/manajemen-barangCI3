@@ -242,7 +242,7 @@
 
             <div class="settings-row">
                 <div class="settings-row-info">
-                    <div class="settings-row-title">Default Ambang Stok Minimal Produk Baru</div>
+                    <div class="settings-row-title">Default Ambang Stok Minimal Barang Baru</div>
                     <p class="settings-row-desc">
                         Nilai batas minimal otomatis saat operator mendaftarkan produk baru tanpa harus mengetik manual.
                     </p>

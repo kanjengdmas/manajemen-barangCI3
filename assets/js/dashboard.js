@@ -568,7 +568,7 @@
             </td>
             <td>
               <div class="font-semibold truncate max-w-[260px] text-ink text-[0.85rem]" title="${escapeHtml(item.nama_produk || 'Produk')}">
-                ${escapeHtml(item.nama_produk || 'Produk')}
+                ${escapeHtml(item.nama_produk || 'Barang')}
               </div>
               <div class="mt-0.5">
                 <span class="sku-badge text-[0.68rem] px-1.5 py-px">
@@ -650,7 +650,7 @@
               <i class="bi ${icon}"></i>
             </div>
             <div class="mobile-mutation-details">
-              <div class="mobile-mutation-prod">${escapeHtml(item.nama_produk || 'Produk')}</div>
+              <div class="mobile-mutation-prod">${escapeHtml(item.nama_produk || 'Barang')}</div>
               <div class="mobile-mutation-meta">
                 <span class="badge-soft badge-soft-secondary font-mono text-[0.68rem]">${escapeHtml(item.sku || '-')}</span>
                 ${item.nomor_batch ? `<span class="badge-soft badge-soft-warning font-mono text-[0.68rem]">Lot: ${escapeHtml(item.nomor_batch)}</span>` : ''}

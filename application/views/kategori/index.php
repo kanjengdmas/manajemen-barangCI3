@@ -44,7 +44,7 @@
                     <th class="!text-center" style="width: 50px;">No</th>
                     <th style="width: 260px;">Nama Kategori</th>
                     <th>Deskripsi &amp; Catatan</th>
-                    <th class="!text-center" style="width: 160px;">Jumlah Produk</th>
+                    <th class="!text-center" style="width: 160px;">Jumlah Barang</th>
                     <?php if (!empty($is_admin)): ?>
                     <th class="!text-center" style="width: 90px;">Aksi</th>
                     <?php endif; ?>
@@ -103,7 +103,7 @@
                                             data-deskripsi="<?= html_escape($cat['deskripsi'] ?? ''); ?>">
                                         <i class="bi bi-pencil"></i>
                                     </button>
-                                    <a href="<?= site_url('kategori/delete/' . $cat['id']); ?>" class="table-action-btn btn-delete btn-delete-confirm" title="Hapus Kategori" data-confirm-name="<?= html_escape($cat['nama_kategori']); ?>" data-confirm-text="Hapus kategori '<?= html_escape($cat['nama_kategori']); ?>'? Produk terkait akan kehilangan relasi kategori.">
+                                    <a href="<?= site_url('kategori/delete/' . $cat['id']); ?>" class="table-action-btn btn-delete btn-delete-confirm" title="Hapus Kategori" data-confirm-name="<?= html_escape($cat['nama_kategori']); ?>" data-confirm-text="Hapus kategori '<?= html_escape($cat['nama_kategori']); ?>'? Barang terkait akan kehilangan relasi kategori.">
                                         <i class="bi bi-trash"></i>
                                     </a>
                                 </div>
@@ -136,7 +136,7 @@
                 <div class="mobile-data-card kategori-card-item" data-search="<?= strtolower(html_escape($cat['nama_kategori'] . ' ' . ($cat['deskripsi'] ?? ''))); ?>">
                     <div class="mobile-card-header">
                         <span class="badge-soft badge-soft-primary">
-                            <i class="bi bi-box mr-1"></i> <?= number_format($cat['total_produk'] ?? 0); ?> Produk Terdaftar
+                            <i class="bi bi-box mr-1"></i> <?= number_format($cat['total_produk'] ?? 0); ?> Barang Terdaftar
                         </span>
                     </div>
 
@@ -161,7 +161,7 @@
                                 data-deskripsi="<?= html_escape($cat['deskripsi'] ?? ''); ?>">
                             <i class="bi bi-pencil"></i> Edit
                         </button>
-                        <a href="<?= site_url('kategori/delete/' . $cat['id']); ?>" class="mb-btn mb-btn-outline-danger btn-delete-confirm" data-confirm-name="<?= html_escape($cat['nama_kategori']); ?>" data-confirm-text="Hapus kategori '<?= html_escape($cat['nama_kategori']); ?>'? Produk terkait akan kehilangan relasi kategori.">
+                        <a href="<?= site_url('kategori/delete/' . $cat['id']); ?>" class="mb-btn mb-btn-outline-danger btn-delete-confirm" data-confirm-name="<?= html_escape($cat['nama_kategori']); ?>" data-confirm-text="Hapus kategori '<?= html_escape($cat['nama_kategori']); ?>'? Barang terkait akan kehilangan relasi kategori.">
                             <i class="bi bi-trash"></i> Hapus Kategori
                         </a>
                     </div>

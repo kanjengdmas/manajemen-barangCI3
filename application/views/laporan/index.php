@@ -56,7 +56,7 @@
             </div>
             <div>
                 <div class="text-ink-muted text-xs font-semibold uppercase tracking-[0.03em]">
-                    Katalog Master Produk
+                    Katalog Master Barang
                 </div>
                 <div class="text-2xl font-bold mb-0 text-ink tabular-nums">
                     <?= number_format($stats['total_products'] ?? 0); ?> <span class="text-sm font-normal text-ink-muted">Item</span>
@@ -98,7 +98,7 @@
         </span>
         <select class="mb-select font-semibold text-[0.85rem]" id="mobile-report-tab-dropdown">
             <option value="tab-mutasi" selected>🔄 Laporan Mutasi Stok</option>
-            <option value="tab-produk">📦 Katalog Master Produk</option>
+            <option value="tab-produk">📦 Katalog Master Barang</option>
             <option value="tab-batch">🏷️ Lot Batch &amp; Lokasi Rak</option>
             <option value="tab-backup">💾 Cadangan Basis Data</option>
         </select>
@@ -111,7 +111,7 @@
         <i class="bi bi-clock-history"></i> Laporan Mutasi Stok
     </button>
     <button type="button" class="report-tab-btn" data-tab="tab-produk">
-        <i class="bi bi-boxes"></i> Katalog Master Produk
+        <i class="bi bi-boxes"></i> Katalog Master Barang
     </button>
     <button type="button" class="report-tab-btn" data-tab="tab-batch">
         <i class="bi bi-layers"></i> Lot Batch &amp; Lokasi Rak
@@ -173,9 +173,9 @@
                             </div>
                         </div>
                         <div>
-                            <label class="mb-label text-xs text-ink-secondary">Spesifik Produk</label>
+                            <label class="mb-label text-xs text-ink-secondary">Spesifik Barang</label>
                             <select name="produk_id" id="rep-product" class="mb-select mb-select-sm">
-                                <option value="">-- Seluruh Katalog Produk --</option>
+                                <option value="">-- Seluruh Katalog Barang --</option>
                                 <?php foreach ($products as $p): ?>
                                     <option value="<?= $p['id']; ?>">
                                         <?= html_escape($p['nama_produk']); ?> (<?= html_escape($p['sku']); ?>)
@@ -286,7 +286,7 @@
                         <th style="width: 50px;" class="!text-center">No</th>
                         <th style="width: 140px;">Waktu Transaksi</th>
                         <th class="!text-center" style="width: 100px;">Arah</th>
-                        <th>Nama Produk &amp; SKU</th>
+                        <th>Nama Barang &amp; SKU</th>
                         <th style="width: 140px;">Nomor Lot / Batch</th>
                         <th class="!text-right" style="width: 110px;">Jumlah</th>
                         <th style="width: 150px;">Petugas</th>
@@ -312,7 +312,7 @@
         <div class="lg:col-span-7">
             <div class="mb-card p-6 h-full">
                 <h5 class="font-bold mb-1 text-ink text-base">
-                    <i class="bi bi-box-seam text-emerald-500 mr-1.5"></i> Parameter Katalog Master Produk
+                    <i class="bi bi-box-seam text-emerald-500 mr-1.5"></i> Parameter Katalog Master Barang
                 </h5>
                 <p class="text-ink-muted text-xs mb-4">
                     Ekspor seluruh daftar inventaris barang aktif, nomor kode SKU, kategori, pemasok, posisi stok fisik, dan status batas minimum.
@@ -330,10 +330,10 @@
 
                 <div class="p-4 rounded-xl mb-5 bg-raised border border-line">
                     <div class="font-semibold text-xs mb-2 text-ink">
-                        <i class="bi bi-info-circle text-blue-500 mr-1"></i> Informasi Kolom Ekspor Produk:
+                        <i class="bi bi-info-circle text-blue-500 mr-1"></i> Informasi Kolom Ekspor Barang:
                     </div>
                     <ul class="text-ink-muted text-xs mb-0 pl-4 list-disc space-y-1">
-                        <li><strong class="text-ink">Nama Produk &amp; SKU:</strong> Identifikasi unik barang master.</li>
+                        <li><strong class="text-ink">Nama Barang &amp; SKU:</strong> Identifikasi unik barang master.</li>
                         <li><strong class="text-ink">Kategori &amp; Pemasok:</strong> Klasifikasi jenis dan vendor asal penyedia.</li>
                         <li><strong class="text-ink">Stok Fisik &amp; Stok Minimal:</strong> Kuantitas unit aktual saat diekspor.</li>
                         <li><strong class="text-ink">Status Otomatis:</strong> Label kondisi stok (<em>Aman</em>, <em>Menipis</em>, atau <em>Habis/Kosong</em>).</li>
@@ -342,7 +342,7 @@
 
                 <button type="button" class="mb-btn mb-btn-success px-5 py-2 text-[0.82rem]" onclick="exportProduk()">
                     <i class="bi bi-file-earmark-excel"></i>
-                    <span>Unduh Katalog Master Produk (.xlsx)</span>
+                    <span>Unduh Katalog Master Barang (.xlsx)</span>
                 </button>
             </div>
         </div>
@@ -350,7 +350,7 @@
         <div class="lg:col-span-5">
             <div class="mb-card p-6 h-full">
                 <h5 class="font-bold mb-4 text-ink text-base">
-                    <i class="bi bi-check2-circle text-emerald-500 mr-1.5"></i> Standar Ekspor Produk
+                    <i class="bi bi-check2-circle text-emerald-500 mr-1.5"></i> Standar Ekspor Barang
                 </h5>
                 <div class="space-y-4">
                     <div class="flex items-start gap-3">

@@ -123,6 +123,7 @@ CREATE TABLE `batch` (
 DROP TABLE IF EXISTS `stok_transaksi`;
 CREATE TABLE `stok_transaksi` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `no_dokumen` VARCHAR(60) DEFAULT NULL,
     `produk_id` INT UNSIGNED NOT NULL,
     `batch_id` INT UNSIGNED DEFAULT NULL,
     `user_id` INT UNSIGNED DEFAULT NULL,
@@ -138,6 +139,7 @@ CREATE TABLE `stok_transaksi` (
         REFERENCES `batch` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
     CONSTRAINT `fk_transaksi_user` FOREIGN KEY (`user_id`)
         REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+    INDEX `idx_stok_no_dokumen` (`no_dokumen`),
     INDEX `idx_transaksi_tanggal` (`tanggal`),
     INDEX `idx_transaksi_tipe` (`tipe`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -51,7 +51,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
             <div>
-                <div class="text-ink-muted text-xs">Nama Produk:</div>
+                <div class="text-ink-muted text-xs">Nama Barang:</div>
                 <div class="font-bold text-base text-ink" id="result-nama-produk">-</div>
             </div>
             <div>
@@ -162,7 +162,7 @@ function processScannedCode(code) {
                 document.getElementById('btn-action-masuk').href = window.BASE_URL + 'stok/masuk?batch_id=' + res.data.id;
                 document.getElementById('btn-action-keluar').href = window.BASE_URL + 'stok/keluar?batch_id=' + res.data.id;
             } else {
-                document.getElementById('result-type-badge').textContent = 'MASTER PRODUK';
+                document.getElementById('result-type-badge').textContent = 'MASTER BARANG';
                 document.getElementById('result-nama-produk').textContent = res.data.nama_produk;
                 document.getElementById('result-code').textContent = res.data.sku;
                 document.getElementById('result-stock').textContent = Number(res.data.stok).toLocaleString() + ' unit';

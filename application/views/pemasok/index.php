@@ -45,7 +45,7 @@
                     <th style="width: 260px;">Nama Pemasok / Vendor</th>
                     <th style="width: 180px;">Kontak &amp; Telp</th>
                     <th>Alamat Operasional</th>
-                    <th class="!text-center" style="width: 150px;">Produk Dipasok</th>
+                    <th class="!text-center" style="width: 150px;">Barang Dipasok</th>
                     <?php if (!empty($is_admin)): ?>
                     <th class="!text-center" style="width: 90px;">Aksi</th>
                     <?php endif; ?>

@@ -138,6 +138,7 @@ $route['stok/masuk'] = 'Stok/masuk';
 $route['stok/keluar'] = 'Stok/keluar';
 $route['stok/opname'] = 'Stok/opname';
 $route['stok/opname_store'] = 'Stok/opname_store';
+$route['stok/bukti'] = 'Stok/bukti';
 $route['stok/bukti/(:num)'] = 'Stok/bukti/$1';
 $route['api/stok/history'] = 'api/Stok/history';
 $route['api/stok/summary'] = 'api/Stok/summary';

@@ -187,6 +187,41 @@ class Stok_model extends MY_Model {
     }
 
     /**
+     * Generate sequential document number per transaction type & month
+     * masuk -> GRN/YYYY/MM/0001, keluar -> SJ/YYYY/MM/0001, penyesuaian -> BAO/YYYY/MM/0001
+     */
+    public function generate_doc_number($tipe = 'keluar', $timestamp = null) {
+        $ts = $timestamp ? strtotime($timestamp) : time();
+        $tipeLower = strtolower((string)$tipe);
+        $prefixMap = [
+            'masuk' => 'GRN',
+            'keluar' => 'SJ',
+            'penyesuaian' => 'BAO'
+        ];
+        $prefix = $prefixMap[$tipeLower] ?? 'BUKTI';
+        $ym = date('Y/m', $ts);
+        $basePrefix = $prefix . '/' . $ym . '/';
+
+        $this->db->select('no_dokumen');
+        $this->db->from($this->table);
+        $this->db->like('no_dokumen', $basePrefix, 'after');
+        $this->db->order_by('no_dokumen', 'DESC');
+        $this->db->limit(1);
+        $last = $this->db->get()->row_array();
+
+        $nextSeq = 1;
+        if ($last && !empty($last['no_dokumen'])) {
+            $parts = explode('/', $last['no_dokumen']);
+            $lastNum = (int)end($parts);
+            if ($lastNum > 0) {
+                $nextSeq = $lastNum + 1;
+            }
+        }
+
+        return $basePrefix . str_pad($nextSeq, 4, '0', STR_PAD_LEFT);
+    }
+
+    /**
      * Get single transaction details for receipt/delivery slip
      */
     public function get_transaction_detail($id) {
@@ -200,92 +235,292 @@ class Stok_model extends MY_Model {
     }
 
     /**
-     * Record stock in (masuk) atomically
+     * Get all transactions belonging to a single document number (multi-item Surat Jalan / GRN)
      */
-    public function record_masuk($data) {
-        $this->db->trans_start();
-
-        $txData = [
-            'produk_id' => $data['produk_id'],
-            'batch_id' => !empty($data['batch_id']) ? $data['batch_id'] : null,
-            'user_id' => $data['user_id'],
-            'tipe' => 'masuk',
-            'jumlah' => (int)$data['jumlah'],
-            'catatan' => $data['catatan'] ?? null,
-            'scan_mode' => $data['scan_mode'] ?? 'manual',
-            'tanggal' => $data['tanggal'] ?? date('Y-m-d H:i:s')
-        ];
-        $this->db->insert($this->table, $txData);
-        $txId = $this->db->insert_id();
-
-        $this->db->where('id', $data['produk_id']);
-        $this->db->set('stok', 'stok + ' . (int)$data['jumlah'], false);
-        $this->db->update('produk');
-
-        if (!empty($data['batch_id'])) {
-            $this->db->where('id', $data['batch_id']);
-            $this->db->set('stok_saat_ini', 'stok_saat_ini + ' . (int)$data['jumlah'], false);
-            $this->db->update('batch');
+    public function get_transactions_by_doc($noDokumen) {
+        $noDokumen = trim((string)$noDokumen);
+        if ($noDokumen === '') {
+            return [];
         }
 
-        $this->load->model('Produk_model');
-        $this->Produk_model->sync_sisa_stok($data['produk_id']);
-
-        $this->db->trans_complete();
-        return $this->db->trans_status() ? $txId : false;
+        $this->db->select('stok_transaksi.*, produk.nama_produk, produk.sku, batch.nomor_batch, batch.lokasi_rak, users.name as user_name');
+        $this->db->from($this->table);
+        $this->db->join('produk', 'produk.id = stok_transaksi.produk_id', 'left');
+        $this->db->join('batch', 'batch.id = stok_transaksi.batch_id', 'left');
+        $this->db->join('users', 'users.id = stok_transaksi.user_id', 'left');
+        $this->db->where('stok_transaksi.no_dokumen', $noDokumen);
+        $this->db->order_by('stok_transaksi.id', 'ASC');
+        return $this->db->get()->result_array();
     }
 
     /**
-     * Record stock out (keluar) with anti-minus protection
+     * Get multiple transactions by an array of IDs (for manual combined printing)
      */
-    public function record_keluar($data) {
+    public function get_transactions_by_ids(array $ids) {
+        $cleanIds = array_values(array_unique(array_filter(array_map('intval', $ids), function ($v) {
+            return $v > 0;
+        })));
+
+        if (empty($cleanIds)) {
+            return [];
+        }
+
+        $this->db->select('stok_transaksi.*, produk.nama_produk, produk.sku, batch.nomor_batch, batch.lokasi_rak, users.name as user_name');
+        $this->db->from($this->table);
+        $this->db->join('produk', 'produk.id = stok_transaksi.produk_id', 'left');
+        $this->db->join('batch', 'batch.id = stok_transaksi.batch_id', 'left');
+        $this->db->join('users', 'users.id = stok_transaksi.user_id', 'left');
+        $this->db->where_in('stok_transaksi.id', $cleanIds);
+        $this->db->order_by('stok_transaksi.id', 'ASC');
+        return $this->db->get()->result_array();
+    }
+
+    /**
+     * Record multi-item stock in (masuk) atomically under one GRN document number
+     */
+    public function record_masuk_multi(array $items, array $meta = []) {
+        if (empty($items)) {
+            return ['status' => false, 'message' => 'Minimal harus ada 1 item produk untuk dicatat.'];
+        }
+
         $this->db->trans_start();
 
-        $produk = $this->db->get_where('produk', ['id' => $data['produk_id']])->row_array();
-        if (!$produk || $produk['stok'] < (int)$data['jumlah']) {
-            $this->db->trans_rollback();
-            return ['status' => false, 'message' => 'Stok produk tidak mencukupi.'];
-        }
-
-        if (!empty($data['batch_id'])) {
-            $batch = $this->db->get_where('batch', ['id' => $data['batch_id']])->row_array();
-            if (!$batch || $batch['stok_saat_ini'] < (int)$data['jumlah']) {
-                $this->db->trans_rollback();
-                return ['status' => false, 'message' => 'Stok pada batch tidak mencukupi.'];
-            }
-
-            $this->db->where('id', $data['batch_id']);
-            $this->db->set('stok_saat_ini', 'stok_saat_ini - ' . (int)$data['jumlah'], false);
-            $this->db->update('batch');
-        }
-
-        $txData = [
-            'produk_id' => $data['produk_id'],
-            'batch_id' => !empty($data['batch_id']) ? $data['batch_id'] : null,
-            'user_id' => $data['user_id'],
-            'tipe' => 'keluar',
-            'jumlah' => (int)$data['jumlah'],
-            'catatan' => $data['catatan'] ?? null,
-            'scan_mode' => $data['scan_mode'] ?? 'manual',
-            'tanggal' => $data['tanggal'] ?? date('Y-m-d H:i:s')
-        ];
-        $this->db->insert($this->table, $txData);
-        $txId = $this->db->insert_id();
-
-        $this->db->where('id', $data['produk_id']);
-        $this->db->set('stok', 'stok - ' . (int)$data['jumlah'], false);
-        $this->db->update('produk');
+        $tanggal = $meta['tanggal'] ?? date('Y-m-d H:i:s');
+        $noDokumen = !empty($meta['no_dokumen']) ? $meta['no_dokumen'] : $this->generate_doc_number('masuk', $tanggal);
+        $userId = $meta['user_id'] ?? null;
+        $catatan = $meta['catatan'] ?? null;
+        $scanMode = $meta['scan_mode'] ?? 'manual';
 
         $this->load->model('Produk_model');
-        $this->Produk_model->sync_sisa_stok($data['produk_id']);
+        $insertedIds = [];
+        $totalQty = 0;
+        $touchedProdukIds = [];
+
+        foreach ($items as $idx => $item) {
+            $produkId = (int)($item['produk_id'] ?? 0);
+            $batchId = !empty($item['batch_id']) ? (int)$item['batch_id'] : null;
+            $jumlah = (int)($item['jumlah'] ?? 0);
+
+            if ($produkId <= 0 || $jumlah <= 0) {
+                $this->db->trans_rollback();
+                return ['status' => false, 'message' => 'Baris barang #' . ($idx + 1) . ' tidak valid (produk dan jumlah minimal 1).'];
+            }
+
+            $produk = $this->db->get_where('produk', ['id' => $produkId])->row_array();
+            if (!$produk) {
+                $this->db->trans_rollback();
+                return ['status' => false, 'message' => 'Produk pada baris #' . ($idx + 1) . ' tidak ditemukan.'];
+            }
+
+            if ($batchId !== null) {
+                $batch = $this->db->get_where('batch', ['id' => $batchId])->row_array();
+                if (!$batch || (int)$batch['produk_id'] !== $produkId) {
+                    $this->db->trans_rollback();
+                    return ['status' => false, 'message' => 'Batch pada baris #' . ($idx + 1) . ' tidak sesuai dengan produk yang dipilih.'];
+                }
+            }
+
+            $txData = [
+                'no_dokumen' => $noDokumen,
+                'produk_id' => $produkId,
+                'batch_id' => $batchId,
+                'user_id' => $userId,
+                'tipe' => 'masuk',
+                'jumlah' => $jumlah,
+                'catatan' => $catatan,
+                'scan_mode' => $scanMode,
+                'tanggal' => $tanggal
+            ];
+            $this->db->insert($this->table, $txData);
+            $insertedIds[] = $this->db->insert_id();
+            $totalQty += $jumlah;
+
+            $this->db->where('id', $produkId);
+            $this->db->set('stok', 'stok + ' . $jumlah, false);
+            $this->db->update('produk');
+
+            if ($batchId !== null) {
+                $this->db->where('id', $batchId);
+                $this->db->set('stok_saat_ini', 'stok_saat_ini + ' . $jumlah, false);
+                $this->db->update('batch');
+            }
+
+            $touchedProdukIds[$produkId] = true;
+        }
+
+        foreach (array_keys($touchedProdukIds) as $pid) {
+            $this->Produk_model->sync_sisa_stok($pid);
+        }
 
         $this->db->trans_complete();
 
         if ($this->db->trans_status()) {
-            return ['status' => true, 'id' => $txId];
+            return [
+                'status' => true,
+                'id' => $insertedIds[0] ?? null,
+                'ids' => $insertedIds,
+                'no_dokumen' => $noDokumen,
+                'count' => count($insertedIds),
+                'total_qty' => $totalQty
+            ];
+        }
+
+        return ['status' => false, 'message' => 'Terjadi kesalahan sistem saat menyimpan transaksi stok masuk.'];
+    }
+
+    /**
+     * Record multi-item stock out (keluar) atomically under one Surat Jalan document number
+     * Includes cumulative anti-minus protection across duplicate products/batches in the same cart.
+     */
+    public function record_keluar_multi(array $items, array $meta = []) {
+        if (empty($items)) {
+            return ['status' => false, 'message' => 'Minimal harus ada 1 item produk untuk dikeluarkan.'];
+        }
+
+        $this->db->trans_start();
+
+        // 1. Validate all rows & aggregate cumulative totals per product and per batch
+        $prodTotals = [];
+        $batchTotals = [];
+        $normalized = [];
+
+        foreach ($items as $idx => $item) {
+            $produkId = (int)($item['produk_id'] ?? 0);
+            $batchId = !empty($item['batch_id']) ? (int)$item['batch_id'] : null;
+            $jumlah = (int)($item['jumlah'] ?? 0);
+
+            if ($produkId <= 0 || $jumlah <= 0) {
+                $this->db->trans_rollback();
+                return ['status' => false, 'message' => 'Baris barang #' . ($idx + 1) . ' tidak valid (produk dan jumlah minimal 1).'];
+            }
+
+            $prodTotals[$produkId] = ($prodTotals[$produkId] ?? 0) + $jumlah;
+            if ($batchId !== null) {
+                $batchTotals[$batchId] = ($batchTotals[$batchId] ?? 0) + $jumlah;
+            }
+
+            $normalized[] = [
+                'produk_id' => $produkId,
+                'batch_id' => $batchId,
+                'jumlah' => $jumlah
+            ];
+        }
+
+        // 2. Check product stock availability cumulatively
+        foreach ($prodTotals as $pid => $reqTotal) {
+            $produk = $this->db->get_where('produk', ['id' => $pid])->row_array();
+            if (!$produk) {
+                $this->db->trans_rollback();
+                return ['status' => false, 'message' => 'Salah satu produk yang dipilih tidak ditemukan.'];
+            }
+            if ((int)$produk['stok'] < $reqTotal) {
+                $this->db->trans_rollback();
+                return [
+                    'status' => false,
+                    'message' => 'Stok "' . $produk['nama_produk'] . '" tidak mencukupi (diminta: ' . $reqTotal . ' unit, tersedia: ' . (int)$produk['stok'] . ' unit).'
+                ];
+            }
+        }
+
+        // 3. Check batch stock availability cumulatively & verify product ownership
+        foreach ($normalized as $idx => $row) {
+            if ($row['batch_id'] !== null) {
+                $batch = $this->db->get_where('batch', ['id' => $row['batch_id']])->row_array();
+                if (!$batch || (int)$batch['produk_id'] !== $row['produk_id']) {
+                    $this->db->trans_rollback();
+                    return ['status' => false, 'message' => 'Batch pada baris #' . ($idx + 1) . ' tidak valid atau tidak cocok dengan produknya.'];
+                }
+                $reqBatch = $batchTotals[$row['batch_id']];
+                if ((int)$batch['stok_saat_ini'] < $reqBatch) {
+                    $this->db->trans_rollback();
+                    return [
+                        'status' => false,
+                        'message' => 'Stok pada batch ' . $batch['nomor_batch'] . ' tidak mencukupi (diminta: ' . $reqBatch . ' unit, sisa: ' . (int)$batch['stok_saat_ini'] . ' unit).'
+                    ];
+                }
+            }
+        }
+
+        // 4. Execute insertions & deductions atomically under one no_dokumen
+        $tanggal = $meta['tanggal'] ?? date('Y-m-d H:i:s');
+        $noDokumen = !empty($meta['no_dokumen']) ? $meta['no_dokumen'] : $this->generate_doc_number('keluar', $tanggal);
+        $userId = $meta['user_id'] ?? null;
+        $catatan = $meta['catatan'] ?? null;
+        $scanMode = $meta['scan_mode'] ?? 'manual';
+
+        $this->load->model('Produk_model');
+        $insertedIds = [];
+        $totalQty = 0;
+
+        foreach ($normalized as $row) {
+            if ($row['batch_id'] !== null) {
+                $this->db->where('id', $row['batch_id']);
+                $this->db->set('stok_saat_ini', 'stok_saat_ini - ' . $row['jumlah'], false);
+                $this->db->update('batch');
+            }
+
+            $txData = [
+                'no_dokumen' => $noDokumen,
+                'produk_id' => $row['produk_id'],
+                'batch_id' => $row['batch_id'],
+                'user_id' => $userId,
+                'tipe' => 'keluar',
+                'jumlah' => $row['jumlah'],
+                'catatan' => $catatan,
+                'scan_mode' => $scanMode,
+                'tanggal' => $tanggal
+            ];
+            $this->db->insert($this->table, $txData);
+            $insertedIds[] = $this->db->insert_id();
+            $totalQty += $row['jumlah'];
+
+            $this->db->where('id', $row['produk_id']);
+            $this->db->set('stok', 'stok - ' . $row['jumlah'], false);
+            $this->db->update('produk');
+        }
+
+        foreach (array_keys($prodTotals) as $pid) {
+            $this->Produk_model->sync_sisa_stok($pid);
+        }
+
+        $this->db->trans_complete();
+
+        if ($this->db->trans_status()) {
+            return [
+                'status' => true,
+                'id' => $insertedIds[0] ?? null,
+                'ids' => $insertedIds,
+                'no_dokumen' => $noDokumen,
+                'count' => count($insertedIds),
+                'total_qty' => $totalQty
+            ];
         }
 
         return ['status' => false, 'message' => 'Terjadi kesalahan sistem saat memproses mutasi keluar.'];
+    }
+
+    /**
+     * Record single stock in (masuk) atomically (backward-compatible wrapper)
+     */
+    public function record_masuk($data) {
+        $result = $this->record_masuk_multi([[
+            'produk_id' => $data['produk_id'] ?? 0,
+            'batch_id' => $data['batch_id'] ?? null,
+            'jumlah' => $data['jumlah'] ?? 0
+        ]], $data);
+
+        return $result['status'] ? $result['id'] : false;
+    }
+
+    /**
+     * Record single stock out (keluar) with anti-minus protection (backward-compatible wrapper)
+     */
+    public function record_keluar($data) {
+        return $this->record_keluar_multi([[
+            'produk_id' => $data['produk_id'] ?? 0,
+            'batch_id' => $data['batch_id'] ?? null,
+            'jumlah' => $data['jumlah'] ?? 0
+        ]], $data);
     }
 
     /**
@@ -342,7 +577,11 @@ class Stok_model extends MY_Model {
         $baseNote = 'Opname (Sistem: ' . $stokSistem . ' -> Fisik: ' . $stokFisik . ')';
         $catatan = $noteInput !== '' ? $baseNote . ' — ' . $noteInput : $baseNote;
 
+        $tanggal = $data['tanggal'] ?? date('Y-m-d H:i:s');
+        $noDokumen = !empty($data['no_dokumen']) ? $data['no_dokumen'] : $this->generate_doc_number('penyesuaian', $tanggal);
+
         $txData = [
+            'no_dokumen' => $noDokumen,
             'produk_id' => $produkId,
             'batch_id' => $batchId,
             'user_id' => $data['user_id'],
@@ -350,7 +589,7 @@ class Stok_model extends MY_Model {
             'jumlah' => $selisih,
             'catatan' => $catatan,
             'scan_mode' => $data['scan_mode'] ?? 'manual',
-            'tanggal' => $data['tanggal'] ?? date('Y-m-d H:i:s')
+            'tanggal' => $tanggal
         ];
         $this->db->insert($this->table, $txData);
         $txId = $this->db->insert_id();

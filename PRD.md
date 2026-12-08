@@ -169,7 +169,7 @@ Manajemen-Barang/
 | **kategori** | `id`, `nama_kategori`, `created_at` | Klasifikasi barang; berelasi One-to-Many dengan `produk`. |
 | **pemasok** | `id`, `nama_pemasok`, `kontak`, `alamat` | Vendor penyedia produk; berelasi One-to-Many dengan `produk`. |
 | **batch** | `id`, `produk_id`, `qr_code`, `kapasitas`, `jumlah_awal`, `stok_saat_ini`, `tanggal_masuk`, `lokasi_rak` | Lot/kardus barang untuk rotasi murni FIFO (First In, First Out) dan penempatan rak fisik gudang telekomunikasi. Kolom `tanggal_kadaluarsa` dinonaktifkan/null demi kesesuaian domain material hardware Telkom Akses. |
-| **stok_transaksi** | `id`, `produk_id`, `batch_id`, `user_id`, `tipe`, `jumlah`, `catatan`, `scan_mode`, `tanggal` | Buku kas mutasi stok (masuk/keluar); mencatat riwayat operator dan mode scan. |
+| **stok_transaksi** | `id`, `no_dokumen`, `produk_id`, `batch_id`, `user_id`, `tipe`, `jumlah`, `catatan`, `scan_mode`, `tanggal` | Buku kas mutasi stok (masuk/keluar/penyesuaian); kolom `no_dokumen` (`GRN/...`, `SJ/...`, `BAO/...`) mengelompokkan mutasi multi-item ke dalam 1 surat jalan / bukti penerimaan. |
 | **sisa_stok** | `id`, `produk_id`, `total_stok`, `updated_at` | Snapshot agregat stok produk untuk integritas data instan. |
 | **pengaturan** | `id`, `user_id` (nullable), `kunci`, `nilai`, `updated_at` | Pengganti Laravel Cache: menyimpan preferensi pengguna (`user_id` terisi), pengaturan sistem, dan profil perusahaan/kop surat (`user_id` NULL). Nilai disimpan sebagai JSON. |
 | **ci_sessions** | `id`, `ip_address`, `timestamp`, `data` | Penyimpanan sesi CI3 (driver database). |
@@ -321,11 +321,11 @@ Pusat kendali pengaturan sistem yang direstrukturisasi menjadi arsitektur **5-Ta
 - **Pelacakan Rak Fisik & Identifikasi Cepat**: Kode lokasi rak fisik penyimpanan (misal: *RAK-A-01*, *Pallet FO*) disajikan transparan di kartu desktop dan mobile view.
 - **Generate QR Code Unik per Batch**: Pembuatan stiker QR otomatis untuk kardus wadah, pemindaian cepat via kamera fisik, dan riwayat mutasi per batch.
 
-### 6.6 Mutasi Stok (Masuk & Keluar)
-- **Stok Masuk**: Penambahan stok barang ke batch tertentu dengan catatan penerimaan dari pemasok.
-- **Stok Keluar**: Pengurangan stok barang dari batch tertentu dengan validasi proteksi anti-minus.
-- Setiap mutasi dijalankan dalam satu transaksi database (`trans_start()` / `trans_complete()`) yang memperbarui `batch.stok_saat_ini`, `produk.stok`, `sisa_stok`, dan mencatat baris di `stok_transaksi` secara atomik.
-- **Riwayat Transaksi**: Log pencatatan lengkap dengan filter rentang tanggal, jenis transaksi, dan produk (server-side processing agar ringan pada data besar).
+### 6.6 Mutasi Stok Multi-Item (Masuk, Keluar FIFO, & Stock Opname)
+- **Form Multi-Item (Keranjang Barang) pada Stok Masuk & Stok Keluar**: Petugas dapat menginput 1 atau beberapa produk berbeda sekaligus dalam sekali simpan melalui tombol **"+ Tambah Barang Lain"** (lengkap dengan rekomendasi batch FIFO per baris pada Stok Keluar serta prefill otomatis saat datang dari Pemindai QR).
+- **Nomor Dokumen Terkelompok (`no_dokumen`)**: Seluruh baris barang yang disimpan dalam satu transaksi otomatis memperoleh nomor dokumen yang sama (`GRN/YYYY/MM/XXXX` untuk Stok Masuk, `SJ/YYYY/MM/XXXX` untuk Stok Keluar, `BAO/YYYY/MM/XXXX` untuk Stock Opname).
+- **Validasi Anti-Minus Kumulatif & Atomik**: Setiap mutasi multi-item dijalankan dalam satu transaksi database (`trans_start()` / `trans_complete()`), memvalidasi total akumulasi permintaan per produk & per batch agar tidak pernah terjadi stok minus, lalu memperbarui `batch.stok_saat_ini`, `produk.stok`, dan `sisa_stok` secara serentak.
+- **Riwayat Transaksi & Cetak Surat Gabungan**: Log mutasi menampilkan chip `no_dokumen` beserta jumlah item per dokumen, serta mendukung **checkbox cetak surat gabungan (`/stok/bukti?ids=...`)** selain cetak otomatis seluruh item dalam satu `no_dokumen` (`/stok/bukti?doc=...`).
 
 ### 6.7 Scanner QR Code Fisik
 - Pemindaian kode QR langsung melalui kamera laptop/smartphone dengan modul `html5-qrcode` (`views/scanner/index.php` + `assets/js/scanner.js`).
@@ -607,7 +607,7 @@ Route didefinisikan di `application/config/routes.php` (URL huruf kecil, contoh 
 | `/stok/masuk` | `Stok::masuk` | `stok/masuk.php` | Formulir pencatatan barang masuk |
 | `/stok/keluar` | `Stok::keluar` | `stok/keluar.php` | Formulir pencatatan barang keluar |
 | `/stok/opname` | `Stok::opname` | `stok/opname.php` | Formulir stock opname (penyesuaian stok fisik) |
-| `/stok/bukti/(:num)` | `Stok::bukti` | `stok/bukti.php` | Cetak surat jalan / bukti serah terima |
+| `/stok/bukti` & `/stok/bukti/(:num)` | `Stok::bukti` | `stok/bukti.php` | Cetak Surat Jalan / GRN / Berita Acara Opname (mendukung multi-item via `no_dokumen` & cetak gabungan `?ids=...`) |
 | `/scan` | `Scanner::index` | `scanner/index.php` | Antarmuka kamera pemindai QR Code |
 | `/laporan` | `Laporan::index` | `laporan/index.php` | Pusat ekspor terpadu, filter multi-domain, dan pratinjau data interaktif |
 | `/api/stok/export/excel` | `api/Stok::export_excel` | - | Unduh spreadsheet Excel mutasi transaksi stok terfilter |

@@ -20,10 +20,10 @@
 
                 <div class="mb-4">
                     <label for="produk-select" class="mb-label">
-                        Pilih Produk / Barang <span class="text-red-500">*</span>
+                        Pilih Barang <span class="text-red-500">*</span>
                     </label>
                     <select name="produk_id" id="produk-select" class="mb-select" required>
-                        <option value="">-- Pilih Produk yang Diopname --</option>
+                        <option value="">-- Pilih Barang yang Diopname --</option>
                         <?php
                         $preselectId = $selected_produk_id ?? ($this->input->get('produk_id') ?? '');
                         foreach (($products ?? []) as $p):
@@ -45,10 +45,10 @@
                         Batch / Lokasi Kardus <span class="text-ink-muted text-xs font-normal">(Opsional — disarankan untuk opname per batch)</span>
                     </label>
                     <select name="batch_id" id="batch-select" class="mb-select">
-                        <option value="">-- Sesuaikan Total Stok Produk (Tanpa Batch Spesifik) --</option>
+                        <option value="">-- Sesuaikan Total Stok Barang (Tanpa Batch Spesifik) --</option>
                     </select>
                     <div class="text-xs text-ink-muted mt-1" id="batch-helper">
-                        Pilih produk terlebih dahulu untuk memuat seluruh batch (termasuk batch berstok 0).
+                        Pilih barang terlebih dahulu untuk memuat seluruh batch (termasuk batch berstok 0).
                     </div>
                 </div>
 
@@ -206,9 +206,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function loadBatches(prodId) {
-        batchSelect.innerHTML = '<option value="">-- Sesuaikan Total Stok Produk (Tanpa Batch Spesifik) --</option>';
+        batchSelect.innerHTML = '<option value="">-- Sesuaikan Total Stok Barang (Tanpa Batch Spesifik) --</option>';
         if (!prodId) {
-            batchHelper.textContent = 'Pilih produk terlebih dahulu untuk memuat seluruh batch (termasuk batch berstok 0).';
+            batchHelper.textContent = 'Pilih barang terlebih dahulu untuk memuat seluruh batch (termasuk batch berstok 0).';
             updateSummary();
             return;
         }
@@ -221,7 +221,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const rows = (json && json.status && Array.isArray(json.data)) ? json.data : [];
 
             if (rows.length === 0) {
-                batchHelper.textContent = 'Produk ini belum memiliki batch kardus; opname akan menyesuaikan total stok produk.';
+                batchHelper.textContent = 'Barang ini belum memiliki batch kardus; opname akan menyesuaikan total stok barang.';
             } else {
                 rows.forEach((b) => {
                     const opt = document.createElement('option');
