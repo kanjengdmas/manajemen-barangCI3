@@ -169,7 +169,9 @@ Manajemen-Barang/
 | **kategori** | `id`, `nama_kategori`, `created_at` | Klasifikasi barang; berelasi One-to-Many dengan `produk`. |
 | **pemasok** | `id`, `nama_pemasok`, `kontak`, `alamat` | Vendor penyedia produk; berelasi One-to-Many dengan `produk`. |
 | **batch** | `id`, `produk_id`, `qr_code`, `kapasitas`, `jumlah_awal`, `stok_saat_ini`, `tanggal_masuk`, `lokasi_rak` | Lot/kardus barang untuk rotasi murni FIFO (First In, First Out) dan penempatan rak fisik gudang telekomunikasi. Kolom `tanggal_kadaluarsa` dinonaktifkan/null demi kesesuaian domain material hardware Telkom Akses. |
-| **stok_transaksi** | `id`, `no_dokumen`, `produk_id`, `batch_id`, `user_id`, `tipe`, `jumlah`, `catatan`, `scan_mode`, `tanggal` | Buku kas mutasi stok (masuk/keluar/penyesuaian); kolom `no_dokumen` (`GRN/...`, `SJ/...`, `BAO/...`) mengelompokkan mutasi multi-item ke dalam 1 surat jalan / bukti penerimaan. |
+| **stok_transaksi** | `id`, `no_dokumen`, `produk_id`, `batch_id`, `user_id`, `tipe`, `jumlah`, `catatan`, `scan_mode`, `tanggal` | Buku kas mutasi stok (`masuk`/`keluar`/`penyesuaian`/`retur`); kolom `no_dokumen` (`GRN/...`, `SJ/...`, `BAO/...`, `RTR/...`) mengelompokkan mutasi multi-item ke dalam 1 dokumen cetak. |
+| **retur_supplier** | `id`, `no_retur`, `no_dokumen_masuk`, `produk_id`, `batch_id`, `pemasok_id`, `user_id`, `jumlah_cacat`, `alasan_cacat`, `status`, `tanggal` | Daftar pengembalian barang cacat hasil Quality Check (QC) ke pemasok terkait, lengkap dengan status (`diproses`/`dikembalikan`/`selesai`) dan cetak Surat Retur resmi (`RTR/YYYY/MM/XXXX`). |
+| **qc_inspeksi** | `id`, `no_qc`, `produk_id`, `batch_id`, `pemasok_id`, `user_id`, `jumlah_diperiksa`, `jumlah_baik`, `jumlah_cacat`, `hasil`, `no_retur`, `catatan_qc`, `tanggal` | Log inspeksi Quality Check (QC) mandiri terhadap barang/batch eksisting di gudang (`lolos`, `cacat_retur`, `cacat_karantina`) bernomor `QC/YYYY/MM/XXXX`. |
 | **sisa_stok** | `id`, `produk_id`, `total_stok`, `updated_at` | Snapshot agregat stok produk untuk integritas data instan. |
 | **pengaturan** | `id`, `user_id` (nullable), `kunci`, `nilai`, `updated_at` | Pengganti Laravel Cache: menyimpan preferensi pengguna (`user_id` terisi), pengaturan sistem, dan profil perusahaan/kop surat (`user_id` NULL). Nilai disimpan sebagai JSON. |
 | **ci_sessions** | `id`, `ip_address`, `timestamp`, `data` | Penyimpanan sesi CI3 (driver database). |
@@ -321,11 +323,15 @@ Pusat kendali pengaturan sistem yang direstrukturisasi menjadi arsitektur **5-Ta
 - **Pelacakan Rak Fisik & Identifikasi Cepat**: Kode lokasi rak fisik penyimpanan (misal: *RAK-A-01*, *Pallet FO*) disajikan transparan di kartu desktop dan mobile view.
 - **Generate QR Code Unik per Batch**: Pembuatan stiker QR otomatis untuk kardus wadah, pemindaian cepat via kamera fisik, dan riwayat mutasi per batch.
 
-### 6.6 Mutasi Stok Multi-Item (Masuk, Keluar FIFO, & Stock Opname)
-- **Form Multi-Item (Keranjang Barang) pada Stok Masuk & Stok Keluar**: Petugas dapat menginput 1 atau beberapa produk berbeda sekaligus dalam sekali simpan melalui tombol **"+ Tambah Barang Lain"** (lengkap dengan rekomendasi batch FIFO per baris pada Stok Keluar serta prefill otomatis saat datang dari Pemindai QR).
-- **Nomor Dokumen Terkelompok (`no_dokumen`)**: Seluruh baris barang yang disimpan dalam satu transaksi otomatis memperoleh nomor dokumen yang sama (`GRN/YYYY/MM/XXXX` untuk Stok Masuk, `SJ/YYYY/MM/XXXX` untuk Stok Keluar, `BAO/YYYY/MM/XXXX` untuk Stock Opname).
-- **Validasi Anti-Minus Kumulatif & Atomik**: Setiap mutasi multi-item dijalankan dalam satu transaksi database (`trans_start()` / `trans_complete()`), memvalidasi total akumulasi permintaan per produk & per batch agar tidak pernah terjadi stok minus, lalu memperbarui `batch.stok_saat_ini`, `produk.stok`, dan `sisa_stok` secara serentak.
-- **Riwayat Transaksi & Cetak Surat Gabungan**: Log mutasi menampilkan chip `no_dokumen` beserta jumlah item per dokumen, serta mendukung **checkbox cetak surat gabungan (`/stok/bukti?ids=...`)** selain cetak otomatis seluruh item dalam satu `no_dokumen` (`/stok/bukti?doc=...`).
+### 6.6 Mutasi Stok Multi-Item (Strict FIFO, QC Barang Masuk & Retur Supplier)
+- **Form Multi-Item (Keranjang Barang) pada Stok Masuk & Stok Keluar**: Petugas dapat menginput 1 atau beberapa barang berbeda sekaligus dalam sekali simpan melalui tombol **"+ Tambah Barang Lain"** (lengkap dengan prefill otomatis saat datang dari Pemindai QR).
+- **Strict FIFO Hard-Enforcement pada Stok Keluar (`/stok/keluar`)**: Sistem **memaksa** pengeluaran dari batch yang paling dulu masuk gudang (`ORDER BY tanggal_masuk ASC, id ASC`). Jika pengguna memaksa memilih batch yang lebih baru (atau melewati batch saat batch aktif tersedia) padahal batch lebih lama masih memiliki stok, **transaksi langsung ditolak (gagal)** di sisi klien (peringatan instan + tombol 1-klik *Pilih Batch Tertua* + SweetAlert2) maupun backend (`422` / flashdata error). Simulasi berurutan dalam keranjang tetap memungkinkan pengguna menghabiskan batch lama di Baris #1 lalu mengambil sisanya dari batch baru di Baris #2 dalam satu Surat Jalan.
+- **Modul Mandiri Quality Check (QC) & Retur Supplier (`/qc`, `/qc/surat_retur`)**:
+  - Terpisah dari menu Stok Masuk sehingga **barang/batch yang sudah ada di gudang** dapat dilakukan pengecekan kualitas (QC) kapan saja (termasuk multi-item dalam 1 nomor `QC/YYYY/MM/XXXX`).
+  - Unit yang **lolos baik** tetap di stok gudang dan tercatat di riwayat QC (`qc_inspeksi`); unit yang ditemukan **cacat/rusak** otomatis dikurangi dari stok layak gudang & stok batch secara atomik.
+  - Untuk barang cacat tersedia pilihan **Retur ke Supplier Terkait** (otomatis terhubung ke pemasok barang, membuat `retur_supplier` + log `stok_transaksi` bertipe `retur`, dan menerbitkan **Surat Retur Barang Cacat `RTR/YYYY/MM/XXXX`** resmi siap cetak A4) atau **Karantina / Afkir** (tanpa surat retur).
+  - Menyediakan 3 tab terpadu: **Inspeksi QC Barang**, **Daftar Retur Supplier** (pelacakan status `Diproses` → `Dikembalikan` → `Selesai` + cetak Surat Retur), dan **Riwayat Hasil QC**.
+- **Nomor Dokumen Terkelompok (`no_dokumen`) & Validasi Anti-Minus Kumulatif**: Penomoran otomatis (`GRN/`, `SJ/`, `BAO/`, `RTR/`), validasi anti-minus kumulatif atomik (`trans_start()` / `trans_complete()`), serta **checkbox cetak surat gabungan (`/stok/bukti?ids=...`)** di Riwayat Mutasi (`/stok`).
 
 ### 6.7 Scanner QR Code Fisik
 - Pemindaian kode QR langsung melalui kamera laptop/smartphone dengan modul `html5-qrcode` (`views/scanner/index.php` + `assets/js/scanner.js`).
@@ -607,6 +613,8 @@ Route didefinisikan di `application/config/routes.php` (URL huruf kecil, contoh 
 | `/stok/masuk` | `Stok::masuk` | `stok/masuk.php` | Formulir pencatatan barang masuk |
 | `/stok/keluar` | `Stok::keluar` | `stok/keluar.php` | Formulir pencatatan barang keluar |
 | `/stok/opname` | `Stok::opname` | `stok/opname.php` | Formulir stock opname (penyesuaian stok fisik) |
+| `/qc` | `Qc::index` | `qc/index.php` | Modul mandiri Quality Check (QC) barang gudang, daftar retur supplier, & riwayat QC |
+| `/qc/surat_retur` & `/qc/surat_retur/(:num)` | `Qc::surat_retur` | `stok/surat_retur.php` | Cetak resmi Surat Retur Barang Cacat ke Supplier (`RTR/YYYY/MM/XXXX`) |
 | `/stok/bukti` & `/stok/bukti/(:num)` | `Stok::bukti` | `stok/bukti.php` | Cetak Surat Jalan / GRN / Berita Acara Opname (mendukung multi-item via `no_dokumen` & cetak gabungan `?ids=...`) |
 | `/scan` | `Scanner::index` | `scanner/index.php` | Antarmuka kamera pemindai QR Code |
 | `/laporan` | `Laporan::index` | `laporan/index.php` | Pusat ekspor terpadu, filter multi-domain, dan pratinjau data interaktif |

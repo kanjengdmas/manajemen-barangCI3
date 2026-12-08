@@ -5,7 +5,7 @@ class Stok extends MY_Controller {
 
     public function __construct() {
         parent::__construct();
-        $this->load->model(['Stok_model', 'Produk_model', 'Batch_model']);
+        $this->load->model(['Stok_model', 'Produk_model', 'Batch_model', 'Pemasok_model', 'Retur_model']);
     }
 
     public function index() {
@@ -27,10 +27,17 @@ class Stok extends MY_Controller {
             }
         }
 
+        $this->db->select('produk.*, pemasok.nama_pemasok, pemasok.kontak as kontak_pemasok');
+        $this->db->from('produk');
+        $this->db->join('pemasok', 'pemasok.id = produk.pemasok_id', 'left');
+        $this->db->order_by('produk.nama_produk', 'ASC');
+        $products = $this->db->get()->result_array();
+
         $data = [
             'page_title' => 'Pencatatan Stok Masuk',
             'active_menu' => 'stok_masuk',
-            'products' => $this->Produk_model->get_all([], 'nama_produk ASC'),
+            'products' => $products,
+            'suppliers' => $this->Pemasok_model->get_all([], 'nama_pemasok ASC'),
             'prefill_produk_id' => $prefillProdukId,
             'prefill_batch_id' => $prefillBatchId,
             'user_prefs' => $this->preference->get_user_preferences($this->current_user['id'])
@@ -39,12 +46,17 @@ class Stok extends MY_Controller {
     }
 
     /**
-     * Parse single-item or multi-item POST inputs into normalized item list
+     * Parse single-item or multi-item POST inputs into normalized item list (supports QC fields)
      */
     protected function parse_mutation_items() {
         $rawProduk = $this->input->post('produk_id');
         $rawBatch = $this->input->post('batch_id');
         $rawJumlah = $this->input->post('jumlah');
+        $rawKondisi = $this->input->post('kondisi');
+        $rawJumlahCacat = $this->input->post('jumlah_cacat');
+        $rawTindakanCacat = $this->input->post('tindakan_cacat');
+        $rawPemasok = $this->input->post('pemasok_id');
+        $rawAlasanCacat = $this->input->post('alasan_cacat', TRUE);
 
         $items = [];
         if (is_array($rawProduk)) {
@@ -53,11 +65,22 @@ class Stok extends MY_Controller {
                 $pid = (int)($rawProduk[$i] ?? 0);
                 $bid = !empty($rawBatch[$i]) ? (int)$rawBatch[$i] : null;
                 $qty = (int)($rawJumlah[$i] ?? 0);
-                if ($pid > 0 || $qty > 0) {
+                $kondisi = is_array($rawKondisi) ? ($rawKondisi[$i] ?? 'baik') : 'baik';
+                $qtyCacat = is_array($rawJumlahCacat) ? (int)($rawJumlahCacat[$i] ?? 0) : 0;
+                $tindakan = is_array($rawTindakanCacat) ? ($rawTindakanCacat[$i] ?? 'retur') : 'retur';
+                $pemasokId = (is_array($rawPemasok) && !empty($rawPemasok[$i])) ? (int)$rawPemasok[$i] : null;
+                $alasan = is_array($rawAlasanCacat) ? ($rawAlasanCacat[$i] ?? '') : '';
+
+                if ($pid > 0 || $qty > 0 || $qtyCacat > 0) {
                     $items[] = [
                         'produk_id' => $pid,
                         'batch_id' => $bid,
-                        'jumlah' => $qty
+                        'jumlah' => $qty,
+                        'kondisi' => $kondisi,
+                        'jumlah_cacat' => $qtyCacat,
+                        'tindakan_cacat' => $tindakan,
+                        'pemasok_id' => $pemasokId,
+                        'alasan_cacat' => $alasan
                     ];
                 }
             }
@@ -65,11 +88,22 @@ class Stok extends MY_Controller {
             $pid = (int)$rawProduk;
             $bid = !empty($rawBatch) ? (int)$rawBatch : null;
             $qty = (int)$rawJumlah;
-            if ($pid > 0 || $qty > 0) {
+            $kondisi = is_string($rawKondisi) ? $rawKondisi : 'baik';
+            $qtyCacat = is_numeric($rawJumlahCacat) ? (int)$rawJumlahCacat : 0;
+            $tindakan = is_string($rawTindakanCacat) ? $rawTindakanCacat : 'retur';
+            $pemasokId = !empty($rawPemasok) ? (int)$rawPemasok : null;
+            $alasan = is_string($rawAlasanCacat) ? $rawAlasanCacat : '';
+
+            if ($pid > 0 || $qty > 0 || $qtyCacat > 0) {
                 $items[] = [
                     'produk_id' => $pid,
                     'batch_id' => $bid,
-                    'jumlah' => $qty
+                    'jumlah' => $qty,
+                    'kondisi' => $kondisi,
+                    'jumlah_cacat' => $qtyCacat,
+                    'tindakan_cacat' => $tindakan,
+                    'pemasok_id' => $pemasokId,
+                    'alasan_cacat' => $alasan
                 ];
             }
         }
@@ -80,7 +114,7 @@ class Stok extends MY_Controller {
     public function masuk_store() {
         $items = $this->parse_mutation_items();
         if (empty($items)) {
-            $msg = 'Silakan pilih minimal 1 produk beserta jumlah masuk yang valid.';
+            $msg = 'Silakan pilih minimal 1 barang beserta jumlah masuk atau jumlah cacat yang valid.';
             if ($this->input->is_ajax_request()) {
                 $this->json_response(['status' => false, 'message' => $msg], 422);
             }
@@ -95,18 +129,32 @@ class Stok extends MY_Controller {
         ]);
 
         if ($result['status']) {
-            $msg = 'Stok masuk berhasil dicatat (' . $result['count'] . ' item, total +' . number_format($result['total_qty']) . ' unit · No: ' . $result['no_dokumen'] . ').';
+            $msgParts = [];
+            if ($result['total_qty'] > 0) {
+                $msgParts[] = 'Stok layak masuk: +' . number_format($result['total_qty']) . ' unit (' . $result['count'] . ' item · ' . $result['no_dokumen'] . ')';
+            }
+            if (!empty($result['retur_docs'])) {
+                $msgParts[] = 'Retur barang cacat ke supplier: ' . number_format($result['total_retur_qty']) . ' unit (' . implode(', ', $result['retur_docs']) . ')';
+                $this->session->set_flashdata('last_retur_docs', $result['retur_docs']);
+            }
+            if (($result['total_tolak_qty'] ?? 0) > 0) {
+                $msgParts[] = 'Barang cacat ditolak/karantina: ' . number_format($result['total_tolak_qty']) . ' unit';
+            }
+            $msg = 'Proses penerimaan & QC berhasil! ' . implode(' | ', $msgParts) . '.';
+
             if ($this->input->is_ajax_request()) {
                 $this->json_response([
                     'status' => true,
                     'message' => $msg,
                     'id' => $result['id'],
                     'ids' => $result['ids'],
-                    'no_dokumen' => $result['no_dokumen']
+                    'no_dokumen' => $result['no_dokumen'],
+                    'retur_docs' => $result['retur_docs'],
+                    'retur_ids' => $result['retur_ids']
                 ]);
             }
             $this->session->set_flashdata('success', $msg);
-            redirect('stok');
+            redirect(!empty($result['retur_docs']) ? 'stok/retur' : 'stok');
         }
 
         if ($this->input->is_ajax_request()) {
@@ -152,7 +200,8 @@ class Stok extends MY_Controller {
         $result = $this->Stok_model->record_keluar_multi($items, [
             'user_id' => $this->current_user['id'],
             'catatan' => $this->input->post('catatan', TRUE),
-            'scan_mode' => $this->input->post('scan_mode') ?: 'manual'
+            'scan_mode' => $this->input->post('scan_mode') ?: 'manual',
+            'enforce_fifo' => true
         ]);
 
         if ($result['status']) {
@@ -267,6 +316,12 @@ class Stok extends MY_Controller {
             show_404();
         }
 
+        // If user clicked print on a 'retur' row in Riwayat Mutasi, render official Surat Retur Supplier
+        if (!$isManualCombined && strtolower((string)($items[0]['tipe'] ?? '')) === 'retur' && !empty($items[0]['no_dokumen'])) {
+            redirect('stok/surat_retur?doc=' . urlencode($items[0]['no_dokumen']), 'location', 302);
+            return;
+        }
+
         $primary = $items[0];
         $uniqueDocs = array_values(array_unique(array_filter(array_column($items, 'no_dokumen'))));
         if (count($uniqueDocs) === 1 && !$isManualCombined) {
@@ -296,5 +351,61 @@ class Stok extends MY_Controller {
         ];
 
         $this->load->view('stok/bukti', $data);
+    }
+
+    /**
+     * Redirect legacy /stok/retur to standalone Quality Check (QC) & Retur Supplier module
+     */
+    public function retur() {
+        redirect('qc?tab=retur', 'location', 302);
+    }
+
+    /**
+     * Update status retur supplier (diproses -> dikembalikan -> selesai)
+     */
+    public function retur_status() {
+        $noRetur = trim((string)$this->input->post('no_retur', TRUE));
+        $status = trim((string)$this->input->post('status', TRUE));
+
+        if ($noRetur === '' || !in_array($status, ['diproses', 'dikembalikan', 'selesai'], true)) {
+            $this->session->set_flashdata('error', 'Status retur tidak valid.');
+            redirect('stok/retur');
+        }
+
+        $this->Retur_model->update_status_by_doc($noRetur, $status);
+        $this->session->set_flashdata('success', 'Status dokumen retur ' . $noRetur . ' diperbarui menjadi ' . strtoupper($status) . '.');
+        redirect('stok/retur');
+    }
+
+    /**
+     * Cetak Surat Retur Barang Cacat ke Supplier (RTR/YYYY/MM/XXXX)
+     */
+    public function surat_retur($id = null) {
+        $items = [];
+        $docParam = trim((string)$this->input->get('doc'));
+
+        if ($docParam !== '') {
+            $items = $this->Retur_model->get_by_no_retur($docParam);
+        } elseif ($id !== null) {
+            $single = $this->Retur_model->get_detail((int)$id);
+            if ($single && !empty($single['no_retur'])) {
+                $items = $this->Retur_model->get_by_no_retur($single['no_retur']);
+            }
+        }
+
+        if (empty($items)) {
+            show_404();
+        }
+
+        $primary = $items[0];
+        $data = [
+            'page_title' => 'Surat Retur Barang Cacat ' . $primary['no_retur'],
+            'retur' => $primary,
+            'items' => $items,
+            'company' => get_company_profile(),
+            'printed_at' => format_date_by_preference(date('Y-m-d H:i:s'), null, true)
+        ];
+
+        $this->load->view('stok/surat_retur', $data);
     }
 }

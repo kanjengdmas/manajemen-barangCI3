@@ -196,7 +196,8 @@ class Stok_model extends MY_Model {
         $prefixMap = [
             'masuk' => 'GRN',
             'keluar' => 'SJ',
-            'penyesuaian' => 'BAO'
+            'penyesuaian' => 'BAO',
+            'retur' => 'RTR'
         ];
         $prefix = $prefixMap[$tipeLower] ?? 'BUKTI';
         $ym = date('Y/m', $ts);
@@ -276,76 +277,224 @@ class Stok_model extends MY_Model {
     }
 
     /**
-     * Record multi-item stock in (masuk) atomically under one GRN document number
+     * Record multi-item stock in (masuk) atomically with inbound QC inspection
+     * and automatic supplier return (retur_supplier + Surat Retur) for defective goods.
      */
     public function record_masuk_multi(array $items, array $meta = []) {
         if (empty($items)) {
-            return ['status' => false, 'message' => 'Minimal harus ada 1 item produk untuk dicatat.'];
+            return ['status' => false, 'message' => 'Minimal harus ada 1 item barang untuk dicatat.'];
         }
 
         $this->db->trans_start();
 
         $tanggal = $meta['tanggal'] ?? date('Y-m-d H:i:s');
-        $noDokumen = !empty($meta['no_dokumen']) ? $meta['no_dokumen'] : $this->generate_doc_number('masuk', $tanggal);
         $userId = $meta['user_id'] ?? null;
-        $catatan = $meta['catatan'] ?? null;
+        $catatanUmum = trim((string)($meta['catatan'] ?? ''));
         $scanMode = $meta['scan_mode'] ?? 'manual';
 
-        $this->load->model('Produk_model');
-        $insertedIds = [];
-        $totalQty = 0;
-        $touchedProdukIds = [];
+        $this->load->model(['Produk_model', 'Retur_model']);
+
+        // Pre-validate all rows and classify good vs defective quantities
+        $validatedRows = [];
+        $hasAnyGoodQty = false;
 
         foreach ($items as $idx => $item) {
+            $rowNum = $idx + 1;
             $produkId = (int)($item['produk_id'] ?? 0);
             $batchId = !empty($item['batch_id']) ? (int)$item['batch_id'] : null;
-            $jumlah = (int)($item['jumlah'] ?? 0);
+            $jumlahBaik = (int)($item['jumlah'] ?? 0);
+            $kondisi = strtolower(trim((string)($item['kondisi'] ?? 'baik')));
+            $jumlahCacat = ($kondisi === 'cacat') ? max(0, (int)($item['jumlah_cacat'] ?? 0)) : 0;
+            $tindakanCacat = strtolower(trim((string)($item['tindakan_cacat'] ?? 'retur')));
+            $alasanCacat = trim((string)($item['alasan_cacat'] ?? ''));
+            $inputPemasokId = !empty($item['pemasok_id']) ? (int)$item['pemasok_id'] : null;
 
-            if ($produkId <= 0 || $jumlah <= 0) {
+            if ($produkId <= 0) {
                 $this->db->trans_rollback();
-                return ['status' => false, 'message' => 'Baris barang #' . ($idx + 1) . ' tidak valid (produk dan jumlah minimal 1).'];
+                return ['status' => false, 'message' => 'Baris barang #' . $rowNum . ': pilih barang terlebih dahulu.'];
+            }
+
+            if ($jumlahBaik < 0 || $jumlahCacat < 0 || ($jumlahBaik + $jumlahCacat) <= 0) {
+                $this->db->trans_rollback();
+                return ['status' => false, 'message' => 'Baris barang #' . $rowNum . ': jumlah layak masuk atau jumlah cacat minimal 1 unit.'];
+            }
+
+            if ($kondisi === 'cacat' && $jumlahCacat <= 0) {
+                $this->db->trans_rollback();
+                return ['status' => false, 'message' => 'Baris barang #' . $rowNum . ': masukkan jumlah barang cacat (minimal 1 unit).'];
             }
 
             $produk = $this->db->get_where('produk', ['id' => $produkId])->row_array();
             if (!$produk) {
                 $this->db->trans_rollback();
-                return ['status' => false, 'message' => 'Produk pada baris #' . ($idx + 1) . ' tidak ditemukan.'];
+                return ['status' => false, 'message' => 'Barang pada baris #' . $rowNum . ' tidak ditemukan.'];
             }
 
             if ($batchId !== null) {
                 $batch = $this->db->get_where('batch', ['id' => $batchId])->row_array();
                 if (!$batch || (int)$batch['produk_id'] !== $produkId) {
                     $this->db->trans_rollback();
-                    return ['status' => false, 'message' => 'Batch pada baris #' . ($idx + 1) . ' tidak sesuai dengan produk yang dipilih.'];
+                    return ['status' => false, 'message' => 'Batch pada baris #' . $rowNum . ' tidak sesuai dengan barang yang dipilih.'];
                 }
             }
 
-            $txData = [
-                'no_dokumen' => $noDokumen,
-                'produk_id' => $produkId,
-                'batch_id' => $batchId,
-                'user_id' => $userId,
-                'tipe' => 'masuk',
-                'jumlah' => $jumlah,
-                'catatan' => $catatan,
-                'scan_mode' => $scanMode,
-                'tanggal' => $tanggal
-            ];
-            $this->db->insert($this->table, $txData);
-            $insertedIds[] = $this->db->insert_id();
-            $totalQty += $jumlah;
+            $pemasokId = $inputPemasokId ?: (!empty($produk['pemasok_id']) ? (int)$produk['pemasok_id'] : null);
+            $pemasok = $pemasokId ? $this->db->get_where('pemasok', ['id' => $pemasokId])->row_array() : null;
 
-            $this->db->where('id', $produkId);
-            $this->db->set('stok', 'stok + ' . $jumlah, false);
-            $this->db->update('produk');
-
-            if ($batchId !== null) {
-                $this->db->where('id', $batchId);
-                $this->db->set('stok_saat_ini', 'stok_saat_ini + ' . $jumlah, false);
-                $this->db->update('batch');
+            if ($jumlahCacat > 0 && $tindakanCacat === 'retur') {
+                if (!$pemasok) {
+                    $this->db->trans_rollback();
+                    return [
+                        'status' => false,
+                        'message' => 'Baris #' . $rowNum . ' ("' . $produk['nama_produk'] . '"): pilih supplier tujuan retur untuk barang cacat.'
+                    ];
+                }
+                if ($alasanCacat === '') {
+                    $alasanCacat = 'Barang ditemukan cacat / rusak saat pengecekan QC penerimaan gudang.';
+                }
             }
 
-            $touchedProdukIds[$produkId] = true;
+            if ($jumlahBaik > 0) {
+                $hasAnyGoodQty = true;
+            }
+
+            $validatedRows[] = [
+                'produk' => $produk,
+                'produk_id' => $produkId,
+                'batch_id' => $batchId,
+                'jumlah_baik' => $jumlahBaik,
+                'jumlah_cacat' => $jumlahCacat,
+                'tindakan_cacat' => $tindakanCacat,
+                'pemasok_id' => $pemasok ? (int)$pemasok['id'] : null,
+                'nama_pemasok' => $pemasok ? $pemasok['nama_pemasok'] : null,
+                'alasan_cacat' => $alasanCacat
+            ];
+        }
+
+        // Generate GRN document number if any sellable stock enters warehouse
+        $noDokumen = $hasAnyGoodQty
+            ? (!empty($meta['no_dokumen']) ? $meta['no_dokumen'] : $this->generate_doc_number('masuk', $tanggal))
+            : null;
+
+        // Pre-assign one sequential RTR number per distinct supplier in this inbound shipment
+        $returNumberBySupplier = [];
+        $returDocsList = [];
+        foreach ($validatedRows as $row) {
+            if ($row['jumlah_cacat'] > 0 && $row['tindakan_cacat'] === 'retur' && $row['pemasok_id'] !== null) {
+                $sid = $row['pemasok_id'];
+                if (!isset($returNumberBySupplier[$sid])) {
+                    // Ensure sequential unique number even when multiple suppliers exist in same submit
+                    if (empty($returDocsList)) {
+                        $rtrNum = $this->Retur_model->generate_retur_number($tanggal);
+                    } else {
+                        $prevParts = explode('/', end($returDocsList));
+                        $nextSeq = ((int)end($prevParts)) + 1;
+                        $rtrNum = $prevParts[0] . '/' . $prevParts[1] . '/' . $prevParts[2] . '/' . str_pad($nextSeq, 4, '0', STR_PAD_LEFT);
+                    }
+                    $returNumberBySupplier[$sid] = $rtrNum;
+                    $returDocsList[] = $rtrNum;
+                }
+            }
+        }
+
+        $insertedIds = [];
+        $returIds = [];
+        $totalGoodQty = 0;
+        $totalReturQty = 0;
+        $totalTolakQty = 0;
+        $touchedProdukIds = [];
+
+        foreach ($validatedRows as $row) {
+            $produkId = $row['produk_id'];
+            $batchId = $row['batch_id'];
+            $jumlahBaik = $row['jumlah_baik'];
+            $jumlahCacat = $row['jumlah_cacat'];
+
+            // 1. Record sellable stock in (masuk)
+            if ($jumlahBaik > 0) {
+                $noteParts = [];
+                if ($catatanUmum !== '') {
+                    $noteParts[] = $catatanUmum;
+                }
+                if ($jumlahCacat > 0) {
+                    if ($row['tindakan_cacat'] === 'retur') {
+                        $rtrNo = $returNumberBySupplier[$row['pemasok_id']] ?? '';
+                        $noteParts[] = '[QC: ' . $jumlahBaik . ' baik diterima, ' . $jumlahCacat . ' cacat diretur ke ' . ($row['nama_pemasok'] ?? 'Supplier') . ' (' . $rtrNo . ')]';
+                    } else {
+                        $noteParts[] = '[QC: ' . $jumlahBaik . ' baik diterima, ' . $jumlahCacat . ' cacat ditolak/karantina' . ($row['alasan_cacat'] !== '' ? ' — ' . $row['alasan_cacat'] : '') . ']';
+                    }
+                } else {
+                    $noteParts[] = '[QC: Lolos Baik]';
+                }
+
+                $txData = [
+                    'no_dokumen' => $noDokumen,
+                    'produk_id' => $produkId,
+                    'batch_id' => $batchId,
+                    'user_id' => $userId,
+                    'tipe' => 'masuk',
+                    'jumlah' => $jumlahBaik,
+                    'catatan' => implode(' ', $noteParts),
+                    'scan_mode' => $scanMode,
+                    'tanggal' => $tanggal
+                ];
+                $this->db->insert($this->table, $txData);
+                $insertedIds[] = $this->db->insert_id();
+                $totalGoodQty += $jumlahBaik;
+
+                $this->db->where('id', $produkId);
+                $this->db->set('stok', 'stok + ' . $jumlahBaik, false);
+                $this->db->update('produk');
+
+                if ($batchId !== null) {
+                    $this->db->where('id', $batchId);
+                    $this->db->set('stok_saat_ini', 'stok_saat_ini + ' . $jumlahBaik, false);
+                    $this->db->update('batch');
+                }
+
+                $touchedProdukIds[$produkId] = true;
+            }
+
+            // 2. Record defective items returned to supplier (does NOT increase warehouse stock)
+            if ($jumlahCacat > 0 && $row['tindakan_cacat'] === 'retur' && $row['pemasok_id'] !== null) {
+                $noRetur = $returNumberBySupplier[$row['pemasok_id']];
+
+                $this->db->insert('retur_supplier', [
+                    'no_retur' => $noRetur,
+                    'no_dokumen_masuk' => $noDokumen,
+                    'produk_id' => $produkId,
+                    'batch_id' => $batchId,
+                    'pemasok_id' => $row['pemasok_id'],
+                    'user_id' => $userId,
+                    'jumlah_cacat' => $jumlahCacat,
+                    'alasan_cacat' => $row['alasan_cacat'],
+                    'status' => 'diproses',
+                    'tanggal' => $tanggal,
+                    'created_at' => $tanggal,
+                    'updated_at' => $tanggal
+                ]);
+                $returIds[] = $this->db->insert_id();
+                $totalReturQty += $jumlahCacat;
+
+                // Also log audit entry in stok_transaksi with tipe='retur' (stock unchanged)
+                $returNote = 'Retur QC ke ' . ($row['nama_pemasok'] ?? 'Supplier') . ': ' . $row['alasan_cacat'];
+                if ($noDokumen) {
+                    $returNote .= ' (Ref: ' . $noDokumen . ')';
+                }
+                $this->db->insert($this->table, [
+                    'no_dokumen' => $noRetur,
+                    'produk_id' => $produkId,
+                    'batch_id' => $batchId,
+                    'user_id' => $userId,
+                    'tipe' => 'retur',
+                    'jumlah' => $jumlahCacat,
+                    'catatan' => $returNote,
+                    'scan_mode' => $scanMode,
+                    'tanggal' => $tanggal
+                ]);
+            } elseif ($jumlahCacat > 0) {
+                $totalTolakQty += $jumlahCacat;
+            }
         }
 
         foreach (array_keys($touchedProdukIds) as $pid) {
@@ -361,21 +510,28 @@ class Stok_model extends MY_Model {
                 'ids' => $insertedIds,
                 'no_dokumen' => $noDokumen,
                 'count' => count($insertedIds),
-                'total_qty' => $totalQty
+                'total_qty' => $totalGoodQty,
+                'retur_docs' => $returDocsList,
+                'retur_ids' => $returIds,
+                'total_retur_qty' => $totalReturQty,
+                'total_tolak_qty' => $totalTolakQty
             ];
         }
 
-        return ['status' => false, 'message' => 'Terjadi kesalahan sistem saat menyimpan transaksi stok masuk.'];
+        return ['status' => false, 'message' => 'Terjadi kesalahan sistem saat menyimpan transaksi stok masuk & QC.'];
     }
 
     /**
-     * Record multi-item stock out (keluar) atomically under one Surat Jalan document number
-     * Includes cumulative anti-minus protection across duplicate products/batches in the same cart.
+     * Record multi-item stock out (keluar) atomically under one Surat Jalan document number.
+     * Enforces STRICT FIFO (rejects newer batch if an older batch still has remaining stock)
+     * and cumulative anti-minus protection across duplicate products/batches in the same cart.
      */
     public function record_keluar_multi(array $items, array $meta = []) {
         if (empty($items)) {
-            return ['status' => false, 'message' => 'Minimal harus ada 1 item produk untuk dikeluarkan.'];
+            return ['status' => false, 'message' => 'Minimal harus ada 1 item barang untuk dikeluarkan.'];
         }
+
+        $enforceFifo = isset($meta['enforce_fifo']) ? (bool)$meta['enforce_fifo'] : true;
 
         $this->db->trans_start();
 
@@ -391,7 +547,7 @@ class Stok_model extends MY_Model {
 
             if ($produkId <= 0 || $jumlah <= 0) {
                 $this->db->trans_rollback();
-                return ['status' => false, 'message' => 'Baris barang #' . ($idx + 1) . ' tidak valid (produk dan jumlah minimal 1).'];
+                return ['status' => false, 'message' => 'Baris barang #' . ($idx + 1) . ' tidak valid (barang dan jumlah minimal 1).'];
             }
 
             $prodTotals[$produkId] = ($prodTotals[$produkId] ?? 0) + $jumlah;
@@ -406,12 +562,13 @@ class Stok_model extends MY_Model {
             ];
         }
 
-        // 2. Check product stock availability cumulatively
+        // 2. Check product stock availability cumulatively & cache product records
+        $productMap = [];
         foreach ($prodTotals as $pid => $reqTotal) {
             $produk = $this->db->get_where('produk', ['id' => $pid])->row_array();
             if (!$produk) {
                 $this->db->trans_rollback();
-                return ['status' => false, 'message' => 'Salah satu produk yang dipilih tidak ditemukan.'];
+                return ['status' => false, 'message' => 'Salah satu barang yang dipilih tidak ditemukan.'];
             }
             if ((int)$produk['stok'] < $reqTotal) {
                 $this->db->trans_rollback();
@@ -420,16 +577,22 @@ class Stok_model extends MY_Model {
                     'message' => 'Stok "' . $produk['nama_produk'] . '" tidak mencukupi (diminta: ' . $reqTotal . ' unit, tersedia: ' . (int)$produk['stok'] . ' unit).'
                 ];
             }
+            $productMap[$pid] = $produk;
         }
 
-        // 3. Check batch stock availability cumulatively & verify product ownership
+        // 3. Check batch ownership & cumulative stock availability
+        $batchMap = [];
         foreach ($normalized as $idx => $row) {
             if ($row['batch_id'] !== null) {
-                $batch = $this->db->get_where('batch', ['id' => $row['batch_id']])->row_array();
-                if (!$batch || (int)$batch['produk_id'] !== $row['produk_id']) {
-                    $this->db->trans_rollback();
-                    return ['status' => false, 'message' => 'Batch pada baris #' . ($idx + 1) . ' tidak valid atau tidak cocok dengan produknya.'];
+                if (!isset($batchMap[$row['batch_id']])) {
+                    $batch = $this->db->get_where('batch', ['id' => $row['batch_id']])->row_array();
+                    if (!$batch || (int)$batch['produk_id'] !== $row['produk_id']) {
+                        $this->db->trans_rollback();
+                        return ['status' => false, 'message' => 'Batch pada baris #' . ($idx + 1) . ' tidak valid atau tidak cocok dengan barangnya.'];
+                    }
+                    $batchMap[$row['batch_id']] = $batch;
                 }
+                $batch = $batchMap[$row['batch_id']];
                 $reqBatch = $batchTotals[$row['batch_id']];
                 if ((int)$batch['stok_saat_ini'] < $reqBatch) {
                     $this->db->trans_rollback();
@@ -441,7 +604,82 @@ class Stok_model extends MY_Model {
             }
         }
 
-        // 4. Execute insertions & deductions atomically under one no_dokumen
+        // 4. STRICT FIFO ENFORCEMENT (Sequential simulation across cart rows)
+        if ($enforceFifo) {
+            $fifoBatchesByProduct = [];
+            $simBatchStock = [];
+
+            foreach (array_keys($prodTotals) as $pid) {
+                $activeBatches = $this->db
+                    ->where('produk_id', $pid)
+                    ->where('stok_saat_ini >', 0)
+                    ->order_by('tanggal_masuk', 'ASC')
+                    ->order_by('id', 'ASC')
+                    ->get('batch')
+                    ->result_array();
+
+                $fifoBatchesByProduct[$pid] = $activeBatches;
+                foreach ($activeBatches as $b) {
+                    $simBatchStock[(int)$b['id']] = (int)$b['stok_saat_ini'];
+                }
+            }
+
+            foreach ($normalized as $idx => $row) {
+                $pid = $row['produk_id'];
+                $activeList = $fifoBatchesByProduct[$pid] ?? [];
+                if (empty($activeList)) {
+                    // Product has no active tracked batches (loose/free stock) -> allowed
+                    continue;
+                }
+
+                // Find the current oldest batch that still has simulated remaining stock > 0
+                $oldestBatch = null;
+                foreach ($activeList as $candidate) {
+                    if (($simBatchStock[(int)$candidate['id']] ?? 0) > 0) {
+                        $oldestBatch = $candidate;
+                        break;
+                    }
+                }
+
+                if ($oldestBatch === null) {
+                    continue;
+                }
+
+                $prodName = $productMap[$pid]['nama_produk'] ?? 'Barang';
+                $oldestRemain = $simBatchStock[(int)$oldestBatch['id']];
+                $oldestDate = !empty($oldestBatch['tanggal_masuk']) ? $oldestBatch['tanggal_masuk'] : '-';
+                $oldestRak = !empty($oldestBatch['lokasi_rak']) ? ' · Rak ' . $oldestBatch['lokasi_rak'] : '';
+
+                // Reject if user bypassed batch selection when older tracked batch exists
+                if ($row['batch_id'] === null) {
+                    $this->db->trans_rollback();
+                    return [
+                        'status' => false,
+                        'code' => 'FIFO_VIOLATION',
+                        'message' => 'Gagal (Wajib FIFO)! Untuk "' . $prodName . '", Anda wajib mengeluarkan batch yang lebih dulu masuk: ' . $oldestBatch['nomor_batch'] . ' (Masuk: ' . $oldestDate . ', Sisa: ' . $oldestRemain . ' unit' . $oldestRak . ').'
+                    ];
+                }
+
+                $selectedBatch = $batchMap[$row['batch_id']];
+                $isNewerDate = strcmp((string)$selectedBatch['tanggal_masuk'], (string)$oldestBatch['tanggal_masuk']) > 0;
+                $isSameDateNewerId = ((string)$selectedBatch['tanggal_masuk'] === (string)$oldestBatch['tanggal_masuk']) && ((int)$selectedBatch['id'] > (int)$oldestBatch['id']);
+
+                if ($isNewerDate || $isSameDateNewerId) {
+                    $selDate = !empty($selectedBatch['tanggal_masuk']) ? $selectedBatch['tanggal_masuk'] : '-';
+                    $this->db->trans_rollback();
+                    return [
+                        'status' => false,
+                        'code' => 'FIFO_VIOLATION',
+                        'message' => 'Transaksi DITOLAK (Pelanggaran FIFO)! Barang baru pada batch ' . $selectedBatch['nomor_batch'] . ' (Masuk: ' . $selDate . ') tidak boleh dikeluarkan karena batch lebih lama ' . $oldestBatch['nomor_batch'] . ' (Masuk: ' . $oldestDate . ', Sisa: ' . $oldestRemain . ' unit' . $oldestRak . ') masih tersedia. Prioritaskan barang yang lebih dulu masuk!'
+                    ];
+                }
+
+                // Deduct from simulated stock so exhausting oldest batch unlocks the next batch in same cart
+                $simBatchStock[(int)$row['batch_id']] -= $row['jumlah'];
+            }
+        }
+
+        // 5. Execute insertions & deductions atomically under one no_dokumen
         $tanggal = $meta['tanggal'] ?? date('Y-m-d H:i:s');
         $noDokumen = !empty($meta['no_dokumen']) ? $meta['no_dokumen'] : $this->generate_doc_number('keluar', $tanggal);
         $userId = $meta['user_id'] ?? null;

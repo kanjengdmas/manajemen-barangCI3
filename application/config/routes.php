@@ -138,6 +138,10 @@ $route['stok/masuk'] = 'Stok/masuk';
 $route['stok/keluar'] = 'Stok/keluar';
 $route['stok/opname'] = 'Stok/opname';
 $route['stok/opname_store'] = 'Stok/opname_store';
+$route['stok/retur'] = 'Stok/retur';
+$route['stok/retur/status'] = 'Stok/retur_status';
+$route['stok/surat_retur'] = 'Stok/surat_retur';
+$route['stok/surat_retur/(:num)'] = 'Stok/surat_retur/$1';
 $route['stok/bukti'] = 'Stok/bukti';
 $route['stok/bukti/(:num)'] = 'Stok/bukti/$1';
 $route['api/stok/history'] = 'api/Stok/history';
@@ -146,6 +150,13 @@ $route['api/stok/export/excel'] = 'api/Stok/export_excel';
 $route['api/stok/export/pdf'] = 'api/Stok/export_pdf';
 $route['api/batch/export/excel'] = 'api/Batch/export_excel';
 $route['api/produk/export/excel'] = 'api/Produk/export_excel';
+
+// Quality Check (QC) & Retur Supplier
+$route['qc'] = 'Qc/index';
+$route['qc/store'] = 'Qc/store';
+$route['qc/retur-status'] = 'Qc/retur_status';
+$route['qc/surat_retur'] = 'Qc/surat_retur';
+$route['qc/surat_retur/(:num)'] = 'Qc/surat_retur/$1';
 
 // Scanner & Laporan
 $route['scan'] = 'Scanner/index';

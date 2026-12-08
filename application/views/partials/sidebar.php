@@ -108,6 +108,15 @@
                 </a>
             </li>
             <li>
+                <a href="<?= site_url('qc'); ?>" class="sidebar-nav-link <?= (isset($active_menu) && in_array($active_menu, ['qc', 'stok_retur'])) ? 'active' : ''; ?>">
+                    <div class="sidebar-nav-link-content">
+                        <span class="sidebar-nav-icon"><i class="bi bi-clipboard2-pulse text-blue-500"></i></span>
+                        <span class="sidebar-nav-label">Quality Check (QC)</span>
+                    </div>
+                    <span class="sidebar-pill pill-fifo">QC</span>
+                </a>
+            </li>
+            <li>
                 <a href="<?= site_url('scan'); ?>" class="sidebar-nav-link <?= (isset($active_menu) && $active_menu === 'scan') ? 'active' : ''; ?>">
                     <div class="sidebar-nav-link-content">
                         <span class="sidebar-nav-icon"><i class="bi bi-qr-code-scan"></i></span>

@@ -48,6 +48,7 @@
                     <option value="masuk">Stok Masuk (IN)</option>
                     <option value="keluar">Stok Keluar (OUT)</option>
                     <option value="penyesuaian">Stock Opname (Penyesuaian)</option>
+                    <option value="retur">Retur Barang Cacat (QC)</option>
                 </select>
             </div>
             <button type="button" class="mb-btn mb-btn-sm mb-btn-brand px-3 h-9 rounded-lg" onclick="loadStockHistory()">
@@ -210,17 +211,18 @@ function loadStockHistory() {
             res.data.forEach((item, index) => {
                 const isMasuk = item.tipe === 'masuk';
                 const isOpname = item.tipe === 'penyesuaian';
-                const badgeClass = isMasuk ? 'badge-soft-success' : (isOpname ? 'badge-soft-warning' : 'badge-soft-danger');
-                const dotClass = isMasuk ? 'dot-success' : (isOpname ? 'dot-warning' : 'dot-danger');
-                const icon = isMasuk ? 'bi-arrow-down-left' : (isOpname ? 'bi-clipboard2-check' : 'bi-arrow-up-right');
+                const isRetur = item.tipe === 'retur';
+                const badgeClass = isMasuk ? 'badge-soft-success' : (isOpname ? 'badge-soft-warning' : (isRetur ? 'badge-soft-primary' : 'badge-soft-danger'));
+                const dotClass = isMasuk ? 'dot-success' : (isOpname ? 'dot-warning' : (isRetur ? 'dot-info' : 'dot-danger'));
+                const icon = isMasuk ? 'bi-arrow-down-left' : (isOpname ? 'bi-clipboard2-check' : (isRetur ? 'bi-arrow-return-left' : 'bi-arrow-up-right'));
                 const qtyNum = Number(item.jumlah) || 0;
                 const formattedQty = isOpname
                     ? `${qtyNum > 0 ? '+' : ''}${qtyNum.toLocaleString()}`
-                    : `${isMasuk ? '+' : '-'}${Math.abs(qtyNum).toLocaleString()}`;
+                    : (isRetur ? `${Math.abs(qtyNum).toLocaleString()} (Retur)` : `${isMasuk ? '+' : '-'}${Math.abs(qtyNum).toLocaleString()}`);
                 const qtyColor = isOpname
                     ? (qtyNum > 0 ? 'text-emerald-500' : (qtyNum < 0 ? 'text-red-500' : 'text-ink-secondary'))
-                    : (isMasuk ? 'text-emerald-500' : 'text-red-500');
-                const iconClass = isMasuk ? 'in' : (isOpname ? 'bg-amber-500/15 text-amber-500 border border-amber-500/25' : 'out');
+                    : (isMasuk ? 'text-emerald-500' : (isRetur ? 'text-orange-500' : 'text-red-500'));
+                const iconClass = isMasuk ? 'in' : (isOpname ? 'bg-amber-500/15 text-amber-500 border border-amber-500/25' : (isRetur ? 'bg-orange-500/15 text-orange-500 border border-orange-500/25' : 'out'));
                 const qtyClass = isOpname
                     ? (qtyNum > 0 ? 'in' : (qtyNum < 0 ? 'out' : 'bg-raised text-ink-secondary'))
                     : (isMasuk ? 'in' : 'out');
@@ -228,12 +230,16 @@ function loadStockHistory() {
                 const docBadge = item.no_dokumen
                     ? `<div class="mb-0.5 flex items-center gap-1 flex-wrap"><span class="font-mono font-bold text-[0.72rem] text-ink">${escapeHtmlStok(item.no_dokumen)}</span>${Number(item.doc_item_count) > 1 ? `<span class="badge-soft badge-soft-primary font-mono text-[0.64rem] px-1.5 py-0">${item.doc_item_count} item</span>` : ''}</div>`
                     : '';
-                const printUrl = item.no_dokumen
-                    ? `${window.BASE_URL}stok/bukti?doc=${encodeURIComponent(item.no_dokumen)}`
-                    : `${window.BASE_URL}stok/bukti/${item.id}`;
-                const printTitle = Number(item.doc_item_count) > 1
-                    ? `Cetak 1 Surat Gabungan (${item.doc_item_count} item — ${item.no_dokumen})`
-                    : 'Cetak Bukti Serah Terima / Surat Jalan';
+                const printUrl = isRetur && item.no_dokumen
+                    ? `${window.BASE_URL}stok/surat_retur?doc=${encodeURIComponent(item.no_dokumen)}`
+                    : (item.no_dokumen
+                        ? `${window.BASE_URL}stok/bukti?doc=${encodeURIComponent(item.no_dokumen)}`
+                        : `${window.BASE_URL}stok/bukti/${item.id}`);
+                const printTitle = isRetur
+                    ? `Cetak Surat Retur Supplier (${item.no_dokumen || ''})`
+                    : (Number(item.doc_item_count) > 1
+                        ? `Cetak 1 Surat Gabungan (${item.doc_item_count} item — ${item.no_dokumen})`
+                        : 'Cetak Bukti Serah Terima / Surat Jalan');
 
                 html += `
                     <tr>

@@ -127,7 +127,7 @@ CREATE TABLE `stok_transaksi` (
     `produk_id` INT UNSIGNED NOT NULL,
     `batch_id` INT UNSIGNED DEFAULT NULL,
     `user_id` INT UNSIGNED DEFAULT NULL,
-    `tipe` ENUM('masuk', 'keluar', 'penyesuaian') NOT NULL,
+    `tipe` ENUM('masuk', 'keluar', 'penyesuaian', 'retur') NOT NULL,
     `jumlah` INT NOT NULL,
     `catatan` TEXT DEFAULT NULL,
     `scan_mode` VARCHAR(50) DEFAULT 'manual',
@@ -155,6 +155,71 @@ CREATE TABLE `sisa_stok` (
     `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT `fk_sisa_stok_produk` FOREIGN KEY (`produk_id`)
         REFERENCES `produk` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -----------------------------------------------------------------------------
+-- 11. Table: retur_supplier (Retur Barang Cacat Hasil QC ke Pemasok)
+-- -----------------------------------------------------------------------------
+DROP TABLE IF EXISTS `retur_supplier`;
+CREATE TABLE `retur_supplier` (
+    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `no_retur` VARCHAR(60) NOT NULL,
+    `no_dokumen_masuk` VARCHAR(60) DEFAULT NULL,
+    `produk_id` INT UNSIGNED NOT NULL,
+    `batch_id` INT UNSIGNED DEFAULT NULL,
+    `pemasok_id` INT UNSIGNED DEFAULT NULL,
+    `user_id` INT UNSIGNED DEFAULT NULL,
+    `jumlah_cacat` INT NOT NULL,
+    `alasan_cacat` TEXT NOT NULL,
+    `status` ENUM('diproses', 'dikembalikan', 'selesai') NOT NULL DEFAULT 'diproses',
+    `tanggal` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX `idx_retur_no_retur` (`no_retur`),
+    INDEX `idx_retur_pemasok` (`pemasok_id`),
+    INDEX `idx_retur_produk` (`produk_id`),
+    INDEX `idx_retur_status` (`status`),
+    CONSTRAINT `fk_retur_produk` FOREIGN KEY (`produk_id`)
+        REFERENCES `produk` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT `fk_retur_batch` FOREIGN KEY (`batch_id`)
+        REFERENCES `batch` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+    CONSTRAINT `fk_retur_pemasok` FOREIGN KEY (`pemasok_id`)
+        REFERENCES `pemasok` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+    CONSTRAINT `fk_retur_user` FOREIGN KEY (`user_id`)
+        REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -----------------------------------------------------------------------------
+-- 12. Table: qc_inspeksi (Riwayat Quality Check Barang Gudang)
+-- -----------------------------------------------------------------------------
+DROP TABLE IF EXISTS `qc_inspeksi`;
+CREATE TABLE `qc_inspeksi` (
+    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `no_qc` VARCHAR(60) NOT NULL,
+    `produk_id` INT UNSIGNED NOT NULL,
+    `batch_id` INT UNSIGNED DEFAULT NULL,
+    `pemasok_id` INT UNSIGNED DEFAULT NULL,
+    `user_id` INT UNSIGNED DEFAULT NULL,
+    `jumlah_diperiksa` INT NOT NULL,
+    `jumlah_baik` INT NOT NULL DEFAULT 0,
+    `jumlah_cacat` INT NOT NULL DEFAULT 0,
+    `hasil` ENUM('lolos', 'cacat_retur', 'cacat_karantina') NOT NULL DEFAULT 'lolos',
+    `no_retur` VARCHAR(60) DEFAULT NULL,
+    `catatan_qc` TEXT DEFAULT NULL,
+    `tanggal` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX `idx_qc_no_qc` (`no_qc`),
+    INDEX `idx_qc_produk` (`produk_id`),
+    INDEX `idx_qc_hasil` (`hasil`),
+    INDEX `idx_qc_no_retur` (`no_retur`),
+    CONSTRAINT `fk_qc_produk` FOREIGN KEY (`produk_id`)
+        REFERENCES `produk` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT `fk_qc_batch` FOREIGN KEY (`batch_id`)
+        REFERENCES `batch` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+    CONSTRAINT `fk_qc_pemasok` FOREIGN KEY (`pemasok_id`)
+        REFERENCES `pemasok` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+    CONSTRAINT `fk_qc_user` FOREIGN KEY (`user_id`)
+        REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- -----------------------------------------------------------------------------

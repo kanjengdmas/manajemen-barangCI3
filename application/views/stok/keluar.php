@@ -1,16 +1,25 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
 
 <div class="max-w-4xl mx-auto">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <div>
-            <h2 class="text-xl sm:text-2xl font-bold mb-1 text-ink">Pencatatan Stok Keluar (Multi-Item &amp; FIFO)</h2>
+            <h2 class="text-xl sm:text-2xl font-bold mb-1 text-ink">Pencatatan Stok Keluar (FIFO Wajib &amp; Multi-Item)</h2>
             <p class="text-ink-muted text-xs sm:text-sm mb-0">
-                Keluarkan satu atau beberapa produk sekaligus dengan rekomendasi batch tertua (FIFO) — otomatis tergabung dalam <strong>1 Surat Jalan</strong>.
+                Pengeluaran barang memprioritaskan <strong>batch yang lebih dulu masuk (Strict FIFO)</strong> — otomatis tergabung dalam <strong>1 Surat Jalan</strong>.
             </p>
         </div>
         <a href="<?= site_url('stok'); ?>" class="mb-btn mb-btn-sm mb-btn-outline self-start sm:self-auto">
             <i class="bi bi-arrow-left"></i> Kembali ke Riwayat
         </a>
+    </div>
+
+    <!-- Strict FIFO Policy Notice -->
+    <div class="mb-alert mb-alert-warning mb-5 text-xs">
+        <i class="bi bi-shield-lock-fill text-lg shrink-0"></i>
+        <div>
+            <strong class="block mb-0.5">Aturan FIFO Ketat Aktif (Prioritas Barang Lama)</strong>
+            Sistem <strong>memaksa</strong> pengeluaran dari batch yang paling awal masuk gudang. Jika Anda memaksa memilih batch/barang yang lebih baru padahal batch lama masih memiliki stok, <strong>transaksi akan otomatis ditolak (gagal)</strong>. Untuk mengeluarkan lebih dari sisa batch lama, habiskan dulu batch tertua di Baris #1 lalu tambahkan batch berikutnya di Baris #2.
+        </div>
     </div>
 
     <div class="mb-card p-5 sm:p-6">
@@ -58,7 +67,7 @@
     </div>
 </div>
 
-<!-- Template Option Produk -->
+<!-- Template Option Barang -->
 <template id="keluar-product-options">
     <option value="">-- Pilih Barang --</option>
     <?php foreach ($products as $p): ?>
@@ -70,6 +79,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('formStokKeluar');
     const container = document.getElementById('keluar-items-container');
     const addBtn = document.getElementById('btn-add-keluar-row');
     const summaryBadge = document.getElementById('keluar-summary-badge');
@@ -78,9 +88,21 @@ document.addEventListener('DOMContentLoaded', function() {
     const prefillProdukId = <?= (int)($prefill_produk_id ?? 0); ?>;
     const prefillBatchId = <?= (int)($prefill_batch_id ?? 0); ?>;
 
-    function updateSummaryAndValidation() {
-        const rows = container.querySelectorAll('.mutation-item-row');
+    // Cache loaded active FIFO batches per product ID
+    const batchesCache = {};
+
+    function evaluateAllRows() {
+        const rows = Array.from(container.querySelectorAll('.mutation-item-row'));
         let totalUnits = 0;
+        let firstViolationMessage = null;
+
+        // Build simulated remaining stock map per batch ID for sequential FIFO checking
+        const simBatchStock = {};
+        Object.values(batchesCache).forEach(list => {
+            list.forEach(b => {
+                simBatchStock[String(b.id)] = Number(b.stok_saat_ini) || 0;
+            });
+        });
 
         rows.forEach((row, idx) => {
             const titleEl = row.querySelector('.row-number-label');
@@ -92,17 +114,22 @@ document.addEventListener('DOMContentLoaded', function() {
             const batchSelect = row.querySelector('.select-batch');
             const qtyInput = row.querySelector('.input-jumlah');
             const warnEl = row.querySelector('.stock-warning');
+            const fifoErrBox = row.querySelector('.fifo-violation-box');
+            const fifoErrMsg = row.querySelector('.fifo-violation-msg');
+            const btnFixFifo = row.querySelector('.btn-fix-fifo');
 
+            const prodId = prodSelect.value;
+            const batchId = batchSelect.value;
             const qty = parseInt(qtyInput?.value || '0', 10);
             if (!isNaN(qty) && qty > 0) totalUnits += qty;
 
-            // Check per-row available stock (batch limit if chosen, else product limit)
+            // 1. Stock limit check
             const prodOpt = prodSelect.options[prodSelect.selectedIndex];
             const prodMax = prodOpt && prodOpt.dataset.stock ? parseInt(prodOpt.dataset.stock, 10) : null;
             const batchOpt = batchSelect.options[batchSelect.selectedIndex];
             const batchMax = batchOpt && batchOpt.dataset.stock ? parseInt(batchOpt.dataset.stock, 10) : null;
-
             const limit = batchMax !== null ? batchMax : prodMax;
+
             if (warnEl) {
                 if (limit !== null && qty > limit) {
                     warnEl.textContent = `Melebihi stok tersedia (maks. ${limit} unit)!`;
@@ -111,11 +138,67 @@ document.addEventListener('DOMContentLoaded', function() {
                     warnEl.classList.add('hidden');
                 }
             }
+
+            // 2. Strict FIFO sequential validation
+            fifoErrBox.classList.add('hidden');
+            if (prodId && batchesCache[prodId] && batchesCache[prodId].length > 0) {
+                const activeList = batchesCache[prodId];
+                const oldest = activeList.find(b => (simBatchStock[String(b.id)] || 0) > 0);
+
+                if (oldest) {
+                    const oldestRemain = simBatchStock[String(oldest.id)] || 0;
+                    let violationMsg = null;
+
+                    if (!batchId) {
+                        violationMsg = `Wajib pilih batch tertua ${oldest.nomor_batch} (Masuk: ${oldest.tanggal_masuk || '-'}, Sisa: ${oldestRemain} unit) — tidak boleh melewati antrean FIFO!`;
+                    } else if (String(batchId) !== String(oldest.id)) {
+                        const selObj = activeList.find(b => String(b.id) === String(batchId));
+                        const isNewer = selObj && (
+                            String(selObj.tanggal_masuk || '') > String(oldest.tanggal_masuk || '') ||
+                            (String(selObj.tanggal_masuk || '') === String(oldest.tanggal_masuk || '') && Number(selObj.id) > Number(oldest.id))
+                        );
+                        if (isNewer) {
+                            violationMsg = `Pelanggaran FIFO! Batch lebih baru (${selObj.nomor_batch}, masuk ${selObj.tanggal_masuk || '-'}) DITOLAK karena batch lama ${oldest.nomor_batch} (masuk ${oldest.tanggal_masuk || '-'}, sisa ${oldestRemain} unit) masih tersedia. Prioritaskan barang lama!`;
+                        }
+                    }
+
+                    if (violationMsg) {
+                        fifoErrMsg.textContent = violationMsg;
+                        fifoErrBox.classList.remove('hidden');
+                        if (!firstViolationMessage) firstViolationMessage = `Baris #${idx + 1}: ${violationMsg}`;
+                        btnFixFifo.onclick = function() {
+                            batchSelect.value = String(oldest.id);
+                            syncChipActiveState(row, String(oldest.id));
+                            evaluateAllRows();
+                        };
+                    } else if (batchId) {
+                        // Valid FIFO deduction in simulation
+                        simBatchStock[String(batchId)] = Math.max(0, (simBatchStock[String(batchId)] || 0) - (isNaN(qty) ? 0 : qty));
+                    }
+                }
+            }
         });
 
         if (summaryBadge) {
             summaryBadge.textContent = `${rows.length} barang · ${totalUnits.toLocaleString()} unit`;
         }
+
+        return firstViolationMessage;
+    }
+
+    function syncChipActiveState(row, selectedBatchId) {
+        const recList = row.querySelector('.fifo-rec-list');
+        if (!recList) return;
+        recList.querySelectorAll('button[data-batch-id]').forEach(btn => {
+            const isSel = btn.getAttribute('data-batch-id') === String(selectedBatchId);
+            const isOldest = btn.getAttribute('data-oldest') === '1';
+            btn.classList.remove('mb-btn-success', 'mb-btn-danger', 'mb-btn-outline-dark');
+            if (isSel) {
+                btn.classList.add(isOldest ? 'mb-btn-success' : 'mb-btn-danger');
+            } else {
+                btn.classList.add('mb-btn-outline-dark');
+            }
+        });
     }
 
     function loadBatchesKeluarForRow(row, selectedBatchId = 0) {
@@ -131,49 +214,58 @@ document.addEventListener('DOMContentLoaded', function() {
 
         if (!prodId) {
             batchSelect.innerHTML = '<option value="">-- Tanpa Batch Spesifik / Stok Bebas --</option>';
-            updateSummaryAndValidation();
+            evaluateAllRows();
             return;
         }
 
         fetch(window.BASE_URL + 'api/batch/recommendations?produk_id=' + encodeURIComponent(prodId))
             .then(res => res.json())
             .then(res => {
-                let html = '<option value="">-- Tanpa Batch Spesifik / Stok Bebas --</option>';
-                if (res.status && res.data && res.data.length > 0) {
+                const list = (res.status && Array.isArray(res.data)) ? res.data : [];
+                batchesCache[prodId] = list;
+
+                let html = '';
+                if (list.length === 0) {
+                    html = '<option value="">-- Tanpa Batch Spesifik / Stok Bebas --</option>';
+                } else {
+                    html = '<option value="">-- Pilih Batch (Wajib FIFO Tertua) --</option>';
                     recBox.classList.remove('hidden');
-                    res.data.forEach((b, idx) => {
+                    const oldestCode = list[0].nomor_batch;
+
+                    list.forEach((b, idx) => {
                         const isFirst = idx === 0;
                         const isSelected = selectedBatchId > 0
                             ? (Number(b.id) === Number(selectedBatchId))
                             : isFirst;
                         const tglStr = b.tanggal_masuk ? ' | Masuk: ' + b.tanggal_masuk : '';
                         const rakStr = b.lokasi_rak ? ' | Rak: ' + b.lokasi_rak : '';
-                        const fifoTag = isFirst ? '⭐ [FIFO] ' : '';
+                        const fifoTag = isFirst
+                            ? '★ [WAJIB FIFO - TERTUA] '
+                            : `🔒 [Lebih Baru — Habiskan ${oldestCode} Dulu] `;
+
                         html += `<option value="${b.id}" data-stock="${b.stok_saat_ini}" ${isSelected ? 'selected' : ''}>${fifoTag}${b.nomor_batch} (Sisa: ${b.stok_saat_ini} unit${tglStr}${rakStr})</option>`;
 
                         const chip = document.createElement('button');
                         chip.type = 'button';
-                        chip.className = `mb-btn mb-btn-sm ${isSelected ? 'mb-btn-danger' : 'mb-btn-outline-dark'} flex-col !items-start text-left py-1 px-2.5 text-xs`;
-                        chip.innerHTML = `<div>${isFirst ? '★ ' : ''}<span class="font-bold font-mono">${b.nomor_batch}</span> (${b.stok_saat_ini} unit)</div>${b.tanggal_masuk ? '<small class="block whitespace-nowrap opacity-80 font-normal text-[0.68rem]">Masuk: ' + b.tanggal_masuk + (b.lokasi_rak ? ' · Rak: ' + b.lokasi_rak : '') + '</small>' : ''}`;
+                        chip.setAttribute('data-batch-id', String(b.id));
+                        chip.setAttribute('data-oldest', isFirst ? '1' : '0');
+                        chip.className = `mb-btn mb-btn-sm ${isSelected ? (isFirst ? 'mb-btn-success' : 'mb-btn-danger') : 'mb-btn-outline-dark'} flex-col !items-start text-left py-1 px-2.5 text-xs`;
+                        chip.innerHTML = `<div>${isFirst ? '★ WAJIB: ' : '🔒 Baru: '}<span class="font-bold font-mono">${b.nomor_batch}</span> (${b.stok_saat_ini} unit)</div>${b.tanggal_masuk ? '<small class="block whitespace-nowrap opacity-85 font-normal text-[0.68rem]">Masuk: ' + b.tanggal_masuk + (b.lokasi_rak ? ' · Rak: ' + b.lokasi_rak : '') + '</small>' : ''}`;
                         chip.onclick = function() {
-                            batchSelect.value = b.id;
-                            recList.querySelectorAll('button').forEach(btn => {
-                                btn.classList.remove('mb-btn-danger');
-                                btn.classList.add('mb-btn-outline-dark');
-                            });
-                            chip.classList.remove('mb-btn-outline-dark');
-                            chip.classList.add('mb-btn-danger');
-                            updateSummaryAndValidation();
+                            batchSelect.value = String(b.id);
+                            syncChipActiveState(row, String(b.id));
+                            evaluateAllRows();
                         };
                         recList.appendChild(chip);
                     });
                 }
+
                 batchSelect.innerHTML = html;
-                updateSummaryAndValidation();
+                evaluateAllRows();
             })
             .catch(() => {
                 batchSelect.innerHTML = '<option value="">-- Tanpa Batch Spesifik / Stok Bebas --</option>';
-                updateSummaryAndValidation();
+                evaluateAllRows();
             });
     }
 
@@ -195,7 +287,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     </select>
                 </div>
                 <div class="md:col-span-5">
-                    <label class="mb-label">Batch Pengeluaran (Auto-FIFO)</label>
+                    <label class="mb-label">Batch Pengeluaran (Wajib FIFO)</label>
                     <select name="batch_id[]" class="mb-select select-batch">
                         <option value="">-- Tanpa Batch Spesifik / Stok Bebas --</option>
                     </select>
@@ -206,12 +298,27 @@ document.addEventListener('DOMContentLoaded', function() {
                     <div class="text-[0.7rem] text-red-500 mt-1 hidden stock-warning"></div>
                 </div>
             </div>
-            <!-- Per-row FIFO Recommendation Chips -->
+
+            <!-- Strict FIFO Violation Banner -->
+            <div class="mt-3 hidden fifo-violation-box">
+                <div class="rounded-lg p-3 border flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                     style="background-color: var(--mb-danger-subtle); border-color: rgba(220, 38, 38, 0.45);">
+                    <div class="flex items-start gap-2 text-xs text-red-600 dark:text-red-400">
+                        <i class="bi bi-x-octagon-fill text-base shrink-0 mt-0.5"></i>
+                        <span class="fifo-violation-msg font-semibold"></span>
+                    </div>
+                    <button type="button" class="mb-btn mb-btn-sm mb-btn-success shrink-0 btn-fix-fifo">
+                        <i class="bi bi-check2-circle"></i> Pilih Batch Tertua
+                    </button>
+                </div>
+            </div>
+
+            <!-- Per-row FIFO Batch Queue Chips -->
             <div class="mt-3 hidden fifo-rec-box">
                 <div class="rounded-lg p-3 border" style="background-color: var(--mb-warning-subtle); border-color: rgba(245, 158, 11, 0.3);">
                     <div class="flex items-center gap-1.5 mb-2 text-xs font-bold text-ink">
                         <i class="bi bi-clock-history text-amber-500"></i>
-                        <span>Rekomendasi Batch Tertua (FIFO):</span>
+                        <span>Antrean Batch FIFO (Wajib Keluarkan Paling Lama Dulu):</span>
                     </div>
                     <div class="flex flex-wrap gap-1.5 fifo-rec-list"></div>
                 </div>
@@ -224,11 +331,14 @@ document.addEventListener('DOMContentLoaded', function() {
         const removeBtn = row.querySelector('.btn-remove-row');
 
         prodSelect.addEventListener('change', () => loadBatchesKeluarForRow(row));
-        batchSelect.addEventListener('change', updateSummaryAndValidation);
-        qtyInput.addEventListener('input', updateSummaryAndValidation);
+        batchSelect.addEventListener('change', () => {
+            syncChipActiveState(row, batchSelect.value);
+            evaluateAllRows();
+        });
+        qtyInput.addEventListener('input', evaluateAllRows);
         removeBtn.addEventListener('click', () => {
             row.remove();
-            updateSummaryAndValidation();
+            evaluateAllRows();
         });
 
         container.appendChild(row);
@@ -238,8 +348,29 @@ document.addEventListener('DOMContentLoaded', function() {
             loadBatchesKeluarForRow(row, initBatchId);
         }
 
-        updateSummaryAndValidation();
+        evaluateAllRows();
         return row;
+    }
+
+    // Intercept form submit if FIFO violation exists (double-protected with backend enforcement!)
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const violation = evaluateAllRows();
+            if (violation) {
+                e.preventDefault();
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Transaksi Ditolak (Wajib FIFO)',
+                        text: violation,
+                        confirmButtonColor: '#dc2626',
+                        confirmButtonText: 'Mengerti, Prioritaskan Barang Lama'
+                    });
+                } else {
+                    alert(violation);
+                }
+            }
+        });
     }
 
     addBtn.addEventListener('click', () => {

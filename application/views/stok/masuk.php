@@ -8,9 +8,14 @@
                 Catat satu atau beberapa barang masuk sekaligus — otomatis tergabung dalam <strong>1 Surat Bukti Penerimaan (GRN)</strong>.
             </p>
         </div>
-        <a href="<?= site_url('stok'); ?>" class="mb-btn mb-btn-sm mb-btn-outline self-start sm:self-auto">
-            <i class="bi bi-arrow-left"></i> Kembali ke Riwayat
-        </a>
+        <div class="flex items-center gap-2 self-start sm:self-auto">
+            <a href="<?= site_url('qc'); ?>" class="mb-btn mb-btn-sm mb-btn-outline-warning" title="Buka fitur Quality Check & Retur Barang Cacat">
+                <i class="bi bi-clipboard2-pulse"></i> Quality Check (QC)
+            </a>
+            <a href="<?= site_url('stok'); ?>" class="mb-btn mb-btn-sm mb-btn-outline">
+                <i class="bi bi-arrow-left"></i> Riwayat
+            </a>
+        </div>
     </div>
 
     <div class="mb-card p-5 sm:p-6">
@@ -45,7 +50,7 @@
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-line">
                 <div class="text-xs text-ink-muted">
                     <i class="bi bi-file-earmark-check text-emerald-500 mr-1"></i>
-                    Seluruh barang di atas akan diterbitkan di bawah <strong>1 Nomor Dokumen GRN</strong> agar hemat cetak &amp; tanda tangan.
+                    Seluruh barang di atas diterbitkan dalam <strong>1 Nomor Dokumen GRN</strong>. Pemeriksaan barang cacat &amp; retur dapat dilakukan di menu <a href="<?= site_url('qc'); ?>" class="text-red-500 font-semibold hover:underline">Quality Check (QC)</a>.
                 </div>
                 <div class="flex flex-col sm:flex-row justify-end gap-2">
                     <a href="<?= site_url('stok'); ?>" class="mb-btn mb-btn-outline order-2 sm:order-1">Batal</a>
@@ -58,11 +63,11 @@
     </div>
 </div>
 
-<!-- Template Option Produk -->
+<!-- Template Option Barang -->
 <template id="masuk-product-options">
     <option value="">-- Pilih Barang --</option>
     <?php foreach ($products as $p): ?>
-        <option value="<?= $p['id']; ?>" data-sku="<?= html_escape($p['sku']); ?>" data-stock="<?= $p['stok']; ?>">
+        <option value="<?= $p['id']; ?>" data-sku="<?= html_escape($p['sku']); ?>" data-stock="<?= (int)$p['stok']; ?>">
             <?= html_escape($p['nama_produk']); ?> (SKU: <?= html_escape($p['sku']); ?>) — Stok Saat Ini: <?= number_format($p['stok']); ?>
         </option>
     <?php endforeach; ?>
